@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mail_spam_sender_view_list" model="ir.ui.view">
+        <field name="name">mail.spam.sender.list</field>
+        <field name="model">mail.spam.sender</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="email"/>
+                <field name="reason"/>
+                <field name="report_id"/>
+                <field name="create_uid" string="Blocked By" readonly="1"/>
+                <field name="create_date" string="Blocked On" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mail_spam_sender_view_search" model="ir.ui.view">
+        <field name="name">mail.spam.sender.search</field>
+        <field name="model">mail.spam.sender</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="email"/>
+                <field name="reason"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="mail_spam_sender_action" model="ir.actions.act_window">
+        <field name="name">Blocked Senders</field>
+        <field name="res_model">mail.spam.sender</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No blocked senders</p>
+            <p>Mark as Spam on a lead or ticket blocks its sender here. New mail from a
+               blocked address is dropped before it becomes anything in Odoo.</p>
+        </field>
+    </record>
+
+    <record id="mail_spam_report_view_list" model="ir.ui.view">
+        <field name="name">mail.spam.report.list</field>
+        <field name="model">mail.spam.report</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-muted="state == 'undone'">
+                <field name="create_date" string="Marked On"/>
+                <field name="record_name"/>
+                <field name="res_model" optional="hide"/>
+                <field name="sender_email"/>
+                <field name="user_id"/>
+                <field name="server_id"/>
+                <field name="moved"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mail_spam_report_view_form" model="ir.ui.view">
+        <field name="name">mail.spam.report.form</field>
+        <field name="model">mail.spam.report</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <header>
+                    <button name="action_open_record" type="object" string="Open Record"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="record_name"/>
+                            <field name="res_model"/>
+                            <field name="sender_email"/>
+                            <field name="user_id"/>
+                            <field name="create_date" string="Marked On"/>
+                        </group>
+                        <group>
+                            <field name="server_id"/>
+                            <field name="moved"/>
+                            <field name="folder"/>
+                            <field name="sender_block_id"/>
+                        </group>
+                    </group>
+                    <field name="outcome"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mail_spam_report_view_search" model="ir.ui.view">
+        <field name="name">mail.spam.report.search</field>
+        <field name="model">mail.spam.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="record_name"/>
+                <field name="sender_email"/>
+                <filter name="spam" string="Spam" domain="[('state', '=', 'spam')]"/>
+                <filter name="undone" string="Not Spam" domain="[('state', '=', 'undone')]"/>
+                <filter name="moved" string="Moved to Spam" domain="[('moved', '=', True)]"/>
+                <group>
+                    <filter name="by_user" string="Marked By" context="{'group_by': 'user_id'}"/>
+                    <filter name="by_server" string="Mailbox" context="{'group_by': 'server_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="mail_spam_report_action" model="ir.actions.act_window">
+        <field name="name">Spam Reports</field>
+        <field name="res_model">mail.spam.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing marked as spam yet</p>
+            <p>Every Mark as Spam is listed here: what happened to the email and its sender.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_mail_spam_sender" parent="base.menu_email" action="mail_spam_sender_action"
+              sequence="80" groups="base.group_system"/>
+    <menuitem id="menu_mail_spam_report" parent="base.menu_email" action="mail_spam_report_action"
+              sequence="81" groups="base.group_system"/>
+</odoo>

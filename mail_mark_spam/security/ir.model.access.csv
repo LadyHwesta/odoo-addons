@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mail_spam_sender_system,mail.spam.sender system,model_mail_spam_sender,base.group_system,1,1,1,1
+access_mail_spam_report_system,mail.spam.report system,model_mail_spam_report,base.group_system,1,0,0,1

@@ -51,6 +51,7 @@ GLYPHS = {
     'music': '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
     'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     'ticket': '<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 10l2 2 4-4"/>',
+    'mail_x': '<path d="M13 19H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v7"/><path d="M22 6l-10 7L2 6"/><path d="M17 16l5 5M22 16l-5 5"/>',
     'press': '<path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2"/><path d="M8 8h5M8 12h5M8 16h3"/>',
 }
 
@@ -400,6 +401,24 @@ LISTINGS = {
                   ('Private', 'People see their own requests; coordinators see them all.')],
         setup=['Settings: Support Requests: enter your provider\'s name and support email.',
                'Give the Support Coordinator role to whoever should handle requests.']),
+    'mail_mark_spam': dict(
+        name='Mark as Spam', glyph='mail_x',
+        tagline='Mark a lead or ticket as spam: the email goes to Spam, the sender is blocked',
+        intro=['Odoo turns every email that reaches an alias into a lead or a ticket, spam included. '
+               'Mark as Spam puts it away, and tells your mail server too.',
+               'The email that created the record is moved to the Spam folder of the mailbox Odoo '
+               'fetched it from, so a mail server that learns from what people move learns from it.'],
+        features=[('The email goes to Spam', 'Moved from the Inbox to the mailbox\'s Spam folder over '
+                   'IMAP, just as if someone had dragged it there in their mail app.'),
+                  ('The sender is blocked', 'New mail from that exact address is dropped before it '
+                   'becomes a lead or ticket. Whole domains are never blocked.'),
+                  ('Put away', 'A lead is marked Lost, reason Spam; a ticket is archived.'),
+                  ('Not Spam', 'Undoes all three, and the filter learns the email was fine.'),
+                  ('Your own words stay out', 'Replies to your own emails and mail from your own '
+                   'addresses are never moved, so the filter never learns your wording.')],
+        setup=['Incoming mail comes in through an IMAP incoming mail server.',
+               'Settings, Emails, Mark as Spam: choose the record types; leads and Helpdesk tickets '
+               'are there already.']),
     'security_auth_guard': dict(
         name='Security Auth Guard', glyph='shield',
         tagline='Login attempts on record, and repeat attackers blocked for good',

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.mail_mark_spam</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mail.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <setting id="restrict_template_rendering_setting" position="after">
+                <setting id="mark_spam_setting" string="Mark as Spam" groups="base.group_system"
+                         help="Records that get Mark as Spam and Not Spam in their Action menu. The email moves to its mailbox's Spam folder and the sender is blocked.">
+                    <field name="mark_spam_model_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <div class="mt8">
+                        <button name="%(mail_mark_spam.mail_spam_sender_action)d" type="action"
+                                class="btn-link" icon="oi-arrow-right">
+                            <field name="mark_spam_blocked_count" class="oe_inline"/> Blocked Senders
+                        </button>
+                        <button name="%(mail_mark_spam.mail_spam_report_action)d" type="action"
+                                class="btn-link" icon="oi-arrow-right" string="Spam Reports"/>
+                    </div>
+                </setting>
+            </setting>
+        </field>
+    </record>
+</odoo>
