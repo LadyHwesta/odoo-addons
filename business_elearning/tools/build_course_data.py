@@ -137,6 +137,22 @@ WORK = ('channel_work', "Projects, Helpdesk and Your Website",
               path("Helpdesk", "Configuration", "Teams") + ") or from their account on your website. Reply from "
               "the ticket's chatter; your reply is emailed to them and the conversation stays on the ticket."),
         ])),
+        ("Spam leads and tickets", ''.join([
+            p("Spam sent to your email addresses turns into a lead or a ticket like any other email. Open it "
+              "(or tick several in the list) and choose <strong>Mark as Spam</strong> in the gear "
+              "(<strong>Actions</strong>) menu."),
+            flow(('fa-envelope', "The email moves to your Spam folder"), ('fa-ban', "The sender is blocked"),
+                 ('fa-archive', "The lead is marked Lost, the ticket archived")),
+            p("Your mail server learns from the move, just as if you had dragged the email to Spam in your mail "
+              "app, so less like it gets through. New mail from that exact address is dropped before it reaches "
+              "Odoo. A note on the record says what was done."),
+            callout('fa-undo', "Got it wrong?", "Choose <strong>Not Spam</strong> on the same record (a spam lead "
+                    "is under the <strong>Lost</strong> filter): the email goes back to your Inbox, the sender is "
+                    "welcome again and the record comes back.", 'good'),
+            p("Mail from your own team and replies to emails you sent are never moved, so the filter never "
+              "learns to distrust your own wording. An administrator can add the buttons to other records, and "
+              "see the blocked senders, in " + path("Settings", "General Settings", "Mark as Spam") + "."),
+        ])),
     ]),
     ("Your website and your system", [
         ("Your website", ''.join([

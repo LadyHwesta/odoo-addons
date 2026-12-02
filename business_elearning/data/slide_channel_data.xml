@@ -206,19 +206,27 @@
         <field name="sequence">12</field>
         <field name="html_content" type="html"><div class="oe-course-content"><p><span class="oe-path">Helpdesk › Tickets › All Tickets</span> lists customers' questions and problems, each with a number, who has it and its stage.</p><div class="oe-diagram"><img src="/business_elearning/static/img/helpdesk.png" alt="Two helpdesk tickets" class="img-fluid" /><p class="oe-diagram-caption"><span class="oe-diagram-caption-tag">Screenshot</span>two tickets: faded banners and a reprint question.</p></div><p>Customers open tickets by email (each team's <strong>Email Alias</strong> in <span class="oe-path">Helpdesk › Configuration › Teams</span>) or from their account on your website. Reply from the ticket's chatter; your reply is emailed to them and the conversation stays on the ticket.</p></div></field>
     </record>
+    <record id="channel_work_s1_l3" model="slide.slide">
+        <field name="channel_id" ref="channel_work" />
+        <field name="is_published" eval="True" />
+        <field name="name">Spam leads and tickets</field>
+        <field name="slide_category">article</field>
+        <field name="sequence">13</field>
+        <field name="html_content" type="html"><div class="oe-course-content"><p>Spam sent to your email addresses turns into a lead or a ticket like any other email. Open it (or tick several in the list) and choose <strong>Mark as Spam</strong> in the gear (<strong>Actions</strong>) menu.</p><div class="oe-diagram"><div class="oe-flow"><div class="oe-flow-step"><span class="oe-flow-step-icon"><i class="fa fa-envelope" /></span>The email moves to your Spam folder</div><span class="oe-flow-arrow"><i class="fa fa-long-arrow-right" /></span><div class="oe-flow-step"><span class="oe-flow-step-icon"><i class="fa fa-ban" /></span>The sender is blocked</div><span class="oe-flow-arrow"><i class="fa fa-long-arrow-right" /></span><div class="oe-flow-step"><span class="oe-flow-step-icon"><i class="fa fa-archive" /></span>The lead is marked Lost, the ticket archived</div></div></div><p>Your mail server learns from the move, just as if you had dragged the email to Spam in your mail app, so less like it gets through. New mail from that exact address is dropped before it reaches Odoo. A note on the record says what was done.</p><div class="oe-callout oe-callout-good"><span class="oe-callout-icon"><i class="fa fa-undo" /></span><div><span class="oe-callout-label">Got it wrong?</span><p>Choose <strong>Not Spam</strong> on the same record (a spam lead is under the <strong>Lost</strong> filter): the email goes back to your Inbox, the sender is welcome again and the record comes back.</p></div></div><p>Mail from your own team and replies to emails you sent are never moved, so the filter never learns to distrust your own wording. An administrator can add the buttons to other records, and see the blocked senders, in <span class="oe-path">Settings › General Settings › Mark as Spam</span>.</p></div></field>
+    </record>
     <record id="channel_work_s2" model="slide.slide">
         <field name="channel_id" ref="channel_work" />
         <field name="is_published" eval="True" />
         <field name="name">Your website and your system</field>
         <field name="is_category" eval="True" />
-        <field name="sequence">22</field>
+        <field name="sequence">23</field>
     </record>
     <record id="channel_work_s2_l1" model="slide.slide">
         <field name="channel_id" ref="channel_work" />
         <field name="is_published" eval="True" />
         <field name="name">Your website</field>
         <field name="slide_category">article</field>
-        <field name="sequence">23</field>
+        <field name="sequence">24</field>
         <field name="html_content" type="html"><div class="oe-course-content"><p><span class="oe-path">Website</span> opens your site with an <strong>Edit</strong> button: click any text to change it, and drag blocks in from the left. Its <strong>Contact us</strong> form sends leads to CRM.</p><p>Newsletter sign-ups go to <span class="oe-path">Email Marketing › Mailing Lists</span>. Choose a <strong>Welcome Email</strong> on a list and everyone who signs up gets it once.</p></div></field>
     </record>
     <record id="channel_work_s2_l2" model="slide.slide">
@@ -226,7 +234,7 @@
         <field name="is_published" eval="True" />
         <field name="name">Looking after your system</field>
         <field name="slide_category">article</field>
-        <field name="sequence">24</field>
+        <field name="sequence">25</field>
         <field name="html_content" type="html"><div class="oe-course-content"><p><span class="oe-path">Security › Login Attempts</span> shows failed logins; addresses that keep guessing passwords are blocked for good, listed in <span class="oe-path">Security › IP Rules</span>.</p><p>An administrator can put the apps in order and group them into folders in <span class="oe-path">Settings › Users &amp; Companies › App Drawer</span>.</p><div class="oe-callout"><span class="oe-callout-icon"><i class="fa fa-life-ring" /></span><div><span class="oe-callout-label">Need a hand?</span><p>Your hosting includes support: ask us before changing settings you're unsure about.</p></div></div></div></field>
     </record>
     <record id="channel_work_quiz" model="slide.slide">
@@ -234,7 +242,7 @@
         <field name="is_published" eval="True" />
         <field name="name">Check what you've learned</field>
         <field name="slide_category">quiz</field>
-        <field name="sequence">74</field>
+        <field name="sequence">75</field>
     </record>
     <record id="channel_work_q1" model="slide.question">
         <field name="slide_id" ref="channel_work_quiz" />
