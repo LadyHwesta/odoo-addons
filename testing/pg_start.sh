@@ -6,13 +6,7 @@
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-PG_PREFIX="$(brew --prefix postgresql@16 2>/dev/null || true)"
-if [ -z "$PG_PREFIX" ]; then
-    echo "postgresql@16 not found via Homebrew. Install it: brew install postgresql@16" >&2
-    exit 1
-fi
-export PATH="$PG_PREFIX/bin:$PATH"
-export LC_ALL="en_US.UTF-8"
+source "$DIR/pg_env.sh"
 # Works around "postmaster became multithreaded during startup" on modern macOS.
 export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
 

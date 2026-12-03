@@ -4,7 +4,12 @@
 # committed). Safe to re-run - skips steps that are already done.
 #
 # Requires:
-#   - Homebrew's postgresql@16 (`brew install postgresql@16`)
+#   - PostgreSQL 16+ (see pg_env.sh): Homebrew's postgresql@16 on macOS,
+#     the `postgresql` package on Debian, plus on Debian the headers Odoo's
+#     Python packages build against:
+#       sudo apt install postgresql python3-venv python3-dev build-essential \
+#           libpq-dev libldap2-dev libsasl2-dev libxml2-dev libxslt1-dev \
+#           libjpeg-dev zlib1g-dev libffi-dev libcairo2-dev pkg-config
 #   - The Odoo 19 source checked out somewhere, referenced via $ODOO_SRC
 #     (default: ~/dev/odoo-19). This repo only holds our own modules -
 #     Odoo core is a separate, external clone of github.com/odoo/odoo.
@@ -19,12 +24,7 @@ if [ ! -f "$ODOO_SRC/odoo-bin" ]; then
     exit 1
 fi
 
-PG_PREFIX="$(brew --prefix postgresql@16 2>/dev/null || true)"
-if [ -z "$PG_PREFIX" ]; then
-    echo "postgresql@16 not found via Homebrew. Install it: brew install postgresql@16" >&2
-    exit 1
-fi
-export PATH="$PG_PREFIX/bin:$PATH"
+source "$DIR/pg_env.sh"
 
 if [ ! -d "$DIR/.venv" ]; then
     echo "Creating venv..."
@@ -34,10 +34,13 @@ source "$DIR/.venv/bin/activate"
 pip install --upgrade pip wheel setuptools >/dev/null
 echo "Installing Odoo's Python dependencies (this can take a few minutes)..."
 pip install -r "$ODOO_SRC/requirements.txt"
+# Beyond Odoo's own: barcodes/QR codes (rlPyCairo, needs libcairo2-dev on
+# Debian) and the libraries some of this repo's modules declare.
+pip install rlPyCairo pyjwt vobject xlsxwriter
 
 if [ ! -d "$DIR/.pgdata" ]; then
     echo "Initializing Postgres data directory..."
-    LC_ALL="en_US.UTF-8" initdb --locale=en_US.UTF-8 -E UTF-8 -A trust -D "$DIR/.pgdata"
+    initdb --locale="$PG_LOCALE" -E UTF-8 -A trust -D "$DIR/.pgdata"
     mkdir -p "$DIR/.sockets"
     {
         echo "port = 5433"

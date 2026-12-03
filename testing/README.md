@@ -7,11 +7,25 @@ nothing here touches a system-wide Postgres or Homebrew service.
 
 ## First-time setup
 
-Requires Homebrew's `postgresql@16` and a checkout of the Odoo 19 source
-(this repo only holds our own modules, not Odoo core):
+Requires PostgreSQL 16 or newer and a checkout of the Odoo 19 source
+(this repo only holds our own modules, not Odoo core).
+
+On macOS:
 
 ```
 brew install postgresql@16
+```
+
+On Debian (the system's own PostgreSQL cluster on port 5432 is left alone;
+the test cluster runs separately on 5433):
+
+```
+sudo apt install postgresql python3-venv python3-dev build-essential libpq-dev libldap2-dev libsasl2-dev libxml2-dev libxslt1-dev libjpeg-dev zlib1g-dev libffi-dev libcairo2-dev pkg-config
+```
+
+Then, on either:
+
+```
 git clone --branch 19.0 --single-branch --depth 1 https://github.com/odoo/odoo.git ~/dev/odoo-19
 ```
 
