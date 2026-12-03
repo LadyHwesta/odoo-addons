@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import HttpCase, tagged
 from odoo.tools import mute_logger
 
@@ -28,13 +28,14 @@ class TestSignupPage(HttpCase):
         })
         cls.news.welcome_mailing_id = cls.welcome
 
-    def _post(self, data, kiosk=False):
-        page = self.url_open('/join/news' + ('?kiosk=1' if kiosk else ''))
-        token = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
+    def _post(self, data, kiosk=False, url=None):
+        page_url = '/join/news/kiosk' if kiosk else '/join/news'
+        page = self.url_open(page_url)
+        token = re.search(r'name="csrf_token"[^>]*?value="([^"]+)"', page.text)
+        assert token, page.text[:3000]
+        token = token.group(1)
         data = {'csrf_token': token, **data}
-        if kiosk:
-            data['kiosk'] = '1'
-        return self.url_open('/join/news', data=data, allow_redirects=False)
+        return self.url_open(url or page_url, data=data, allow_redirects=False)
 
     def _subscriptions(self, email):
         return self.env['mailing.subscription'].search([
@@ -93,17 +94,82 @@ class TestSignupPage(HttpCase):
         self.assertIn('A welcome email is on its way', thanks.text)
 
     def test_kiosk_forgets_each_person(self):
-        page = self.url_open('/join/news?kiosk=1')
+        page = self.url_open('/join/news/kiosk')
         self.assertIn('autocomplete="off"', page.text)
         self.assertNotIn('id="top"', page.text)  # no site header to wander off to
         response = self._post({'email': 'first@example.com'}, kiosk=True)
-        self.assertIn('kiosk=1', response.headers['Location'])
+        self.assertIn('/join/news/kiosk?thanks=1', response.headers['Location'])
         # The next person sees an empty form, not "already subscribed".
         result = self.make_jsonrpc_request('/website_mass_mailing/is_subscriber', {
             'list_id': self.news.id, 'subscription_type': 'email'})
         self.assertFalse(result['value'])
-        thanks = self.url_open('/join/news?thanks=1&kiosk=1')
+        thanks = self.url_open('/join/news/kiosk?thanks=1')
         self.assertIn('Next person', thanks.text)
+
+    def test_old_kiosk_address_still_works(self):
+        response = self.url_open('/join/news?kiosk=1', allow_redirects=False)
+        self.assertTrue(response.headers['Location'].endswith('/join/news/kiosk'))
+
+    # -- leaving the kiosk ------------------------------------------------------------
+
+    def test_kiosk_pin_is_digits_and_only_its_hash_is_kept(self):
+        user = self.env.ref('base.user_admin')
+        with self.assertRaises(ValidationError):
+            user.signup_kiosk_pin = 'abcd'
+        with self.assertRaises(ValidationError):
+            user.signup_kiosk_pin = '12'
+        user.signup_kiosk_pin = '2468'
+        self.assertTrue(user.signup_kiosk_pin_set)
+        self.assertFalse(user.signup_kiosk_pin)
+        self.assertNotIn('2468', user.sudo().signup_kiosk_pin_hash)
+        self.assertTrue(user._check_signup_kiosk_pin('2468'))
+        self.assertFalse(user._check_signup_kiosk_pin('1357'))
+
+    def test_people_set_their_own_pin(self):
+        user = self.env['res.users'].create({
+            'name': 'Sam Staff', 'login': 'sam.kiosk', 'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
+        user.with_user(user).write({'signup_kiosk_pin': '9753'})
+        self.assertTrue(user._check_signup_kiosk_pin('9753'))
+
+    def test_visitors_get_no_way_out(self):
+        page = self.url_open('/join/news/kiosk')
+        self.assertNotIn('Leave the kiosk', page.text)
+        response = self._post({'pin': '0000'}, kiosk=True, url='/join/news/kiosk/exit')
+        self.assertTrue(response.headers['Location'].endswith('/join/news/kiosk'))
+
+    def test_leaving_needs_the_pin(self):
+        self.env.ref('base.user_admin').signup_kiosk_pin = '2468'
+        self.authenticate('admin', 'admin')
+        page = self.url_open('/join/news/kiosk')
+        self.assertIn('Leave the kiosk', page.text)
+        self.assertIn('.o_frontend_to_backend_nav { display: none !important; }', page.text)
+        wrong = self._post({'pin': '1111'}, kiosk=True, url='/join/news/kiosk/exit')
+        self.assertEqual(wrong.status_code, 200)
+        self.assertIn("That PIN isn", wrong.text)
+        right = self._post({'pin': '2468'}, kiosk=True, url='/join/news/kiosk/exit')
+        self.assertTrue(right.headers['Location'].endswith('/odoo'))
+
+    def test_too_many_wrong_pins_pause(self):
+        self.env.ref('base.user_admin').signup_kiosk_pin = '2468'
+        self.authenticate('admin', 'admin')
+        for _attempt in range(5):
+            self._post({'pin': '1111'}, kiosk=True, url='/join/news/kiosk/exit')
+        paused = self._post({'pin': '2468'}, kiosk=True, url='/join/news/kiosk/exit')
+        self.assertEqual(paused.status_code, 200)
+        self.assertIn('Too many wrong PINs', paused.text)
+
+    def test_kiosk_button_needs_a_pin(self):
+        admin = self.env.ref('base.user_admin')
+        news = self.news.with_user(admin)
+        with self.assertRaises(UserError):
+            news.action_open_signup_kiosk()
+        admin.signup_kiosk_pin = '2468'
+        news.invalidate_recordset()
+        admin.invalidate_recordset(['signup_kiosk_pin_set'])
+        action = news.action_open_signup_kiosk()
+        self.assertEqual(action['url'], '/join/news/kiosk')
+        self.assertEqual(action['target'], 'self')
+        self.assertIn('/report/barcode/', news.action_open_signup_qr()['url'])
 
     def test_bad_address_shows_an_error(self):
         response = self._post({'name': 'Typo', 'email': 'not-an-address'})

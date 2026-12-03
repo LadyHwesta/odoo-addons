@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Mailing List Signup Page',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Marketing/Email Marketing',
     'summary': 'A phone-friendly signup page and QR code sign for a mailing list, with a kiosk mode for events',
     'description': """
@@ -26,6 +26,7 @@ address. See ``README.md``.
     'data': [
         'views/mailing_list_views.xml',
         'views/signup_templates.xml',
+        'views/res_users_views.xml',
         'report/signup_sign_report.xml',
     ],
     'installable': True,

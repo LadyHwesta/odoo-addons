@@ -62,6 +62,37 @@
                         </t>
                     </div>
                 </section>
+                <!-- Leaving the kiosk asks for the signed-in person's PIN (checked on
+                     the server), so the people signing up can't get into Odoo. -->
+                <style t-if="kiosk">
+                    /* Signed-in people get a "back to your Odoo apps" button on website
+                       pages; in the kiosk the only way out is the PIN. */
+                    .o_frontend_to_backend_nav { display: none !important; }
+                    .o_signup_kiosk_exit summary { list-style: none; opacity: .6; }
+                    .o_signup_kiosk_exit summary::-webkit-details-marker { display: none; }
+                </style>
+                <details t-if="kiosk_exit" class="o_signup_kiosk_exit position-fixed bottom-0 end-0 m-3 text-end"
+                         t-att-open="'open' if exit_error else None">
+                    <summary class="btn btn-sm btn-light text-muted" aria-label="Leave the kiosk">
+                        <i class="fa fa-lock" role="img" aria-hidden="true"/>
+                    </summary>
+                    <form method="post" t-att-action="exit_url" class="card card-body shadow mt-2 text-start" style="width: 15rem;">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <label for="o_signup_kiosk_pin" class="form-label small">Your kiosk PIN, to leave</label>
+                        <input id="o_signup_kiosk_pin" type="password" name="pin" inputmode="numeric" pattern="[0-9]*"
+                               maxlength="8" autocomplete="off" required="required" class="form-control mb-2"/>
+                        <div t-if="exit_error" class="small text-danger mb-2" t-out="exit_error"/>
+                        <button type="submit" class="btn btn-secondary btn-sm">Leave the kiosk</button>
+                    </form>
+                </details>
+                <script t-if="kiosk">
+                    // Keep the back button/gesture on the kiosk page: going back would
+                    // reopen what came before it (your Odoo, when signed in).
+                    history.pushState(null, '', location.href);
+                    window.addEventListener('popstate', function () {
+                        history.pushState(null, '', location.href);
+                    });
+                </script>
             </div>
         </t>
     </template>

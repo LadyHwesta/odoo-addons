@@ -1,2 +1,2 @@
-# -*- coding: utf-8 -*-
 from . import mailing_list
+from . import res_users

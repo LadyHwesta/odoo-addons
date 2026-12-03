@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import logging
+import time
 
 from odoo import http, tools
 from odoo.exceptions import UserError, ValidationError
@@ -10,34 +11,83 @@ from odoo.addons.website_mass_mailing.controllers.main import MassMailController
 
 _logger = logging.getLogger(__name__)
 
+# Wrong kiosk PINs allowed per session before a pause.
+PIN_TRIES = 5
+PIN_PAUSE = 300  # seconds
+
 
 class MailingListSignupPage(http.Controller):
 
-    @http.route('/join/<string:slug>', type='http', auth='public', website=True,
-                sitemap=False, methods=['GET', 'POST'])
-    def signup_page(self, slug, **post):
+    @staticmethod
+    def _signup_list(slug):
         mailing_list = request.env['mailing.list'].sudo().search([
             ('signup_page_slug', '=', slug), ('is_public', '=', True)], limit=1)
         if not mailing_list:
             raise request.not_found()
-        kiosk = bool(post.get('kiosk'))
-        form_url = f'/join/{slug}' + ('?kiosk=1' if kiosk else '')
+        return mailing_list
+
+    @http.route('/join/<string:slug>', type='http', auth='public', website=True,
+                sitemap=False, methods=['GET', 'POST'])
+    def signup_page(self, slug, **post):
+        if post.get('kiosk'):
+            # The old kiosk address (?kiosk=1): kiosk pages now live under
+            # /join/<slug>/kiosk, so an installed app can be scoped to them.
+            if request.httprequest.method == 'GET':
+                self._signup_list(slug)
+                return request.redirect(f'/join/{slug}/kiosk' + ('?thanks=1' if post.get('thanks') else ''))
+            return self._signup(slug, kiosk=True, **post)
+        return self._signup(slug, kiosk=False, **post)
+
+    @http.route('/join/<string:slug>/kiosk', type='http', auth='public', website=True,
+                sitemap=False, methods=['GET', 'POST'])
+    def signup_kiosk(self, slug, **post):
+        return self._signup(slug, kiosk=True, **post)
+
+    @http.route('/join/<string:slug>/kiosk/exit', type='http', auth='public', website=True,
+                sitemap=False, methods=['POST'])
+    def signup_kiosk_exit(self, slug, pin='', **post):
+        """Leave the kiosk: the signed-in person's kiosk PIN, checked here on
+        the server, then back into Odoo. Nobody signed in, nothing to leave to."""
+        self._signup_list(slug)
+        user = request.env.user
+        kiosk_url = f'/join/{slug}/kiosk'
+        if user._is_public():
+            return request.redirect(kiosk_url)
+        if not user.signup_kiosk_pin_set:
+            return request.redirect('/odoo')
+        now = time.time()
+        fails = [t for t in request.session.get('signup_kiosk_fails', []) if now - t < PIN_PAUSE]
+        if len(fails) >= PIN_TRIES:
+            return self._signup(slug, kiosk=True, exit_error=request.env._(
+                "Too many wrong PINs. Wait a few minutes and try again."))
+        if user._check_signup_kiosk_pin((pin or '').strip()):
+            request.session.pop('signup_kiosk_fails', None)
+            return request.redirect('/odoo')
+        request.session['signup_kiosk_fails'] = fails + [now]
+        return self._signup(slug, kiosk=True, exit_error=request.env._("That PIN isn't right."))
+
+    def _signup(self, slug, kiosk, exit_error=False, **post):
+        mailing_list = self._signup_list(slug)
+        form_url = f'/join/{slug}/kiosk' if kiosk else f'/join/{slug}'
         values = {
             'mailing_list': mailing_list,
             'kiosk': kiosk,
+            'kiosk_exit': kiosk and not request.env.user._is_public(),
+            'exit_url': f'/join/{slug}/kiosk/exit',
+            'exit_error': exit_error,
             'form_url': form_url,
             'thanks': False,
             'error': False,
             'name': '',
             'email': '',
         }
-        if request.httprequest.method == 'GET':
-            values['thanks'] = bool(post.get('thanks'))
+        if request.httprequest.method == 'GET' or exit_error:
+            values['thanks'] = bool(post.get('thanks')) and not exit_error
             return request.render('mailing_list_signup_page.signup_page', values)
 
         name = (post.get('name') or '').strip()[:128]
         email = (post.get('email') or '').strip()[:254]
-        thanks_url = f'/join/{slug}?thanks=1' + ('&kiosk=1' if kiosk else '')
+        thanks_url = f'{form_url}?thanks=1'
         if post.get('nickname'):
             # Only a bot fills in the hidden field: look the same, do nothing.
             return request.redirect(thanks_url)

@@ -3,7 +3,7 @@ import re
 from urllib.parse import quote
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 SLUG = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 
@@ -29,6 +29,8 @@ class MailingList(models.Model):
         'Another mailing list already uses this signup page address.',
     )
 
+    signup_page_kiosk_url = fields.Char('Kiosk', compute='_compute_signup_page_urls')
+
     @api.depends('signup_page_slug')
     def _compute_signup_page_urls(self):
         for mailing_list in self:
@@ -36,6 +38,7 @@ class MailingList(models.Model):
                 mailing_list.signup_page_url = False
                 mailing_list.signup_page_qr_path = False
                 mailing_list.signup_page_qr_url = False
+                mailing_list.signup_page_kiosk_url = False
                 continue
             base = mailing_list.get_base_url()
             url = f'{base}/join/{mailing_list.signup_page_slug}'
@@ -45,6 +48,7 @@ class MailingList(models.Model):
             mailing_list.signup_page_url = url
             mailing_list.signup_page_qr_path = path
             mailing_list.signup_page_qr_url = base + path
+            mailing_list.signup_page_kiosk_url = f'{url}/kiosk'
 
     @api.constrains('signup_page_slug', 'is_public')
     def _check_signup_page_slug(self):
@@ -72,3 +76,24 @@ class MailingList(models.Model):
     def _clean_signup_page_slug(vals):
         if vals.get('signup_page_slug'):
             vals['signup_page_slug'] = vals['signup_page_slug'].strip().lower()
+
+    # ---- buttons (list form, My Day) ----
+
+    def action_open_signup_kiosk(self):
+        """Open the kiosk in this window (in the installed app, full screen).
+        Leaving it asks for the person's kiosk PIN, so set one first."""
+        self.ensure_one()
+        if not self.signup_page_slug:
+            raise UserError(self.env._("Give %s a signup page address first.", self.name))
+        if not self.env.user.signup_kiosk_pin_set:
+            raise UserError(self.env._(
+                "Set your kiosk PIN first: your avatar (top right) › My Preferences › Signup Kiosk "
+                "PIN. You'll need it to leave the kiosk, so people signing up can't get into your "
+                "Odoo."))
+        return {'type': 'ir.actions.act_url', 'url': f'/join/{self.signup_page_slug}/kiosk', 'target': 'self'}
+
+    def action_open_signup_qr(self):
+        self.ensure_one()
+        if not self.signup_page_slug:
+            raise UserError(self.env._("Give %s a signup page address first.", self.name))
+        return {'type': 'ir.actions.act_url', 'url': self.signup_page_qr_path, 'target': 'new'}

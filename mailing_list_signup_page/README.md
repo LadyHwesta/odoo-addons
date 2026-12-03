@@ -25,17 +25,30 @@ up on the page gets it, once per address.
 
 - **A table sign:** on the mailing list, the ⚙ menu next to its name has **Signup Sign** under Print. It gives a PDF
   with the title, a large QR code and the address to type.
-- **Kiosk mode:** open the page on your own phone or tablet with `?kiosk=1`
-  at the end, for example `/join/news?kiosk=1`. Each person enters their name
-  and email and gets a "Thank you!", and after a few seconds the page is ready
-  for the next person. In kiosk mode:
+- **Kiosk mode:** press **Open the Kiosk** on the mailing list (or **Kiosk**
+  on My Day, with My Day: Signup Pages), on your own phone or tablet. It's at
+  `/join/<address>/kiosk`, for example `/join/news/kiosk`. Each person enters
+  their name and email and gets a "Thank you!", and after a few seconds the
+  page is ready for the next person. In kiosk mode:
   - each signup is forgotten as soon as it's done, so the next person sees an
     empty form, not "already subscribed";
   - the browser isn't asked to remember or suggest earlier addresses;
-  - the site's header and footer are hidden, so nobody wanders off.
-
-  Use a browser window where you're **not** logged in to the site (a private
-  window works), so nothing of yours is shown.
+  - the site's header and footer are hidden, and so is the "back to your Odoo
+    apps" button signed-in people get, so nobody wanders off;
+  - the back button or gesture stays on the kiosk page.
+- **Leaving the kiosk:** the small lock in the bottom corner asks for **your
+  kiosk PIN** (4 to 8 digits, set in My Preferences › Signup Kiosk PIN; only
+  its hash is kept). It's checked on the server; after 5 wrong tries it
+  pauses for 5 minutes. The right PIN takes you back to Odoo. Someone who
+  isn't signed in has nothing to leave to, so they get no lock.
+- **Locking the phone itself:** a web page can't stop someone from swiping
+  home or switching apps. For that, use the phone's own lock to one app:
+  **Guided Access** on iPhone and iPad (Settings › Accessibility › Guided
+  Access; then triple-click the side button in the kiosk, with its own
+  passcode), or **App pinning** on Android (Settings › Security › App
+  pinning).
+- The old kiosk address, `/join/news?kiosk=1`, still works: it moves to the new
+  one.
 
 ## How it behaves
 
@@ -49,6 +62,9 @@ up on the page gets it, once per address.
 
 ## Tests
 
-10 tests: the address rules, the page and its QR code, a signup with its one
-welcome email, kiosk mode forgetting each person, a mistyped address, the bot
-trap, and the printed sign.
+17 tests: the address rules, the page and its QR code, a signup with its one
+welcome email, kiosk mode forgetting each person, the old kiosk address, a
+mistyped address, the bot trap, the printed sign, and leaving the kiosk: PIN
+rules and hashing, people setting their own PIN, no way out for visitors, the
+right and wrong PIN, the pause after too many tries, and the kiosk button
+needing a PIN.

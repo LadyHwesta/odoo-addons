@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_simple_modif_signup_kiosk" model="ir.ui.view">
+        <field name="name">res.users.preferences.signup.kiosk</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+        <field name="arch" type="xml">
+            <group name="other_preferences" position="inside">
+                <field name="signup_kiosk_pin_set" invisible="1"/>
+                <field name="signup_kiosk_pin" password="True" readonly="0"
+                       placeholder="4 to 8 digits"
+                       help="Asked for when you leave a signup kiosk (mailing list signup pages at events). Leave empty to keep your current PIN."/>
+            </group>
+        </field>
+    </record>
+</odoo>
