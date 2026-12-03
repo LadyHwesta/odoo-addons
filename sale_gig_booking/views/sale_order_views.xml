@@ -50,6 +50,15 @@
                                    placeholder="Parking, entrance, stairs or lift, power, curfew..."/>
                         </group>
                     </group>
+                    <group string="Terms for This Gig" name="gig_terms">
+                        <div class="text-muted" colspan="2">They start from Settings; changes here apply to
+                            this gig only.</div>
+                        <group name="gig_terms_left">
+                            <field name="gig_min_hours" widget="float_time"/>
+                            <field name="gig_balance_days"/>
+                        </group>
+                        <group name="gig_terms_right"/>
+                    </group>
                 </page>
                 <page string="Timeline" name="gig_timeline" invisible="not is_gig">
                     <p class="text-muted">The moments of the event, in order. The client can add to it from their

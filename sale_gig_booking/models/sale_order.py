@@ -23,11 +23,26 @@ class SaleOrder(models.Model):
     gig_load_in_notes = fields.Text(
         string="Load-in Notes", help="Parking, entrance, stairs or lift, power, curfew...")
     gig_timeline_ids = fields.One2many('gig.timeline.line', 'order_id', string="Timeline", copy=True)
+    # This gig's own terms: they start from the company's settings and can be
+    # changed on the quote for this gig only.
+    gig_min_hours = fields.Float(
+        string="Minimum Hours", compute='_compute_gig_terms', store=True, readonly=False,
+        help="Hourly gig products never bill fewer hours than this. Starts from Settings.")
+    gig_balance_days = fields.Integer(
+        string="Invoice Balance Before (days)", compute='_compute_gig_terms', store=True, readonly=False,
+        help="A to-do to invoice what's left is created this many days before the gig. Starts from Settings.")
 
     @api.depends('gig_date')
     def _compute_is_gig(self):
         for order in self:
             order.is_gig = bool(order.gig_date)
+
+    @api.depends('company_id')
+    def _compute_gig_terms(self):
+        for order in self:
+            company = order.company_id or self.env.company
+            order.gig_min_hours = company.gig_min_hours
+            order.gig_balance_days = company.gig_balance_days
 
     def _gig_own_ids(self):
         return self.ids, self.gig_event_id.ids
@@ -85,12 +100,12 @@ class SaleOrder(models.Model):
 
     def _gig_billable_hours(self):
         """The gig's length in hours (to the quarter hour), at least the
-        company's minimum; 0 when the gig has no times yet."""
+        gig's minimum; 0 when the gig has no times yet."""
         self.ensure_one()
         if not (self.gig_start and self.gig_end):
             return 0.0
         hours = round((self.gig_end - self.gig_start).total_seconds() / 900) / 4
-        return max(hours, (self.company_id or self.env.company).gig_min_hours)
+        return max(hours, self.gig_min_hours)
 
     def _gig_booked_todos(self):
         """The products' 'To-do When Booked', once per product."""
@@ -128,21 +143,28 @@ class SaleOrder(models.Model):
             'end': self._gig_hhmm(self.gig_end_hour) if self.gig_date else '',
         }
 
+    def _gig_needs_balance_reminder(self):
+        """Whether this booked gig gets the "invoice the balance" to-do.
+        Hook for gigs paid another way (after the event, for example)."""
+        self.ensure_one()
+        return True
+
     @api.model
     def _cron_gig_balance_reminders(self):
         """Daily: a to-do to invoice what's left on each gig coming up within
-        the company's Invoice Balance Before days, once."""
+        its Invoice Balance Before days, once."""
         today = fields.Date.context_today(self)
-        for company in self.env['res.company'].search([]):
-            horizon = today + timedelta(days=company.gig_balance_days)
-            orders = self.search([
-                ('company_id', '=', company.id), ('state', '=', 'sale'), ('is_gig', '=', True),
-                ('gig_date', '>=', today), ('gig_date', '<=', horizon),
-                ('invoice_status', '=', 'to invoice')])
-            for order in orders:
-                if order.activity_ids.filtered(lambda a: a.summary == BALANCE_SUMMARY):
-                    continue
-                order.activity_schedule(
-                    'mail.mail_activity_data_todo', date_deadline=today,
-                    user_id=order.user_id.id or self.env.uid, summary=BALANCE_SUMMARY,
-                    note=_("Gig on %(date)s: invoice what's left after the deposit.", date=order.gig_date))
+        orders = self.search([
+            ('state', '=', 'sale'), ('is_gig', '=', True), ('gig_date', '>=', today),
+            ('invoice_status', '=', 'to invoice')])
+        for order in orders:
+            if order.gig_date > today + timedelta(days=order.gig_balance_days):
+                continue
+            if not order._gig_needs_balance_reminder():
+                continue
+            if order.activity_ids.filtered(lambda a: a.summary == BALANCE_SUMMARY):
+                continue
+            order.activity_schedule(
+                'mail.mail_activity_data_todo', date_deadline=today,
+                user_id=order.user_id.id or self.env.uid, summary=BALANCE_SUMMARY,
+                note=_("Gig on %(date)s: invoice what's left after the deposit.", date=order.gig_date))

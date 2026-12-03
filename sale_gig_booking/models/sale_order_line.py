@@ -5,7 +5,7 @@ from odoo import api, models
 class SaleOrderLine(models.Model):
     _inherit = 'sale.order.line'
 
-    @api.depends('order_id.gig_start', 'order_id.gig_end', 'product_id.gig_bill_hours')
+    @api.depends('order_id.gig_start', 'order_id.gig_end', 'order_id.gig_min_hours', 'product_id.gig_bill_hours')
     def _compute_product_uom_qty(self):
         super()._compute_product_uom_qty()
         self._gig_set_hours()

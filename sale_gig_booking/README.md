@@ -18,7 +18,8 @@ DJ EmBass (djembass.com), 2026-11-16.
    template. Paying the deposit confirms the order: the date is booked.
 4. **Balance**: a daily job adds a to-do "Invoice the balance" to each
    booked gig coming up within *Invoice Balance Before* days (default 14),
-   once.
+   once. Each quote starts with the setting and can change it for its own
+   gig (**Terms for This Gig** on the Gig tab).
 5. **Promote It** (on a booked gig): creates a draft Appearance
    (`website_event_appearance`) for public gigs, to add the host's link
    and flyer and publish.
@@ -80,7 +81,8 @@ A product's **Gigs** tab:
 
 - **Bill the Gig's Hours**: on a gig's quote, the quantity is the gig's
   length (start to end, to the quarter hour), and never below the
-  **Minimum Hours** in Settings > Sales > Gig Bookings. It follows the gig's
+  gig's **Minimum Hours** (from Settings > Sales > Gig Bookings, changeable
+  per quote under Terms for This Gig on the Gig tab). It follows the gig's
   times while the quote is a draft or sent; once booked, the hours stay as
   agreed. Quote templates use it too.
 - **To-do When Booked**: when a gig with this product is booked, the

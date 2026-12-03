@@ -242,12 +242,25 @@ class TestGigBooking(HttpCase):
         self.assertEqual(flat.product_uom_qty, 1)  # other products keep their quantity
         order.gig_end_hour = 1.0  # runs past midnight now
         self.assertEqual(line.product_uom_qty, 6)
-        self.env.company.gig_min_hours = 8
+        order.gig_min_hours = 8  # this gig's own minimum
         order.gig_end_hour = 22.0
         self.assertEqual(line.product_uom_qty, 8)
         order.with_context(gig_conflict_ok=True).action_confirm()
         order.gig_end_hour = 23.0
         self.assertEqual(line.product_uom_qty, 8, "a booked gig's hours stay as agreed")
+
+    def test_gig_terms_start_from_settings(self):
+        self.env.company.write({'gig_min_hours': 3, 'gig_balance_days': 21})
+        order = self._order(date(2026, 12, 5))
+        self.assertEqual((order.gig_min_hours, order.gig_balance_days), (3, 21))
+        order.gig_balance_days = 5
+        self.env.company.gig_balance_days = 30
+        self.assertEqual(order.gig_balance_days, 5, "the gig keeps its own terms")
+        soon = fields.Date.context_today(order) + timedelta(days=10)
+        later = self._order(soon, confirm=True)
+        later.gig_balance_days = 7  # this gig: reminder only from 7 days before
+        self.env['sale.order']._cron_gig_balance_reminders()
+        self.assertFalse(later.activity_ids.filtered(lambda a: a.summary == 'Invoice the balance'))
 
     def test_quote_templates_use_the_gigs_hours(self):
         hourly = self.env['product.product'].create({

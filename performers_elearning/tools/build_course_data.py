@@ -80,7 +80,8 @@ BOOKINGS = ('channel_bookings', "Bookings: From Request to Gig Day",
               " tab, tick <strong>Bill the Gig's Hours</strong>: a 17:00 to 23:00 gig puts 6 hours on the quote, "
               "and changing the gig's times changes the hours while it's still a quote. A "
               "<strong>Minimum Hours</strong> setting in " + path("Sales", "Configuration", "Settings") +
-              " keeps short gigs from billing less."),
+              " keeps short gigs from billing less. Each quote starts with it and can change it for its own gig, "
+              "under <strong>Terms for This Gig</strong> on its <strong>Gig</strong> tab."),
             shot(M, 'quote_lines.png', "A quote with an hourly package at six hours and a PA rental",
                  "an hourly package at the gig's 6 hours, and a flat-priced PA rental."),
             shot(M, 'product_gigs_tab.png', "A product's Gigs tab", "a package's <strong>Gigs</strong> tab: hourly "
@@ -109,7 +110,7 @@ BOOKINGS = ('channel_bookings', "Bookings: From Request to Gig Day",
                  ('fa-credit-card', "Pays the deposit"), ('fa-calendar-check-o', "Date booked")),
             callout('fa-bell', "The balance", "A daily job adds an <strong>Invoice the balance</strong> to-do on "
                     "each booked gig coming up within <strong>Invoice Balance Before</strong> days (Settings, 14 by "
-                    "default)."),
+                    "default; a quote can change it for its own gig on its <strong>Gig</strong> tab)."),
         ])),
     ]),
     ("On the day", [
