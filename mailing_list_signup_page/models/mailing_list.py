@@ -48,7 +48,7 @@ class MailingList(models.Model):
             mailing_list.signup_page_url = url
             mailing_list.signup_page_qr_path = path
             mailing_list.signup_page_qr_url = base + path
-            mailing_list.signup_page_kiosk_url = f'{url}/kiosk'
+            mailing_list.signup_page_kiosk_url = f'{base}/odoo/signup-kiosk/{mailing_list.signup_page_slug}'
 
     @api.constrains('signup_page_slug', 'is_public')
     def _check_signup_page_slug(self):
@@ -90,7 +90,7 @@ class MailingList(models.Model):
                 "Set your kiosk PIN first: your avatar (top right) › My Preferences › Signup Kiosk "
                 "PIN. You'll need it to leave the kiosk, so people signing up can't get into your "
                 "Odoo."))
-        return {'type': 'ir.actions.act_url', 'url': f'/join/{self.signup_page_slug}/kiosk', 'target': 'self'}
+        return {'type': 'ir.actions.act_url', 'url': f'/odoo/signup-kiosk/{self.signup_page_slug}', 'target': 'self'}
 
     def action_open_signup_qr(self):
         self.ensure_one()

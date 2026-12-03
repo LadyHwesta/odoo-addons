@@ -29,7 +29,7 @@ class TestSignupPage(HttpCase):
         cls.news.welcome_mailing_id = cls.welcome
 
     def _post(self, data, kiosk=False, url=None):
-        page_url = '/join/news/kiosk' if kiosk else '/join/news'
+        page_url = '/odoo/signup-kiosk/news' if kiosk else '/join/news'
         page = self.url_open(page_url)
         token = re.search(r'name="csrf_token"[^>]*?value="([^"]+)"', page.text)
         assert token, page.text[:3000]
@@ -94,21 +94,22 @@ class TestSignupPage(HttpCase):
         self.assertIn('A welcome email is on its way', thanks.text)
 
     def test_kiosk_forgets_each_person(self):
-        page = self.url_open('/join/news/kiosk')
+        page = self.url_open('/odoo/signup-kiosk/news')
         self.assertIn('autocomplete="off"', page.text)
         self.assertNotIn('id="top"', page.text)  # no site header to wander off to
         response = self._post({'email': 'first@example.com'}, kiosk=True)
-        self.assertIn('/join/news/kiosk?thanks=1', response.headers['Location'])
+        self.assertIn('/odoo/signup-kiosk/news?thanks=1', response.headers['Location'])
         # The next person sees an empty form, not "already subscribed".
         result = self.make_jsonrpc_request('/website_mass_mailing/is_subscriber', {
             'list_id': self.news.id, 'subscription_type': 'email'})
         self.assertFalse(result['value'])
-        thanks = self.url_open('/join/news/kiosk?thanks=1')
+        thanks = self.url_open('/odoo/signup-kiosk/news?thanks=1')
         self.assertIn('Next person', thanks.text)
 
-    def test_old_kiosk_address_still_works(self):
-        response = self.url_open('/join/news?kiosk=1', allow_redirects=False)
-        self.assertTrue(response.headers['Location'].endswith('/join/news/kiosk'))
+    def test_old_kiosk_addresses_still_work(self):
+        for old in ('/join/news?kiosk=1', '/join/news/kiosk'):
+            response = self.url_open(old, allow_redirects=False)
+            self.assertTrue(response.headers['Location'].endswith('/odoo/signup-kiosk/news'), old)
 
     # -- leaving the kiosk ------------------------------------------------------------
 
@@ -132,29 +133,29 @@ class TestSignupPage(HttpCase):
         self.assertTrue(user._check_signup_kiosk_pin('9753'))
 
     def test_visitors_get_no_way_out(self):
-        page = self.url_open('/join/news/kiosk')
+        page = self.url_open('/odoo/signup-kiosk/news')
         self.assertNotIn('Leave the kiosk', page.text)
-        response = self._post({'pin': '0000'}, kiosk=True, url='/join/news/kiosk/exit')
-        self.assertTrue(response.headers['Location'].endswith('/join/news/kiosk'))
+        response = self._post({'pin': '0000'}, kiosk=True, url='/odoo/signup-kiosk/news/exit')
+        self.assertTrue(response.headers['Location'].endswith('/odoo/signup-kiosk/news'))
 
     def test_leaving_needs_the_pin(self):
         self.env.ref('base.user_admin').signup_kiosk_pin = '2468'
         self.authenticate('admin', 'admin')
-        page = self.url_open('/join/news/kiosk')
+        page = self.url_open('/odoo/signup-kiosk/news')
         self.assertIn('Leave the kiosk', page.text)
         self.assertIn('.o_frontend_to_backend_nav { display: none !important; }', page.text)
-        wrong = self._post({'pin': '1111'}, kiosk=True, url='/join/news/kiosk/exit')
+        wrong = self._post({'pin': '1111'}, kiosk=True, url='/odoo/signup-kiosk/news/exit')
         self.assertEqual(wrong.status_code, 200)
         self.assertIn("That PIN isn", wrong.text)
-        right = self._post({'pin': '2468'}, kiosk=True, url='/join/news/kiosk/exit')
+        right = self._post({'pin': '2468'}, kiosk=True, url='/odoo/signup-kiosk/news/exit')
         self.assertTrue(right.headers['Location'].endswith('/odoo'))
 
     def test_too_many_wrong_pins_pause(self):
         self.env.ref('base.user_admin').signup_kiosk_pin = '2468'
         self.authenticate('admin', 'admin')
         for _attempt in range(5):
-            self._post({'pin': '1111'}, kiosk=True, url='/join/news/kiosk/exit')
-        paused = self._post({'pin': '2468'}, kiosk=True, url='/join/news/kiosk/exit')
+            self._post({'pin': '1111'}, kiosk=True, url='/odoo/signup-kiosk/news/exit')
+        paused = self._post({'pin': '2468'}, kiosk=True, url='/odoo/signup-kiosk/news/exit')
         self.assertEqual(paused.status_code, 200)
         self.assertIn('Too many wrong PINs', paused.text)
 
@@ -167,7 +168,7 @@ class TestSignupPage(HttpCase):
         news.invalidate_recordset()
         admin.invalidate_recordset(['signup_kiosk_pin_set'])
         action = news.action_open_signup_kiosk()
-        self.assertEqual(action['url'], '/join/news/kiosk')
+        self.assertEqual(action['url'], '/odoo/signup-kiosk/news')
         self.assertEqual(action['target'], 'self')
         self.assertIn('/report/barcode/', news.action_open_signup_qr()['url'])
 

@@ -16,6 +16,13 @@ PIN_TRIES = 5
 PIN_PAUSE = 300  # seconds
 
 
+def kiosk_path(slug):
+    """The kiosk lives under /odoo, the installed app's scope: there the app
+    keeps it full screen, where any other address opens a browser view over
+    the app with its own close, share and open-in-browser buttons."""
+    return f'/odoo/signup-kiosk/{slug}'
+
+
 class MailingListSignupPage(http.Controller):
 
     @staticmethod
@@ -30,27 +37,32 @@ class MailingListSignupPage(http.Controller):
                 sitemap=False, methods=['GET', 'POST'])
     def signup_page(self, slug, **post):
         if post.get('kiosk'):
-            # The old kiosk address (?kiosk=1): kiosk pages now live under
-            # /join/<slug>/kiosk, so an installed app can be scoped to them.
-            if request.httprequest.method == 'GET':
-                self._signup_list(slug)
-                return request.redirect(f'/join/{slug}/kiosk' + ('?thanks=1' if post.get('thanks') else ''))
-            return self._signup(slug, kiosk=True, **post)
+            # The oldest kiosk address (?kiosk=1).
+            return self.signup_kiosk_old(slug, **post)
         return self._signup(slug, kiosk=False, **post)
 
     @http.route('/join/<string:slug>/kiosk', type='http', auth='public', website=True,
                 sitemap=False, methods=['GET', 'POST'])
+    def signup_kiosk_old(self, slug, **post):
+        """Earlier kiosk addresses: move to the one inside the app's scope."""
+        if request.httprequest.method == 'GET':
+            self._signup_list(slug)
+            return request.redirect(kiosk_path(slug) + ('?thanks=1' if post.get('thanks') else ''))
+        return self._signup(slug, kiosk=True, **post)
+
+    @http.route('/odoo/signup-kiosk/<string:slug>', type='http', auth='public', website=True,
+                sitemap=False, methods=['GET', 'POST'])
     def signup_kiosk(self, slug, **post):
         return self._signup(slug, kiosk=True, **post)
 
-    @http.route('/join/<string:slug>/kiosk/exit', type='http', auth='public', website=True,
+    @http.route('/odoo/signup-kiosk/<string:slug>/exit', type='http', auth='public', website=True,
                 sitemap=False, methods=['POST'])
     def signup_kiosk_exit(self, slug, pin='', **post):
         """Leave the kiosk: the signed-in person's kiosk PIN, checked here on
         the server, then back into Odoo. Nobody signed in, nothing to leave to."""
         self._signup_list(slug)
         user = request.env.user
-        kiosk_url = f'/join/{slug}/kiosk'
+        kiosk_url = kiosk_path(slug)
         if user._is_public():
             return request.redirect(kiosk_url)
         if not user.signup_kiosk_pin_set:
@@ -68,12 +80,12 @@ class MailingListSignupPage(http.Controller):
 
     def _signup(self, slug, kiosk, exit_error=False, **post):
         mailing_list = self._signup_list(slug)
-        form_url = f'/join/{slug}/kiosk' if kiosk else f'/join/{slug}'
+        form_url = kiosk_path(slug) if kiosk else f'/join/{slug}'
         values = {
             'mailing_list': mailing_list,
             'kiosk': kiosk,
             'kiosk_exit': kiosk and not request.env.user._is_public(),
-            'exit_url': f'/join/{slug}/kiosk/exit',
+            'exit_url': kiosk_path(slug) + '/exit',
             'exit_error': exit_error,
             'form_url': form_url,
             'thanks': False,

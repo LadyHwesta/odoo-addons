@@ -27,7 +27,9 @@ up on the page gets it, once per address.
   with the title, a large QR code and the address to type.
 - **Kiosk mode:** press **Open the Kiosk** on the mailing list (or **Kiosk**
   on My Day, with My Day: Signup Pages), on your own phone or tablet. It's at
-  `/join/<address>/kiosk`, for example `/join/news/kiosk`. Each person enters
+  `/odoo/signup-kiosk/<address>`, for example `/odoo/signup-kiosk/news`:
+  inside the installed Odoo app's own pages, so the app keeps it full screen
+  instead of opening a browser view with its own close and share buttons. Each person enters
   their name and email and gets a "Thank you!", and after a few seconds the
   page is ready for the next person. In kiosk mode:
   - each signup is forgotten as soon as it's done, so the next person sees an
@@ -47,8 +49,8 @@ up on the page gets it, once per address.
   Access; then triple-click the side button in the kiosk, with its own
   passcode), or **App pinning** on Android (Settings › Security › App
   pinning).
-- The old kiosk address, `/join/news?kiosk=1`, still works: it moves to the new
-  one.
+- The old kiosk addresses, `/join/news?kiosk=1` and `/join/news/kiosk`, still
+  work: they move to the new one.
 
 ## How it behaves
 
