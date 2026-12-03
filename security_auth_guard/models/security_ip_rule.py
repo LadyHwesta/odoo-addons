@@ -35,6 +35,12 @@ CLOUDFLARE_RANGES = (
     "131.0.72.0/22", "2400:cb00::/32", "2606:4700::/32", "2803:f800::/32",
     "2405:b500::/32", "2405:8100::/32", "2a06:98c0::/29", "2c0f:f248::/32",
 )
+# The one address Cloudflare shows for every Worker (someone's script running
+# on Cloudflare) on another Cloudflare account, in place of the real source.
+# All of them share it, so it can't be blocked here; Cloudflare names the
+# Worker's own site in the CF-Worker header instead.
+# https://developers.cloudflare.com/fundamentals/reference/http-headers/
+CLOUDFLARE_WORKER_IP = ipaddress.ip_address("2a06:98c0:3600::103")
 CLOUDFLARE_API_URL = "https://api.cloudflare.com/client/v4/ips"
 # Protecting too much would quietly switch off automatic blocking, so a
 # response has to look like Cloudflare's real one. Today that's 15 IPv4 and
@@ -84,6 +90,36 @@ def parse_address(ip):
     except ValueError:
         return None
     return getattr(address, "ipv4_mapped", None) or address
+
+
+def is_cloudflare_worker(ip):
+    return parse_address(ip) == CLOUDFLARE_WORKER_IP
+
+
+def request_worker_site():
+    """The site whose Cloudflare Worker sent the current request, from the
+    CF-Worker header, or "" outside a request or without the header."""
+    from odoo.http import request
+    if not request:
+        return ""
+    site = request.httprequest.headers.get("CF-Worker", "")
+    return "".join(c for c in site.strip() if c.isprintable())[:253]
+
+
+def not_blocked_explanation(ip, worker_site=""):
+    """Why `ip` wasn't blocked automatically, and how serious that is:
+    (severity, sentence to end the event with)."""
+    if is_cloudflare_worker(ip):
+        sender = (f"a Cloudflare Worker on {worker_site}" if worker_site
+                  else "a Cloudflare Worker (the request didn't say whose)")
+        return "warning", (
+            f"It was not blocked: this is the address Cloudflare shows for "
+            f"{sender}, and every Worker on another Cloudflare account "
+            f"shares it. Your proxy is fine. To stop these, add a Cloudflare "
+            f"WAF custom rule that blocks (cf.worker.upstream_zone ne \"\").")
+    return "critical", (
+        "It is a proxy or private address, so it was not blocked. Check "
+        "that the proxy is passing on real visitor addresses.")
 
 
 def block_target(ip):

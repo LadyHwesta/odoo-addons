@@ -1,9 +1,14 @@
 # -*- coding: utf-8 -*-
 from datetime import timedelta
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import odoo.http
 
 from odoo import fields
 from odoo.tests import BaseCase, HttpCase, TransactionCase, tagged
 
+from ..models.security_ip_rule import not_blocked_explanation, request_worker_site
 from ..models.security_probe_hit import probe_reason
 
 
@@ -117,6 +122,40 @@ class TestProbeBlocking(TransactionCase):
         self.assertFalse(self.IpRule._is_blocked(ip))
         self.assertEqual(self.Event.search_count(
             [("source_ip", "=", ip), ("event_type", "=", "anomaly")]), 1)
+
+    def test_proxy_report_still_blames_the_proxy(self):
+        ip = "172.68.26.60"  # Cloudflare edge
+        self._probe(ip, 3)
+        event = self.Event.search([("source_ip", "=", ip), ("event_type", "=", "anomaly")])
+        self.assertEqual(event.severity, "critical")
+        self.assertIn("Check that the proxy", event.detail)
+
+    def test_cloudflare_worker_is_explained_not_blamed_on_the_proxy(self):
+        ip = "2a06:98c0:3600::103"
+        self._probe(ip, 3)
+        self.assertFalse(self.IpRule._is_blocked(ip))
+        event = self.Event.search([("source_ip", "=", ip), ("event_type", "=", "anomaly")])
+        self.assertEqual(len(event), 1)
+        self.assertEqual(event.severity, "warning")
+        self.assertIn("Cloudflare Worker", event.detail)
+        self.assertIn("cf.worker.upstream_zone", event.detail)
+        self.assertNotIn("Check that the proxy", event.detail)
+
+    def test_worker_explanation_names_the_workers_site(self):
+        severity, why = not_blocked_explanation("2a06:98c0:3600::103", "bad.example")
+        self.assertEqual(severity, "warning")
+        self.assertIn("a Cloudflare Worker on bad.example", why)
+        # Only that exact address: the rest of Cloudflare's range is its edge.
+        severity, why = not_blocked_explanation("2a06:98c0:3600::104", "bad.example")
+        self.assertEqual(severity, "critical")
+        self.assertNotIn("bad.example", why)
+
+    def test_worker_site_comes_from_the_cf_worker_header(self):
+        fake = SimpleNamespace(httprequest=SimpleNamespace(
+            headers={"CF-Worker": " bad.example\n"}))
+        with patch.object(odoo.http, "request", fake):
+            self.assertEqual(request_worker_site(), "bad.example")
+        self.assertEqual(request_worker_site(), "")  # outside a request
 
     def test_turned_off(self):
         self.env["ir.config_parameter"].sudo().set_param(

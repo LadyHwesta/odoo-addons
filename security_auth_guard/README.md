@@ -57,6 +57,14 @@ the last good list if the fetch fails or looks wrong. Add other proxies as a
 comma-separated list in the `security_auth_guard.protected_ranges` system
 parameter. Rules created by hand aren't checked.
 
+One Cloudflare address is different: `2a06:98c0:3600::103` is what
+Cloudflare shows for every Worker (someone's script running on Cloudflare)
+on another Cloudflare account, in place of the real source. It's shared by
+all of them, so it isn't blocked either, but nothing is wrong with the proxy:
+the event is a Warning, names the Worker's site (Cloudflare's `CF-Worker`
+header) and suggests blocking them in Cloudflare with a WAF custom rule,
+`(cf.worker.upstream_zone ne "")`.
+
 All of this depends on Odoo seeing real addresses. Behind Cloudflare, that
 means configuring nginx's `set_real_ip_from` for Cloudflare's ranges and
 `real_ip_header CF-Connecting-IP`.
@@ -74,7 +82,7 @@ type, with a one-click "Block This IP" escalation from any event.
 | Severity | Means | Examples |
 |---|---|---|
 | Info | Handled automatically: a block that worked | a scanner blocked (`probe_blocked`), a login attacker blocked (`ip_blocked`), a blocked address coming back and refused again (`request_refused`, once per 5 minutes per address), a login cooldown for a made-up login name |
-| Warning | A person should look | a login cooldown while someone keeps guessing at one of your real logins |
+| Warning | A person should look | a login cooldown while someone keeps guessing at one of your real logins; a Cloudflare Worker on another account probing the site (`anomaly`) |
 | Critical | Act on it | `anomaly`: a bank account changed outside business hours (financial monitor), a proxy hiding real visitor addresses |
 
 **Security › Security Events** opens on **Needs Attention** (new warnings and
@@ -108,7 +116,8 @@ has old links to images there.
 - Probes are kept a day under Security > Probe Requests, then cleaned up.
 - Protected addresses (Cloudflare, private, loopback) are never blocked: a
   critical `anomaly` event says the proxy may have stopped passing on
-  real addresses, as for login escalation.
+  real addresses, as for login escalation (a Warning instead for the shared
+  Cloudflare Worker address, see Protected ranges).
 - Blocked addresses are now refused on unmatched addresses (website pages,
   404s) as well as on controllers.
 

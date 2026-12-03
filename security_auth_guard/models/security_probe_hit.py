@@ -5,7 +5,8 @@ from urllib.parse import unquote
 
 from odoo import api, fields, models
 
-from .security_ip_rule import block_target
+from .security_ip_rule import (
+    block_target, not_blocked_explanation, request_worker_site)
 
 _logger = logging.getLogger(__name__)
 
@@ -129,14 +130,13 @@ class SecurityProbeHit(models.Model):
         if not rule:
             if not Event._count_from_source(
                     "anomaly", ip, now - timedelta(hours=1)):
+                severity, why = not_blocked_explanation(ip, request_worker_site())
                 Event.create({
-                    "event_type": "anomaly", "severity": "critical",
+                    "event_type": "anomaly", "severity": severity,
                     "source_ip": ip,
                     "detail": f"{ip} probed for attack addresses ({count} in "
-                              f"{PROBE_WINDOW_MINUTES} min, latest {path}) but "
-                              f"is a proxy or private address, so it was not "
-                              f"blocked. Check that the proxy is passing on "
-                              f"real visitor addresses.",
+                              f"{PROBE_WINDOW_MINUTES} min, latest {path}). "
+                              + why,
                 })
             return None
         # Every probe from here on is refused before it's counted, so this

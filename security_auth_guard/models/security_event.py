@@ -4,7 +4,7 @@ from datetime import timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .security_ip_rule import block_target
+from .security_ip_rule import block_target, is_cloudflare_worker
 
 
 class SecurityEvent(models.Model):
@@ -58,6 +58,13 @@ class SecurityEvent(models.Model):
             rule = IpRule._block_ip(
                 event.source_ip,
                 _("Escalated from security.event #%(id)s", id=event.id))
+            if not rule and is_cloudflare_worker(event.source_ip):
+                raise UserError(_(
+                    "%(ip)s is the address Cloudflare shows for every Worker on "
+                    "another Cloudflare account, so blocking it here would cut "
+                    "off all of them. Block them in Cloudflare instead: a WAF "
+                    "custom rule with (cf.worker.upstream_zone ne \"\").",
+                    ip=event.source_ip))
             if not rule:
                 raise UserError(_(
                     "%(ip)s belongs to a proxy or private network, so "

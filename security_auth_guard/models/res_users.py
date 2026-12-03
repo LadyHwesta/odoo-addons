@@ -7,7 +7,8 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessDenied
 from odoo.http import request
 
-from .security_ip_rule import block_target, own_transaction
+from .security_ip_rule import (
+    block_target, not_blocked_explanation, own_transaction, request_worker_site)
 
 DEFAULT_ESCALATE_THRESHOLD = 20
 DEFAULT_ESCALATE_WINDOW_HOURS = 24
@@ -143,17 +144,18 @@ class ResUsers(models.Model):
     def _security_report_refused_block(self, ip, count, since):
         """A proxy or private address reaching the threshold usually means
         the proxy has stopped passing on real visitor addresses, so raise
-        it once per window rather than on every further attempt.
+        it once per window rather than on every further attempt. The
+        shared Cloudflare Worker address is the exception: a Worker on
+        another account, not a proxy fault.
         """
         Event = self.env["security.event"].sudo()
         if Event._count_from_source("anomaly", ip, since):
             return
+        severity, why = not_blocked_explanation(ip, request_worker_site())
         Event.create({
             "event_type": "anomaly",
-            "severity": "critical",
+            "severity": severity,
             "source_ip": ip,
             "detail": f"{ip} reached the auto-block threshold ({count} "
-                      f"cooldown triggers) but is a proxy or private "
-                      f"address, so it was not blocked. Check that the "
-                      f"proxy is passing on real visitor addresses.",
+                      f"cooldown triggers). " + why,
         })

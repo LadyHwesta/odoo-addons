@@ -40,6 +40,14 @@ class TestSecurityEvent(TransactionCase):
         self.assertEqual(event.state, "new")
         self.assertFalse(self.env["security.ip_rule"]._is_blocked("172.68.26.59"))
 
+    def test_escalate_cloudflare_worker_points_to_cloudflare(self):
+        event = self.env["security.event"].create({
+            "event_type": "anomaly", "severity": "warning",
+            "source_ip": "2a06:98c0:3600::103", "detail": "worker",
+        })
+        with self.assertRaisesRegex(UserError, "cf.worker.upstream_zone"):
+            event.action_escalate_to_block()
+
     def test_mark_reviewed(self):
         event = self.env["security.event"].create({
             "event_type": "anomaly", "severity": "info", "detail": "x",
