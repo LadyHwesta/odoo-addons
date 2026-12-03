@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="payment_failed_notice" inherit_id="website_sale.payment" name="Payment failed notice">
+        <xpath expr="//div[@id='oe_structure_website_sale_payment_1']" position="before">
+            <div t-if="payment_failed_message" class="col-12 o_payment_failed_notice">
+                <div class="alert alert-danger" role="alert">
+                    <h4>Your payment didn't go through</h4>
+                    <p class="mb-1" t-out="payment_failed_message"/>
+                    <p class="mb-0">You haven't been charged. Please try again with another card or payment method, or <a href="/contactus">contact us</a> if it keeps happening.</p>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>
