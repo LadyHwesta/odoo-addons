@@ -245,7 +245,8 @@ PROMOTION = ('channel_promotion', "Getting Booked Again",
 ])
 
 EVENTS = ('channel_own_events', "Your Own Events: Paying Talent and the Door",
-    "Pay the performers and staff of the events you run, and check people in at the door from the Point of Sale.",
+    "Pay the performers and staff of the events you run, check people in at the door from the Point of Sale, "
+    "and share the stages and run of show with co-producers.",
     'event.group_event_user', [
     ("Paying performers and staff", [
         ("Fees and hours", ''.join([
@@ -278,6 +279,25 @@ EVENTS = ('channel_own_events', "Your Own Events: Paying Talent and the Door",
                     "sale: pick the event, the ticket and the guest's details."),
         ])),
     ]),
+    ("Co-producers", [
+        ("Running an event together", ''.join([
+            p("When you put on an event with someone else, list them in <strong>Co-producers</strong> on the "
+              "event's form. Anyone without a login gets an email inviting them to the portal (they need an "
+              "email address on their contact). They never get into your Odoo itself."),
+            p("In the portal, " + path("My Account", "Events you co-produce") + " shows only the events "
+              "they're listed on. For each one they can:"),
+            "<ul><li>add, rename and remove stages, and set when each starts;</li>"
+            "<li>build each stage's run of show: performers from your roster or a new act, announcements, "
+            "lengths, hard times and notes, moving items earlier or later;</li>"
+            "<li>mark acts invited, confirmed, declined or cancelled, and print the Run of Show;</li>"
+            "<li>see each act's fee (they can't change it) and the ticket sales so far.</li></ul>",
+            callout('fa-bell', "You'll know what changed", "Every change a co-producer makes is noted on the "
+                    "event in their name, and the event's Responsible person is notified."),
+            callout('fa-lock', "Taking someone off", "Remove them from Co-producers and that event is gone from "
+                    "their portal at once. Co-producers never follow the event, so messages on it stay "
+                    "with your team.", 'good'),
+        ])),
+    ]),
 ], [
     ("Which performances are owed on an event?",
      ["Confirmed performances with a fee", "Every performance on the running order",
@@ -290,6 +310,9 @@ EVENTS = ('channel_own_events', "Your Own Events: Paying Talent and the Door",
       "The ticket is cancelled", "It's added to the order"], 0),
     ("Where's the door list with the running count?",
      ["Actions, Check In, in the Point of Sale", "The Events app's website", "Accounting", "The Gig Sheet"], 0),
+    ("A co-producer moves a band to a later slot in the portal. How do you find out?",
+     ["A note on the event, and the Responsible person is notified", "You don't",
+      "They have to email you", "Only the printed Run of Show changes"], 0),
 ])
 
 
