@@ -8,6 +8,15 @@ mistake the provider of their Odoo for Odoo S.A.:
 - `mail_debranding`: no "Powered by Odoo" in sent emails
 - `portal_debranding`: none in the customer portal
 
+Its own addition: the background account Odoo calls **OdooBot** (it signs
+system messages in Discuss and the chatter) becomes **"<Company> Bot"**, with
+the company's catch-all address (from its mail domain) as its email and a
+plain initial instead of Odoo's bot picture. Only Odoo's own values are
+replaced, so a name, email or picture set by hand stays. A name or email
+this module set follows the company: renaming the company or adding its
+mail domain later updates the bot too. To choose a different name, edit
+the bot's contact (Contacts, filter Archived) - it's then left alone.
+
 Companion modules install themselves whenever their app is installed, now
 or later:
 
