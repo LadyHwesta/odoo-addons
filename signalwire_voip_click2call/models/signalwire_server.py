@@ -2,10 +2,15 @@
 import base64
 import hashlib
 import hmac
+import re
 import time
 
 from odoo import api, _, fields, models
 from odoo.exceptions import UserError
+
+from odoo.addons.signalwire_voip.models.signalwire_api import SignalWireAPIError
+
+HOSTNAME_RE = re.compile(r'^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$')
 
 
 class SignalWireServer(models.Model):
@@ -52,10 +57,10 @@ class SignalWireServer(models.Model):
     sip_domain = fields.Char(
         string="SIP Domain", groups="base.group_system",
         help="The hostname softphones and desk phones register with. "
-             "Copy it exactly from the SIP settings in your phone "
-             "provider's dashboard (the part of the SIP URI after the "
-             "@); it usually can't be worked out from the account "
-             "domain.")
+             "Click Get SIP Domain to read it from your phone provider, "
+             "or copy it exactly from the SIP settings in their dashboard "
+             "(the part of the SIP URI after the @); it can't be worked "
+             "out from the account domain.")
 
     company_id = fields.Many2one(
         'res.company', string="Company",
@@ -114,6 +119,8 @@ class SignalWireServer(models.Model):
         per-user SIP Endpoint credentials differ (see res.users).
         """
         self.ensure_one()
+        if not self.sip_domain:
+            self.sip_domain = self._fetch_sip_domain()
         sip_domain = self._get_sip_domain()
         vals = {
             'name': self.name,
@@ -127,3 +134,48 @@ class SignalWireServer(models.Model):
         else:
             pbx = self.env['voip.pbx'].create(vals)
         return pbx
+
+    def _fetch_sip_domain(self):
+        """The account's real SIP domain, as the provider reports it on its
+        SIP profile (GET /api/relay/rest/sip_profile), hidden per-account
+        suffix included. Read with this account's own credentials, so a
+        customer's sub-account gets its own."""
+        self.ensure_one()
+        try:
+            profile = self._get_client().relay_get('sip_profile')
+        except SignalWireAPIError as exc:
+            raise UserError(_("Couldn't read the SIP Domain from the phone service: %s", exc)) from exc
+        for key in ('data', 'sip_profile'):
+            if isinstance(profile.get(key), dict):
+                profile = profile[key]
+        domain = str(profile.get('domain') or '').strip().lower().rstrip('.')
+        if not HOSTNAME_RE.match(domain):
+            raise UserError(_(
+                "The phone service didn't return a SIP Domain. Copy it from the SIP "
+                "settings in their dashboard instead (the part of the SIP URI after the @)."))
+        return domain
+
+    def action_fetch_sip_domain(self):
+        """Fill in or correct the SIP Domain from the provider. A change also
+        updates the shared softphone setup, if there is one already."""
+        self.ensure_one()
+        old, new = self.sip_domain, self._fetch_sip_domain()
+        if old == new:
+            title, message, kind = _("SIP Domain checked"), _(
+                "%s matches what the phone service reports.", new), 'success'
+        else:
+            self.sip_domain = new
+            if self.env['voip.pbx'].search_count([('name', '=', self.name)]):
+                self.action_setup_click2call()
+            if old:
+                title, kind = _("SIP Domain corrected"), 'warning'
+                message = _(
+                    "Changed from %(old)s to %(new)s. Softphones pick it up the next time "
+                    "Odoo is reloaded, and desk phones at their next restart.", old=old, new=new)
+            else:
+                title, message, kind = _("SIP Domain filled in"), new, 'success'
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {'title': title, 'message': message, 'type': kind, 'sticky': kind == 'warning'},
+        }

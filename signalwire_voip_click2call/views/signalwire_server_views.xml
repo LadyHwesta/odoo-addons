@@ -14,7 +14,13 @@
                         string="Setup Click-to-Call" />
             </xpath>
             <xpath expr="//field[@name='space']" position="after">
-                <field name="sip_domain" />
+                <label for="sip_domain" />
+                <div class="o_row">
+                    <field name="sip_domain" />
+                    <button name="action_fetch_sip_domain" type="object" string="Get SIP Domain"
+                            class="btn-link" icon="fa-refresh"
+                            help="Read it from the phone service, hidden suffix included." />
+                </div>
                 <field name="turn_host" />
                 <field name="turn_secret" password="True" />
                 <field name="company_id" groups="base.group_multi_company" />

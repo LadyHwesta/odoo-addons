@@ -19,11 +19,16 @@ this got a much more capable result for a smaller build, once found.
 ## Setup
 
 1. Have a `signalwire.server` already configured (see `signalwire_voip`),
-   **and its SIP Domain field filled in** - copy the real value from
-   this project's SignalWire dashboard, SIP Profile page
+   **and its SIP Domain field filled in** - click **Get SIP Domain**
+   next to the field, which reads it from SignalWire's SIP profile
+   (`GET /api/relay/rest/sip_profile`, `domain`) with this account's own
+   credentials; **Setup Click-to-Call** also fills a blank one on its
+   own. Or copy the real value from the dashboard's SIP Profile page
    (`https://<space>.signalwire.com/sip_profile/edit`). This is **not**
    the same as the Space domain with `.sip.` inserted - see "The SIP
-   domain gotcha" below for why that distinction matters.
+   domain gotcha" below for why that distinction matters. Clicking
+   **Get SIP Domain** again later checks the saved value, corrects it if
+   it's wrong and updates the shared softphone setup.
    `pip install phonenumbers` into the Odoo server's own Python
    environment too - see "Calling a contact whose number has no
    country code" below for why this is required, not optional, for
