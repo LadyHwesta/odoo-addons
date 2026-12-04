@@ -1,8 +1,13 @@
-# Amateur Radio Club
+# Club Management
 
-The umbrella module for the club suite. Install this and it pulls in
-everything else; it also adds the bits that only make sense once the whole
-suite is present.
+The umbrella module for the club suite, for any kind of club (hobby,
+sports, social, community). Install this and it pulls in everything else;
+it also adds the bits that only make sense once the whole suite is present.
+
+Add-ons for a particular kind of club build on it. The **Amateur Radio Club
+Pack** ([`club_amateur_radio`](../club_amateur_radio/)) adds call signs and
+FCC licences with autofill, ARRL, and evacuation zones, and its own columns
+on the Member Roster and card on the My Club portal page.
 
 ## What it pulls in
 
@@ -12,7 +17,6 @@ suite is present.
 | `membership_prorate` (OCA, vendored) | calendar-year dues, prorated for mid-year joiners |
 | `membership_withdrawal` (OCA, vendored) | resignation reason + date |
 | `website_membership` (OCA, vendored) | opt-in public member directory |
-| [`club_amateur_radio`](../club_amateur_radio/) | call sign / FCC licence / ARRL, with autofill |
 | `event_volunteer` (in [nonprofit-addons](https://github.com/LadyHwesta/nonprofit-addons)) | volunteer roles + website sign-up |
 | [`club_equipment_loan`](../club_equipment_loan/) | loaner equipment library |
 
@@ -29,19 +33,18 @@ suite is present.
   product into the new year on/after 1 January, so proration keeps
   charging new members the right fraction without anyone editing dates
   every January. Plain (non-prorate) membership products are left alone.
-- **`/my/club`** - a member portal home with dues status, licence class +
-  expiry (with a "Renew soon" badge inside the warning window), evacuation
-  zone, equipment currently out, and upcoming volunteer commitments; plus a
-  card for it on the portal home whose counter is "things needing
-  attention" (licence expiring + overdue loans).
-- **Evacuation zones** - a `club.evacuation.zone` model (name, code,
-  coordinator) and an `evacuation_zone_id` field on every contact, on the
-  Membership page. Manage zones under Club > Configuration.
+- **`/my/club`** - a member portal home with dues status, equipment
+  currently out, and upcoming volunteer commitments; plus a card for it on
+  the portal home whose counter is "things needing attention" (overdue
+  loans). Add-ons add their own cards and counts through
+  `_club_portal_values()` / `_club_attention_count()` and the
+  `club_cards` / `club_card_membership` / `club_membership_details`
+  template hooks.
 - **Reporting** (Club > Reporting):
-  - **Member Roster** - a list of members with call sign, licence class +
-    expiry, membership status + renewal date, evacuation zone and contact
-    details; filter and group by any of those (default group: zone).
+  - **Member Roster** - a list of members with membership status +
+    renewal date and contact details; filter and group by any of those.
     **Print > Member Roster** gives a PDF of whatever's filtered/selected.
+    Add-ons add columns (named `th_*` / `td_*` cells in the PDF).
   - **Event Statistics** - `report.club.event`, a per-event analysis
     (attendees, volunteers signed up vs slots needed, unfilled slots,
     understaffed roles) as graph / pivot / list, e.g. attendance by month.
@@ -63,16 +66,15 @@ extra Python packages, nothing extra on the addons path.
 - **TransactionCase**: the Annual Dues product is installed with prorate on
   and this-year dates; the Club menu tree exists; the New Year cron rolls
   an expired prorated product forward and leaves a plain membership product
-  untouched; an evacuation zone's `member_count` computes and its `code` is
-  unique; the Member Roster PDF renders with a member's name and call sign;
+  untouched; the Member Roster PDF renders with a member's name and email;
   `report.club.event` returns the right attendee / volunteer / shortfall /
   understaffed counts for an event; the reporting actions and menu exist.
-- **HttpCase**: a portal member with a call sign, an out loan and a
-  confirmed future volunteer slot loads `/my/club` (200) and sees their
-  call sign, the equipment, the event and the "Renew soon" licence badge;
+- **HttpCase**: a portal member with an out loan and a confirmed future
+  volunteer slot loads `/my/club` (200) and sees the equipment and the
+  event;
   the "My Club" card shows on `/my`; and the compiled `web.assets_web.css`
   carries no SCSS error (guards the repo layout).
 
-Green on a fresh install of the whole suite (48 tests across the six
-modules). Views / menus / the roster PDF aren't clicked through a browser
+Green on a fresh install of the whole suite, and on its own without the
+radio pack. Views / menus / the roster PDF aren't clicked through a browser
 beyond the checks above.

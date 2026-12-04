@@ -9,14 +9,19 @@ class ClubPortal(CustomerPortal):
     def _prepare_home_portal_values(self, counters):
         values = super()._prepare_home_portal_values(counters)
         if "club_attention_count" in counters:
-            partner = request.env.user.partner_id
-            attention = 0
-            if partner.ham_license_expiring_soon:
-                attention += 1
-            attention += request.env["club.equipment.loan"].search_count([
-                ("borrower_id", "=", partner.id), ("is_overdue", "=", True)])
-            values["club_attention_count"] = attention
+            values["club_attention_count"] = self._club_attention_count(
+                request.env.user.partner_id)
         return values
+
+    def _club_attention_count(self, partner):
+        """Things needing the member's attention, counted on the portal
+        home card. Add-ons (e.g. a licence about to expire) add theirs."""
+        return request.env["club.equipment.loan"].search_count([
+            ("borrower_id", "=", partner.id), ("is_overdue", "=", True)])
+
+    def _club_portal_values(self, partner):
+        """Extra values for /my/club; add-ons add the ones their cards need."""
+        return {}
 
     @staticmethod
     def _selection_label(record, field_name):
@@ -44,10 +49,10 @@ class ClubPortal(CustomerPortal):
         values.update({
             "partner": partner,
             "membership_state_label": self._selection_label(partner, "membership_state"),
-            "license_class_label": self._selection_label(partner, "ham_license_class"),
             "loans": loans.sudo(),
             "volunteering": volunteering.sudo(),
             "page_name": "club",
             "default_url": "/my/club",
         })
+        values.update(self._club_portal_values(partner))
         return request.render("club_membership.portal_my_club", values)

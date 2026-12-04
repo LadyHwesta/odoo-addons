@@ -21,10 +21,10 @@ class TestElearningMembership(TransactionCase):
 
     def test_course_structure(self):
         sections = self.channel.slide_ids.filtered("is_category")
-        self.assertEqual(len(sections), 3)
+        self.assertEqual(len(sections), 2)
         lessons = self.channel.slide_content_ids.filtered(
             lambda s: s.slide_category == "article")
-        self.assertEqual(len(lessons), 4)
+        self.assertEqual(len(lessons), 3)
         for lesson in lessons:
             self.assertTrue(lesson.category_id, "%s has no section" % lesson.name)
 

@@ -144,21 +144,26 @@ here; anything that's Meskis' own proprietary pricing/provisioning/
 customer-management logic doesn't. `signalwire_sms` itself was split
 along that line - see its manifest for exactly what moved.
 
-### Amateur radio club suite
+### Club management suite
 
-A club-centric management setup on Odoo 19 **Community** (no Enterprise, no
-paid apps). Install [`club_membership/`](club_membership/) to get the lot,
-or pick pieces:
+Club management for any kind of club on Odoo 19 **Community** (no
+Enterprise, no paid apps). Install [`club_membership/`](club_membership/) to
+get the lot, or pick pieces:
 
 - [`club_membership/`](club_membership/) - the umbrella: a single **Club**
-  app menu, an auto-rolling prorated *Annual Dues* product, and a
-  `/my/club` member portal (dues, licence, gear, volunteering).
-- [`club_amateur_radio/`](club_amateur_radio/) - call sign / FCC licence /
-  ARRL fields on contacts, with one-click autofill from the FCC ULS
-  (callook.info) and a licence-expiry sweep.
+  app menu, an auto-rolling prorated *Annual Dues* product, a Member
+  Roster, and a `/my/club` member portal (dues, gear, volunteering).
 - [`club_equipment_loan/`](club_equipment_loan/) - a loaner library on top
   of the Maintenance app: checkout / return, due dates, overdue chasing, a
   printable agreement.
+
+Add-on for amateur radio clubs:
+
+- [`club_amateur_radio/`](club_amateur_radio/) - the **Amateur Radio Club
+  Pack**: call sign / FCC licence / ARRL fields on contacts, with one-click
+  autofill from the FCC ULS (callook.info) and a licence-expiry sweep,
+  evacuation zones, and its columns on the Member Roster and card on the
+  My Club portal page. Builds on `club_membership`.
 
 The suite also depends on **`event_volunteer`** (volunteer roles with slot
 quotas on events, website sign-up, reminders), which now lives in
@@ -178,9 +183,10 @@ one ready-built course into Odoo's own **eLearning** app
 training that matches what it actually runs:
 
 - [`club_elearning_membership/`](club_elearning_membership/) - *Membership
-  Management* (dues/proration, the Club app, evacuation zones, reporting).
+  Management* (dues/proration, the Club app, reporting).
 - [`club_elearning_amateur_radio/`](club_elearning_amateur_radio/) -
-  *License & Callsign Tracking* (FCC lookup, the expiry sweep).
+  *Amateur Radio: Licences, Call Signs & Zones* (FCC lookup, the expiry
+  sweep, evacuation zones; for the Amateur Radio Club Pack).
 - [`club_elearning_equipment_loan/`](club_elearning_equipment_loan/) -
   *Equipment Loans* (the checkout/return workflow, overdue chasing).
 

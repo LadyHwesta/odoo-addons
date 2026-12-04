@@ -7,7 +7,7 @@
         <field name="channel_type">training</field>
         <field name="description" type="html">
             <p>Running the club's membership side - dues, the Club app,
-            evacuation zones, and the reports that come with it.</p>
+            and the reports that come with it.</p>
         </field>
         <field name="visibility">members</field>
         <field name="enroll">invite</field>
@@ -98,8 +98,8 @@
                     <div class="oe-mock-body">
                         <p>
                             <span class="oe-badge oe-badge-good">Dues: Current</span>
-                            <span class="oe-badge oe-badge-warn">Licence: Renew soon</span>
-                            <span class="oe-badge">Zone: C</span>
+                            <span class="oe-badge oe-badge-warn">Gear: 1 overdue</span>
+                            <span class="oe-badge">Volunteering: 2 shifts</span>
                         </p>
                         <p class="mb-0 text-muted">Plus equipment currently
                         checked out and upcoming volunteer commitments.</p>
@@ -115,60 +115,7 @@
         </field>
     </record>
 
-    <!-- ================ Section 2: Evacuation zones ================ -->
-    <record id="section_zones" model="slide.slide">
-        <field name="channel_id" ref="channel_membership" />
-        <field name="is_published" eval="True" />
-        <field name="name">Evacuation zones</field>
-        <field name="is_category" eval="True" />
-        <field name="sequence">20</field>
-    </record>
-
-    <record id="lesson_zones" model="slide.slide">
-        <field name="channel_id" ref="channel_membership" />
-        <field name="is_published" eval="True" />
-        <field name="name">Evacuation zones</field>
-        <field name="slide_category">article</field>
-        <field name="sequence">21</field>
-        <field name="html_content" type="html">
-            <div class="oe-course-content">
-                <ol class="oe-steps">
-                    <li>
-                        <p>Manage zones under <strong>Club &gt;
-                        Configuration &gt; Evacuation Zones</strong> - a
-                        name, a short code used on rosters and net lists,
-                        and a zone coordinator (the member who leads
-                        check-ins for that zone).</p>
-                    </li>
-                    <li>
-                        <p>Assign a member to one from the
-                        <strong>Evacuation Zone</strong> field on their
-                        Membership page.</p>
-                    </li>
-                </ol>
-
-                <div class="oe-callout">
-                    <span class="oe-callout-icon"><i class="fa fa-hashtag" /></span>
-                    <div>
-                        <span class="oe-callout-label">Kept consistent automatically</span>
-                        <p>A zone's member count updates automatically as
-                        people are assigned, and zone codes have to be
-                        unique so a roster never has two zones that look the
-                        same.</p>
-                    </div>
-                </div>
-                <div class="oe-diagram">
-                    <img src="/club_elearning_membership/static/img/zones.png" alt="The Evacuation Zones list with three sample zones and their member counts" class="img-fluid" />
-                    <p class="oe-diagram-caption">
-                        <span class="oe-diagram-caption-tag">Screenshot</span>
-                        sample zones under Club › Configuration.
-                    </p>
-                </div>
-            </div>
-        </field>
-    </record>
-
-    <!-- =================== Section 3: Reporting =================== -->
+    <!-- =================== Section 2: Reporting =================== -->
     <record id="section_reporting" model="slide.slide">
         <field name="channel_id" ref="channel_membership" />
         <field name="is_published" eval="True" />
@@ -190,12 +137,13 @@
                 <div class="oe-columns">
                     <div class="oe-column">
                         <h4><i class="fa fa-users" /> Member Roster</h4>
-                        <p class="mb-0">Call sign, licence class and expiry,
-                        membership status and renewal date, evacuation zone,
-                        and contact details - filter and group by any of
-                        those (grouped by zone by default). <strong>Print
-                        &gt; Member Roster</strong> turns whatever's
-                        filtered or selected into a PDF.</p>
+                        <p class="mb-0">Membership status and renewal
+                        date, and contact details - filter and group by any
+                        of those. <strong>Print &gt; Member Roster</strong>
+                        turns whatever's filtered or selected into a PDF.
+                        Add-ons for a kind of club add their own columns
+                        (the Amateur Radio Club Pack adds call signs,
+                        licences and evacuation zones).</p>
                     </div>
                     <div class="oe-column">
                         <h4><i class="fa fa-bar-chart" /> Event Statistics</h4>
@@ -204,6 +152,14 @@
                         slots, and understaffed roles - as a graph, pivot,
                         or list.</p>
                     </div>
+                </div>
+
+                <div class="oe-diagram">
+                    <img src="/club_elearning_membership/static/img/roster.png" alt="The Member Roster listing five current members with their membership status, renewal date, email and phone" class="img-fluid" />
+                    <p class="oe-diagram-caption">
+                        <span class="oe-diagram-caption-tag">Screenshot</span>
+                        the Member Roster, filtered to current members.
+                    </p>
                 </div>
 
                 <div class="oe-callout">
@@ -294,7 +250,7 @@
     <record id="quiz_q3" model="slide.question">
         <field name="slide_id" ref="slide_quiz" />
         <field name="sequence">3</field>
-        <field name="question">Where does a member see their own dues status, licence expiry, and gear on loan?</field>
+        <field name="question">Where does a member see their own dues status, gear on loan, and volunteer shifts?</field>
     </record>
     <record id="quiz_q3_a1" model="slide.answer">
         <field name="question_id" ref="quiz_q3" />
@@ -317,7 +273,7 @@
     <record id="quiz_q3_a4" model="slide.answer">
         <field name="question_id" ref="quiz_q3" />
         <field name="sequence">4</field>
-        <field name="text_value">The evacuation zone page</field>
+        <field name="text_value">The events calendar</field>
         <field name="is_correct" eval="False" />
     </record>
 

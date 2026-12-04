@@ -23,27 +23,19 @@
                     <table class="table table-sm o_main_table">
                         <thead>
                             <tr>
-                                <th>Name</th>
-                                <th>Call sign</th>
-                                <th>Class</th>
-                                <th>Licence exp.</th>
-                                <th>Membership</th>
-                                <th>Renewal</th>
-                                <th>Zone</th>
-                                <th>Email</th>
+                                <th name="th_name">Name</th>
+                                <th name="th_membership">Membership</th>
+                                <th name="th_renewal">Renewal</th>
+                                <th name="th_email">Email</th>
                                 <th>Phone</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr t-foreach="docs" t-as="p">
-                                <td t-esc="p.name" />
-                                <td t-esc="p.callsign or ''" />
-                                <td t-esc="dict(p._fields['ham_license_class']._description_selection(p.env)).get(p.ham_license_class, '')" />
-                                <td t-esc="p.ham_license_expiry_date or ''" />
-                                <td t-esc="dict(p._fields['membership_state']._description_selection(p.env)).get(p.membership_state, '')" />
-                                <td t-esc="p.membership_stop or ''" />
-                                <td t-esc="p.evacuation_zone_id.display_name or ''" />
-                                <td t-esc="p.email or ''" />
+                                <td name="td_name" t-esc="p.name" />
+                                <td name="td_membership" t-esc="dict(p._fields['membership_state']._description_selection(p.env)).get(p.membership_state, '')" />
+                                <td name="td_renewal" t-esc="p.membership_stop or ''" />
+                                <td name="td_email" t-esc="p.email or ''" />
                                 <td t-esc="p.phone or ''" />
                             </tr>
                         </tbody>

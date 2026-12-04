@@ -2,12 +2,13 @@
 <odoo noupdate="1">
 
     <record id="channel_amateur_radio" model="slide.channel">
-        <field name="name">License &amp; Callsign Tracking</field>
+        <field name="name">Amateur Radio: Licences, Call Signs &amp; Zones</field>
         <field name="image_1920" type="base64" file="club_elearning_amateur_radio/static/img/cover_amateur_radio.png" />
         <field name="channel_type">training</field>
         <field name="description" type="html">
-            <p>Looking up a member's FCC licence, and keeping it current
-            without watching a calendar.</p>
+            <p>Looking up a member's FCC licence, keeping it current
+            without watching a calendar, and evacuation zones for net
+            check-ins and call-downs.</p>
         </field>
         <field name="visibility">members</field>
         <field name="enroll">invite</field>
@@ -197,6 +198,94 @@
         </field>
     </record>
 
+    <!-- ================ Section 3: Evacuation zones and the Club app ================ -->
+    <record id="section_zones" model="slide.slide">
+        <field name="channel_id" ref="channel_amateur_radio" />
+        <field name="is_published" eval="True" />
+        <field name="name">Evacuation zones and the Club app</field>
+        <field name="is_category" eval="True" />
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="lesson_zones" model="slide.slide">
+        <field name="channel_id" ref="channel_amateur_radio" />
+        <field name="is_published" eval="True" />
+        <field name="name">Evacuation zones</field>
+        <field name="slide_category">article</field>
+        <field name="sequence">31</field>
+        <field name="html_content" type="html">
+            <div class="oe-course-content">
+                <ol class="oe-steps">
+                    <li>
+                        <p>Manage zones under <strong>Club &gt;
+                        Configuration &gt; Evacuation Zones</strong> - a
+                        name, a short code used on rosters and net lists,
+                        and a zone coordinator (the member who leads
+                        check-ins for that zone).</p>
+                    </li>
+                    <li>
+                        <p>Assign a member to one from the
+                        <strong>Evacuation Zone</strong> field on their
+                        Membership page.</p>
+                    </li>
+                </ol>
+
+                <div class="oe-callout">
+                    <span class="oe-callout-icon"><i class="fa fa-hashtag" /></span>
+                    <div>
+                        <span class="oe-callout-label">Kept consistent automatically</span>
+                        <p>A zone's member count updates automatically as
+                        people are assigned, and zone codes have to be
+                        unique so a roster never has two zones that look the
+                        same.</p>
+                    </div>
+                </div>
+                <div class="oe-diagram">
+                    <img src="/club_elearning_amateur_radio/static/img/zones.png" alt="The Evacuation Zones list with three sample zones and their member counts" class="img-fluid" />
+                    <p class="oe-diagram-caption">
+                        <span class="oe-diagram-caption-tag">Screenshot</span>
+                        sample zones under Club › Configuration.
+                    </p>
+                </div>
+            </div>
+        </field>
+    </record>
+
+    <record id="lesson_club_app" model="slide.slide">
+        <field name="channel_id" ref="channel_amateur_radio" />
+        <field name="is_published" eval="True" />
+        <field name="name">Call signs and zones in the Club app</field>
+        <field name="slide_category">article</field>
+        <field name="sequence">32</field>
+        <field name="html_content" type="html">
+            <div class="oe-course-content">
+                <p>With this pack, the Club app's <strong>Member
+                Roster</strong> (Club &gt; Reporting) also shows each
+                member's call sign, licence class and expiry, and
+                evacuation zone, and is grouped by zone to begin with.
+                Licences expiring soon are highlighted, and there are
+                filters for <strong>Licence Expiring Soon</strong>,
+                <strong>No Evacuation Zone</strong> and <strong>ARRL
+                Members</strong>. <strong>Print &gt; Member
+                Roster</strong> includes the same columns - handy as a
+                paper call-down list for a net.</p>
+
+                <div class="oe-callout">
+                    <span class="oe-callout-icon"><i class="fa fa-user-circle" /></span>
+                    <div>
+                        <span class="oe-callout-label">What members see</span>
+                        <p>On <strong>My Club</strong> in the member portal,
+                        each member sees their own call sign, licence class
+                        and expiry (with a <em>Renew soon</em> badge inside
+                        the warning window) and their evacuation zone. A
+                        licence about to expire also counts on the portal
+                        home's My Club card, next to overdue gear.</p>
+                    </div>
+                </div>
+            </div>
+        </field>
+    </record>
+
     <!-- ========================= Quiz ========================= -->
     <record id="slide_quiz" model="slide.slide">
         <field name="channel_id" ref="channel_amateur_radio" />
@@ -323,6 +412,36 @@
         <field name="question_id" ref="quiz_q4" />
         <field name="sequence">4</field>
         <field name="text_value">It can't be turned off</field>
+        <field name="is_correct" eval="False" />
+    </record>
+
+    <record id="quiz_q5" model="slide.question">
+        <field name="slide_id" ref="slide_quiz" />
+        <field name="sequence">5</field>
+        <field name="question">A net needs a paper call-down list of members by evacuation zone. Where do you get it?</field>
+    </record>
+    <record id="quiz_q5_a1" model="slide.answer">
+        <field name="question_id" ref="quiz_q5" />
+        <field name="sequence">1</field>
+        <field name="text_value">Member Roster, grouped by zone, then Print &gt; Member Roster</field>
+        <field name="is_correct" eval="True" />
+    </record>
+    <record id="quiz_q5_a2" model="slide.answer">
+        <field name="question_id" ref="quiz_q5" />
+        <field name="sequence">2</field>
+        <field name="text_value">Each zone coordinator types it up by hand</field>
+        <field name="is_correct" eval="False" />
+    </record>
+    <record id="quiz_q5_a3" model="slide.answer">
+        <field name="question_id" ref="quiz_q5" />
+        <field name="sequence">3</field>
+        <field name="text_value">From the call sign lookup</field>
+        <field name="is_correct" eval="False" />
+    </record>
+    <record id="quiz_q5_a4" model="slide.answer">
+        <field name="question_id" ref="quiz_q5" />
+        <field name="sequence">4</field>
+        <field name="text_value">Members download it from the portal</field>
         <field name="is_correct" eval="False" />
     </record>
 

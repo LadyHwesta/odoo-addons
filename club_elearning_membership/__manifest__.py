@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
 {
     "name": "eLearning: Membership Management",
-    "version": "19.0.1.2.2",
+    "version": "19.0.1.3.0",
     "category": "Website/eLearning",
-    "summary": "eLearning course: dues, evacuation zones, and club reporting",
+    "summary": "eLearning course: dues, the Club app, and club reporting",
     "description": """
 eLearning: Membership Management
 ==================================
 
 A short, self-contained eLearning course (Odoo's *eLearning* app) for
 whoever runs the club's membership side - the Annual Club Dues product
-and its yearly proration roll-forward, the Club app's daily rhythm,
-evacuation zones, and the Member Roster / Event Statistics / Volunteer
+and its yearly proration roll-forward, the Club app's daily rhythm, and
+the Member Roster / Event Statistics / Volunteer
 Participation reports. Install this module and the course appears in
 eLearning already built - nothing to author by hand.
 

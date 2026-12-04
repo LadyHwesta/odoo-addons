@@ -22,10 +22,10 @@ class TestElearningAmateurRadio(TransactionCase):
 
     def test_course_structure(self):
         sections = self.channel.slide_ids.filtered("is_category")
-        self.assertEqual(len(sections), 2)
+        self.assertEqual(len(sections), 3)
         lessons = self.channel.slide_content_ids.filtered(
             lambda s: s.slide_category == "article")
-        self.assertEqual(len(lessons), 3)
+        self.assertEqual(len(lessons), 5)
         for lesson in lessons:
             self.assertTrue(lesson.category_id, "%s has no section" % lesson.name)
 
@@ -33,7 +33,7 @@ class TestElearningAmateurRadio(TransactionCase):
         quiz = self.channel.slide_content_ids.filtered(
             lambda s: s.slide_category == "quiz")
         self.assertEqual(len(quiz), 1)
-        self.assertEqual(len(quiz.question_ids), 4)
+        self.assertEqual(len(quiz.question_ids), 5)
         for question in quiz.question_ids:
             self.assertFalse(question.answers_validation_error)
             self.assertEqual(

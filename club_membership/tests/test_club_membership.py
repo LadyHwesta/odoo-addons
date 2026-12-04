@@ -2,10 +2,7 @@
 import re
 from datetime import date, datetime, timedelta
 
-from psycopg2 import IntegrityError
-
 from odoo.tests.common import HttpCase, TransactionCase, tagged
-from odoo.tools import mute_logger
 
 
 @tagged("post_install", "-at_install")
@@ -46,42 +43,35 @@ class TestClubMembership(TransactionCase):
 class TestClubPortal(HttpCase):
     def test_my_club_page(self):
         user = self.env["res.users"].create({
-            "name": "Portal Ham", "login": "ham_portal", "password": "ham_portal",
+            "name": "Portal Member", "login": "club_portal", "password": "club_portal",
             "group_ids": [(6, 0, [self.env.ref("base.group_portal").id])],
         })
         partner = user.partner_id
-        partner.write({
-            "callsign": "k9xyz",
-            "ham_license_class": "general",
-            "ham_license_expiry_date": date.today() + timedelta(days=20),
-            "free_member": True,
-        })
+        partner.free_member = True
 
         equipment = self.env["maintenance.equipment"].create({
-            "name": "Kenwood TS-590", "is_loanable": True})
+            "name": "Pop-up canopy", "is_loanable": True})
         self.env["club.equipment.loan"].create({
             "equipment_id": equipment.id, "borrower_id": partner.id,
             "borrower_accepted": True,
         }).action_check_out()
 
         event = self.env["event.event"].create({
-            "name": "Winter Field Day",
+            "name": "Spring Picnic",
             "date_begin": datetime.now() + timedelta(days=10),
             "date_end": datetime.now() + timedelta(days=11),
         })
         role = self.env["event.volunteer.role"].create({
-            "event_id": event.id, "name": "Logger", "slot_count": 3})
+            "event_id": event.id, "name": "Greeter", "slot_count": 3})
         self.env["event.volunteer.assignment"].create({
             "role_id": role.id, "partner_id": partner.id, "state": "confirmed"})
 
-        self.authenticate("ham_portal", "ham_portal")
+        self.authenticate("club_portal", "club_portal")
         resp = self.url_open("/my/club")
         self.assertEqual(resp.status_code, 200)
         body = resp.text
-        self.assertIn("K9XYZ", body)
-        self.assertIn("Kenwood TS-590", body)
-        self.assertIn("Winter Field Day", body)
-        self.assertIn("Renew soon", body)  # licence within the warn window
+        self.assertIn("Pop-up canopy", body)
+        self.assertIn("Spring Picnic", body)
 
         home = self.url_open("/my")
         self.assertEqual(home.status_code, 200)
@@ -89,26 +79,15 @@ class TestClubPortal(HttpCase):
 
 
 @tagged("post_install", "-at_install")
-class TestEvacuationZone(TransactionCase):
-    def test_zone_member_count_and_unique_code(self):
-        zone = self.env["club.evacuation.zone"].create({"name": "North Ridge", "code": "NR"})
-        self.env["res.partner"].create({"name": "M1", "evacuation_zone_id": zone.id})
-        self.env["res.partner"].create({"name": "M2", "evacuation_zone_id": zone.id})
-        zone.invalidate_recordset()
-        self.assertEqual(zone.member_count, 2)
-        self.assertIn("NR", zone.display_name)
-        with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"), \
-                self.env.cr.savepoint():
-            self.env["club.evacuation.zone"].create({"name": "Dup", "code": "NR"})
-
+class TestMemberRoster(TransactionCase):
     def test_roster_report_renders(self):
         self.assertTrue(self.env.ref("club_membership.member_roster_action"))
         report = self.env.ref("club_membership.action_report_member_roster")
-        partner = self.env["res.partner"].create({"name": "Roster Ron", "callsign": "w7ron"})
+        partner = self.env["res.partner"].create({"name": "Roster Ron", "email": "ron@example.com"})
         html, _typ = self.env["ir.actions.report"]._render_qweb_html(
             report.report_name, partner.ids)
-        self.assertIn(b"W7RON", html)
         self.assertIn(b"Roster Ron", html)
+        self.assertIn(b"ron@example.com", html)
 
 
 @tagged("post_install", "-at_install")

@@ -1,7 +1,26 @@
-# Amateur Radio Club - Member Profiles
+# Amateur Radio Club Pack
 
-Adds the amateur-radio facts a club keeps on its members to every Odoo
-contact, and fills them in for you from the FCC.
+The amateur radio add-on for **Club Management**
+([`club_membership`](../club_membership/)). Adds the amateur-radio facts a
+club keeps on its members to every Odoo contact, fills them in for you from
+the FCC, and adds evacuation zones.
+
+## In the Club app
+
+- **Evacuation zones** - a `club.evacuation.zone` model (name, code,
+  coordinator) and an `evacuation_zone_id` field on each member's
+  Membership page. Manage zones under Club > Configuration.
+- **Member Roster** - call sign, licence class + expiry, evacuation zone and
+  ARRL columns, filters (*Licence Expiring Soon*, *No Evacuation Zone*,
+  *ARRL Members*) and group-bys (zone, operator class); grouped by zone by
+  default. The printed roster gets the same columns.
+- **My Club** portal page - a licence card (with "Renew soon" inside the
+  warning window) and the member's zone; an expiring licence counts on the
+  portal home card.
+
+Until 19.0.2.0.0 evacuation zones lived in `club_membership`, which depended
+on this module; `club_membership`'s 19.0.2.0.0 pre-migration hands their
+records over, so an upgrade keeps every zone and assignment.
 
 ## What it adds
 
