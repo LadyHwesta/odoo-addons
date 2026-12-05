@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_namecheap_domain_contacts_wizard_form" model="ir.ui.view">
+        <field name="name">namecheap.domain.contacts.wizard.form</field>
+        <field name="model">namecheap.domain.contacts.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="domain_id" invisible="1" />
+                <field name="loaded_owner_key" invisible="1" />
+                <field name="read_only" invisible="1" />
+                <field name="owner_changes" invisible="1" />
+                <div class="alert alert-warning" role="alert" invisible="not read_only">
+                    Namecheap doesn't allow changing this domain's contacts.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="not owner_changes">
+                    You're changing the owner's name, organization or email. That's an ICANN
+                    "change of registrant": Namecheap may email the old and new owner to confirm
+                    it, and the domain may not be transferable to another registrar for 60 days.
+                </div>
+                <group>
+                    <field name="fill_partner_id" readonly="read_only" />
+                </group>
+                <group string="Owner" name="owner">
+                    <p class="text-muted" colspan="2">Used for the registrant, administrative and
+                        billing contacts.</p>
+                    <group>
+                        <field name="owner_first_name" required="1" readonly="read_only" />
+                        <field name="owner_last_name" required="1" readonly="read_only" />
+                        <field name="owner_organization" readonly="read_only" />
+                        <field name="owner_job_title" readonly="read_only" />
+                        <field name="owner_email" required="1" widget="email" readonly="read_only" />
+                        <field name="owner_phone" required="1" widget="phone" readonly="read_only" />
+                    </group>
+                    <group>
+                        <field name="owner_street" required="1" readonly="read_only" />
+                        <field name="owner_street2" readonly="read_only" />
+                        <field name="owner_city" required="1" readonly="read_only" />
+                        <field name="owner_state" required="1" readonly="read_only" />
+                        <field name="owner_zip" required="1" readonly="read_only" />
+                        <field name="owner_country_id" required="1" readonly="read_only" />
+                    </group>
+                </group>
+                <group string="Technical Contact" name="tech">
+                    <field name="tech_same" readonly="read_only" />
+                </group>
+                <group invisible="tech_same">
+                    <group>
+                        <field name="tech_first_name" required="not tech_same" readonly="read_only" />
+                        <field name="tech_last_name" required="not tech_same" readonly="read_only" />
+                        <field name="tech_organization" readonly="read_only" />
+                        <field name="tech_job_title" readonly="read_only" />
+                        <field name="tech_email" required="not tech_same" widget="email" readonly="read_only" />
+                        <field name="tech_phone" required="not tech_same" widget="phone" readonly="read_only" />
+                    </group>
+                    <group>
+                        <field name="tech_street" required="not tech_same" readonly="read_only" />
+                        <field name="tech_street2" readonly="read_only" />
+                        <field name="tech_city" required="not tech_same" readonly="read_only" />
+                        <field name="tech_state" required="not tech_same" readonly="read_only" />
+                        <field name="tech_zip" required="not tech_same" readonly="read_only" />
+                        <field name="tech_country_id" required="not tech_same" readonly="read_only" />
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_save" type="object" string="Save at Namecheap"
+                            class="btn-primary" invisible="read_only" />
+                    <button string="Cancel" special="cancel" class="btn-secondary" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -7,8 +7,14 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_update_nameservers" type="object"
-                            string="Update Nameservers" invisible="not nameservers" />
+                    <button name="action_refresh_from_namecheap" type="object"
+                            string="Refresh from Namecheap"
+                            invisible="state not in ('active', 'expired')" />
+                    <button name="action_edit_contacts" type="object" string="Edit Contacts"
+                            invisible="state not in ('active', 'expired')" />
+                    <button name="action_reactivate" type="object" string="Restore Domain"
+                            class="btn-primary" invisible="state != 'expired'"
+                            confirm="This restores the expired domain at Namecheap for a year and charges its restore fee to the Namecheap balance. Billing the customer for it is up to you. Continue?" />
                     <field name="state" widget="statusbar" />
                 </header>
                 <sheet>
@@ -25,9 +31,53 @@
                             <field name="expires_on" />
                         </group>
                     </group>
+                    <div class="alert alert-danger" role="alert" invisible="not missing_at_namecheap">
+                        This domain is no longer in the Namecheap account: it was transferred
+                        away or deleted.
+                    </div>
                     <group string="DNS">
+                        <field name="uses_namecheap_dns" />
                         <field name="nameservers"
-                               placeholder="Leave blank for Namecheap's own default DNS" />
+                               placeholder="ns1.example.com, ns2.example.com" />
+                        <div colspan="2" class="d-flex gap-2">
+                            <button name="action_update_nameservers" type="object"
+                                    string="Use These Nameservers" class="btn-secondary"
+                                    invisible="not nameservers"
+                                    confirm="Changing nameservers can take the website and email offline if the new ones aren't set up for this domain. Continue?" />
+                            <button name="action_use_namecheap_dns" type="object"
+                                    string="Use Namecheap DNS" class="btn-secondary"
+                                    invisible="uses_namecheap_dns"
+                                    confirm="This switches the domain back to Namecheap's own DNS. The website and email stop working until their records are set up there. Continue?" />
+                        </div>
+                    </group>
+                    <group name="namecheap_domain_protection">
+                        <group string="Transfer Lock">
+                            <field name="is_locked" />
+                            <div colspan="2" class="d-flex gap-2">
+                                <button name="action_unlock" type="object" string="Unlock"
+                                        class="btn-secondary" invisible="not is_locked" />
+                                <button name="action_lock" type="object" string="Lock"
+                                        class="btn-secondary" invisible="is_locked" />
+                            </div>
+                        </group>
+                        <group string="Privacy">
+                            <field name="privacy" />
+                            <field name="privacy_email" invisible="privacy == 'none'" />
+                            <div colspan="2" class="d-flex gap-2">
+                                <button name="action_privacy_off" type="object"
+                                        string="Turn Privacy Off" class="btn-secondary"
+                                        invisible="privacy != 'on'"
+                                        confirm="The owner's name, address, phone and email become public in WHOIS. Continue?" />
+                                <button name="action_privacy_on" type="object"
+                                        string="Turn Privacy On" class="btn-secondary"
+                                        invisible="privacy != 'off'" />
+                            </div>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="namecheap_auto_renew" />
+                        <field name="synced_on" />
+                        <field name="missing_at_namecheap" invisible="1" />
                     </group>
                 </sheet>
                 <chatter />

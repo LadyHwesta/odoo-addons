@@ -3,4 +3,5 @@ access_namecheap_server_system,namecheap.server system,model_namecheap_server,ba
 access_namecheap_tld_price_system,namecheap.tld.price system,model_namecheap_tld_price,base.group_system,1,1,1,1
 access_namecheap_tld_price_user,namecheap.tld.price user,model_namecheap_tld_price,base.group_user,1,0,0,0
 access_namecheap_domain_user,namecheap.domain user,model_namecheap_domain,base.group_user,1,1,1,0
+access_namecheap_domain_contacts_wizard_user,namecheap.domain.contacts.wizard user,model_namecheap_domain_contacts_wizard,base.group_user,1,1,1,1
 access_namecheap_domain_system,namecheap.domain system,model_namecheap_domain,base.group_system,1,1,1,1

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Namecheap Domain Reselling',
-    'version': '19.0.1.4.1',
+    'version': '19.0.1.5.0',
     'category': 'Sales',
     'summary': 'Sell domains through Namecheap\'s reseller API with a percentage markup',
     'description': """
@@ -27,6 +27,7 @@ and what's planned next.
         'data/ir_cron.xml',
         'views/namecheap_server_views.xml',
         'views/namecheap_domain_views.xml',
+        'views/contacts_wizard_views.xml',
         'views/menus.xml',
     ],
     'installable': True,

@@ -9,6 +9,30 @@ from .namecheap_api import NamecheapAPIError, NamecheapClient
 
 _logger = logging.getLogger(__name__)
 
+# The four contact roles every domain has, and each one's fields, as
+# domains.getContacts / domains.setContacts name them.
+CONTACT_ROLES = ('Registrant', 'Tech', 'Admin', 'AuxBilling')
+CONTACT_FIELDS = ('FirstName', 'LastName', 'OrganizationName', 'JobTitle', 'Address1',
+                  'Address2', 'City', 'StateProvince', 'PostalCode', 'Country', 'Phone',
+                  'EmailAddress')
+CONTACT_REQUIRED = ('FirstName', 'LastName', 'Address1', 'City', 'StateProvince',
+                    'PostalCode', 'Country', 'Phone', 'EmailAddress')
+
+
+def _is_true(value):
+    return (value or '').strip().lower() == 'true'
+
+
+def _parse_date(text):
+    """Namecheap's dates: MM/DD/YYYY, sometimes with a time after them."""
+    text = (text or '').strip().split(' ')[0].split('T')[0]
+    for fmt in ('%m/%d/%Y', '%m/%d/%y', '%Y-%m-%d'):
+        try:
+            return datetime.strptime(text, fmt).date()
+        except ValueError:
+            continue
+    return False
+
 
 class NamecheapServer(models.Model):
     """One Namecheap reseller account's connection settings, plus the
@@ -226,23 +250,181 @@ class NamecheapServer(models.Model):
             Resubmit='true')
 
     def get_domain_dates(self, domain_name):
-        """(created, expires) as dates, from domains.getInfo; dates come as
-        M/D/YYYY."""
+        """(created, expires) as dates, from domains.getInfo."""
+        info = self.get_domain_info(domain_name)
+        return info['created'], info['expires']
+
+    def get_domain_info(self, domain_name):
+        """What Namecheap knows about one of our domains (domains.getInfo).
+
+        :return: dict with created, expires (dates or False), privacy
+            ('on', 'off' or 'none' when the domain has no privacy
+            service), privacy_id (0 when none), privacy_email (where
+            privacy-protected mail is forwarded), uses_namecheap_dns and
+            nameservers (list).
+        """
         self.ensure_one()
         result = self._get_client().call('namecheap.domains.getInfo', DomainName=domain_name)
-        details = result.find('DomainGetInfoResult/DomainDetails')
+        node = result.find('DomainGetInfoResult')
+        details = node.find('DomainDetails') if node is not None else None
+        guard = node.find('Whoisguard') if node is not None else None
+        dns = node.find('DnsDetails') if node is not None else None
+        enabled = ((guard.get('Enabled') if guard is not None else '') or '').strip().lower()
+        try:
+            privacy_id = int((guard.findtext('ID') if guard is not None else '') or 0)
+        except ValueError:
+            privacy_id = 0
+        email = guard.find('EmailDetails') if guard is not None else None
+        return {
+            'created': _parse_date(details.findtext('CreatedDate') if details is not None else ''),
+            'expires': _parse_date(details.findtext('ExpiredDate') if details is not None else ''),
+            'privacy': ('on' if enabled == 'true' else 'off' if enabled == 'false' else 'none')
+            if privacy_id else 'none',
+            'privacy_id': privacy_id,
+            'privacy_email': (email.get('ForwardedTo') if email is not None else '') or '',
+            'uses_namecheap_dns': _is_true(dns.get('IsUsingOurDNS') if dns is not None else ''),
+            'nameservers': [(ns.text or '').strip().lower()
+                            for ns in (dns.findall('Nameserver') if dns is not None else [])
+                            if (ns.text or '').strip()],
+        }
 
-        def parse(tag):
-            text = (details.findtext(tag) if details is not None else '') or ''
-            text = text.strip().split(' ')[0]
-            for fmt in ('%m/%d/%Y', '%m/%d/%y', '%Y-%m-%d'):
-                try:
-                    return datetime.strptime(text, fmt).date()
-                except ValueError:
-                    continue
-            return False
+    # -- Contacts -----------------------------------------------------------
+    # Four roles, each with the same fields (domains.getContacts /
+    # domains.setContacts, shapes as in the Go SDK's contact_info.go).
 
-        return parse('CreatedDate'), parse('ExpiredDate')
+    def get_contacts(self, domain_name):
+        """:return: ({role: {field: value}}, read_only) for the four roles in
+            CONTACT_ROLES, fields as in CONTACT_FIELDS."""
+        self.ensure_one()
+        result = self._get_client().call('namecheap.domains.getContacts', DomainName=domain_name)
+        node = result.find('DomainContactsResult')
+        contacts = {}
+        for role in CONTACT_ROLES:
+            block = node.find(role) if node is not None else None
+            contacts[role] = {
+                key: ((block.findtext(key) if block is not None else '') or '').strip()
+                for key in CONTACT_FIELDS}
+        read_only = _is_true(node.get('Readonly') if node is not None else '')
+        return contacts, read_only
+
+    def set_contacts(self, domain_name, contacts):
+        """Replace all four contacts. `contacts` maps each role in
+        CONTACT_ROLES to a {field: value} dict; empty optional fields are
+        left out, a missing required one is an error before anything is
+        sent."""
+        self.ensure_one()
+        params = {'DomainName': domain_name}
+        missing = []
+        for role in CONTACT_ROLES:
+            values = contacts.get(role) or {}
+            for key in CONTACT_FIELDS:
+                value = (values.get(key) or '').strip()
+                if value:
+                    params[role + key] = value
+                elif key in CONTACT_REQUIRED:
+                    missing.append(role + key)
+        if missing:
+            raise UserError(_("These contact details are missing: %(fields)s.",
+                              fields=', '.join(missing)))
+        result = self._get_client().call('namecheap.domains.setContacts', **params)
+        node = result.find('DomainSetContactResult')
+        if node is None or not _is_true(node.get('IsSuccess')):
+            raise UserError(_("Namecheap didn't confirm the new contacts for %(domain)s.",
+                              domain=domain_name))
+
+    # -- Transfer lock, DNS, privacy, restoring -----------------------------
+
+    def get_registrar_lock(self, domain_name):
+        """True when the domain is locked against transfers out."""
+        self.ensure_one()
+        result = self._get_client().call(
+            'namecheap.domains.getRegistrarLock', DomainName=domain_name)
+        node = result.find('DomainGetRegistrarLockResult')
+        return _is_true(node.get('RegistrarLockStatus') if node is not None else '')
+
+    def set_registrar_lock(self, domain_name, locked):
+        self.ensure_one()
+        result = self._get_client().call(
+            'namecheap.domains.setRegistrarLock', DomainName=domain_name,
+            LockAction='LOCK' if locked else 'UNLOCK')
+        node = result.find('DomainSetRegistrarLockResult')
+        if node is None or not _is_true(node.get('IsSuccess')):
+            raise UserError(_("Namecheap didn't confirm the lock change for %(domain)s.",
+                              domain=domain_name))
+
+    def set_default_dns(self, domain_name):
+        """Back to Namecheap's own DNS (domains.dns.setDefault), undoing
+        custom nameservers."""
+        self.ensure_one()
+        sld, tld = domain_name.split('.', 1)
+        self._get_client().call('namecheap.domains.dns.setDefault', SLD=sld, TLD=tld)
+
+    def enable_privacy(self, privacy_id, forward_to):
+        """Hide the contacts from public WHOIS; mail sent to the privacy
+        address goes to `forward_to`."""
+        self.ensure_one()
+        result = self._get_client().call(
+            'namecheap.whoisguard.enable', WhoisguardID=privacy_id, ForwardedToEmail=forward_to)
+        node = result.find('WhoisguardEnableResult')
+        if node is None or not _is_true(node.get('IsSuccess')):
+            raise UserError(_("Namecheap didn't confirm turning privacy on."))
+
+    def disable_privacy(self, privacy_id):
+        self.ensure_one()
+        result = self._get_client().call('namecheap.whoisguard.disable', WhoisguardID=privacy_id)
+        node = result.find('WhoisguardDisableResult')
+        if node is None or not _is_true(node.get('IsSuccess')):
+            raise UserError(_("Namecheap didn't confirm turning privacy off."))
+
+    def reactivate_domain(self, domain_name, years=1):
+        """Restore an expired domain in its grace period (domains.reactivate).
+        Charged to the account balance.
+
+        :return: the amount charged (float)
+        """
+        self.ensure_one()
+        result = self._get_client().call(
+            'namecheap.domains.reactivate', DomainName=domain_name, YearsToAdd=years)
+        node = result.find('DomainReactivateResult')
+        if node is None or not _is_true(node.get('IsSuccess')):
+            raise UserError(_("Namecheap didn't restore %(domain)s.", domain=domain_name))
+        try:
+            return float(node.get('ChargedAmount') or 0.0)
+        except ValueError:
+            return 0.0
+
+    def list_domains(self):
+        """Every domain in the account (domains.getList, 100 a page).
+
+        :return: list of dicts: name, created, expires, is_expired,
+            is_locked, auto_renew, privacy ('on', 'off' or 'none'),
+            uses_namecheap_dns
+        """
+        self.ensure_one()
+        domains, page = [], 1
+        while True:
+            result = self._get_client().call(
+                'namecheap.domains.getList', ListType='ALL', Page=page, PageSize=100)
+            for node in result.findall('DomainGetListResult/Domain'):
+                guard = (node.get('WhoisGuard') or '').strip().lower()
+                domains.append({
+                    'name': (node.get('Name') or '').strip().lower(),
+                    'created': _parse_date(node.get('Created')),
+                    'expires': _parse_date(node.get('Expires')),
+                    'is_expired': _is_true(node.get('IsExpired')),
+                    'is_locked': _is_true(node.get('IsLocked')),
+                    'auto_renew': _is_true(node.get('AutoRenew')),
+                    'privacy': 'on' if guard.startswith('enable') else
+                               'off' if guard.startswith('disable') else 'none',
+                    'uses_namecheap_dns': _is_true(node.get('IsOurDNS')),
+                })
+            try:
+                total = int(result.findtext('Paging/TotalItems') or 0)
+            except ValueError:
+                total = 0
+            if page * 100 >= total or page >= 100:
+                return domains
+            page += 1
 
     def _get_available_balance(self):
         """Namecheap's real account balance right now, in whatever

@@ -113,6 +113,39 @@ Worth a live pass once that exists.
    `namecheap.server` record be created with production credentials
    and Sandbox unchecked.
 
+## Managing a domain after it's bought (2026-12-05)
+
+The domain form reads and changes what Namecheap holds for it:
+
+- **Refresh from Namecheap** - expiry, transfer lock, privacy and DNS
+  (`domains.getInfo`, `domains.getRegistrarLock`).
+- **Edit Contacts** - a window loaded from `domains.getContacts`: the
+  owner (sent as the Registrant, Admin and AuxBilling contacts) and a
+  technical contact that can be someone else, such as whoever looks after
+  the owner's IT (`domains.setContacts`). *Fill Owner From* copies an Odoo
+  contact. Changing the owner's name, organization or email warns that it's
+  an ICANN change of registrant (confirmation emails, up to a 60-day
+  transfer lock) and notifies the administrators.
+- **Lock / Unlock** (`domains.setRegistrarLock`). Namecheap's API can't
+  hand out the transfer (EPP) code: copy it from the dashboard.
+- **Use These Nameservers / Use Namecheap DNS** (`dns.setCustom`,
+  `dns.setDefault`).
+- **Turn Privacy On / Off** (`whoisguard.enable` / `disable`, by the
+  domain's privacy ID from `getInfo`).
+- **Restore Domain** for an expired one (`domains.reactivate`, charged to
+  the balance; billing the customer is up to you).
+- **Daily sync** (`_cron_sync_with_namecheap`, `domains.getList` 100 a
+  page): expiry dates, lock, privacy, DNS, Namecheap's own auto-renew flag
+  and expired / active follow the account. A tracked domain no longer in
+  the account (moved away, deleted) is flagged once to the administrators.
+- A transfer in counts as finished once `getInfo` says the domain is in
+  the account (`is_in_account`), whatever the status text says: Namecheap
+  doesn't document those texts, and a finished one stayed "in progress"
+  on 2026-12-05.
+
+Shapes from Namecheap's official Go SDK and the API reference shipped
+with it; **not yet run against Namecheap**.
+
 ## Known simplifications / not yet built
 
 - **No domain search or checkout UI.** `check_domain_availability()`
@@ -145,8 +178,10 @@ Worth a live pass once that exists.
   (`transfer.getStatus`, classified completed / cancelled / in progress),
   `resubmit_transfer` (`transfer.updateStatus`) and `get_domain_dates`
   (`domains.getInfo`), and the price sheet keeps transfer costs and sell
-  prices. Shapes from Namecheap's official Go SDK, not yet run against
-  Namecheap. Selling transfers is up to a module on top (e.g. a shop).
+  prices. Selling transfers is up to a module on top (e.g. a shop).
+- **Not used on purpose:** DNS host records (`dns.getHosts`/`setHosts`,
+  which replace the whole record set: read first), email forwarding,
+  child nameservers, SSL certificates and account management.
 
 ## Testing
 
