@@ -17,6 +17,13 @@ this module set follows the company: renaming the company or adding its
 mail domain later updates the bot too. To choose a different name, edit
 the bot's contact (Contacts, filter Archived) - it's then left alone.
 
+The **periodic digest email** (from core's `digest`) loses its "download the
+Odoo app" banner (`views/digest_templates.xml`), and the default digest's
+stock name "Your Odoo Periodic Digest", which is the email's title, becomes
+"Your Periodic Digest" (on install and in the 19.0.1.2.0 migration; a name
+someone chose is left alone). Its Odoo tips are replaced by
+`digest_course_tips` (lessons from the company's own courses).
+
 Companion modules install themselves whenever their app is installed, now
 or later:
 

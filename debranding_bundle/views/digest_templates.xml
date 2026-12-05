@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <!-- The periodic digest email: no "download the Odoo app" banner. -->
+    <template id="digest_mail_main_no_mobile_banner" inherit_id="digest.digest_mail_main"
+              name="Digest without the Odoo mobile app banner">
+        <xpath expr="//tr[@t-if='display_mobile_banner']" position="replace" />
+    </template>
+
+</odoo>
