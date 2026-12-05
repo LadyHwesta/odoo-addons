@@ -5,7 +5,7 @@ from datetime import datetime
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .namecheap_api import NamecheapClient
+from .namecheap_api import NamecheapAPIError, NamecheapClient
 
 _logger = logging.getLogger(__name__)
 
@@ -183,7 +183,11 @@ class NamecheapServer(models.Model):
 
         :return: (state, status text), state one of 'completed', 'cancelled'
             or 'in_progress', classified as the SDK does: Namecheap's status
-            texts vary, but end in "complete" or "cancel".
+            texts vary, but end in "complete" or "cancel". A guess, as the
+            SDK itself says: Namecheap doesn't document the texts, and a
+            finished transfer may say neither (2026-12-05 one stayed "in
+            progress" after Namecheap's own "transferred" email). Callers
+            should also check `is_in_account()`, which doesn't guess.
         """
         self.ensure_one()
         result = self._get_client().call(
@@ -191,13 +195,27 @@ class NamecheapServer(models.Model):
         node = result.find('DomainTransferGetStatusResult')
         status = (node.get('Status') if node is not None else '') or ''
         lowered = status.strip().lower()
-        if 'complete' in lowered:
+        if 'complete' in lowered or 'success' in lowered:
             state = 'completed'
         elif 'cancel' in lowered:
             state = 'cancelled'
         else:
             state = 'in_progress'
         return state, status.strip()
+
+    def is_in_account(self, domain_name):
+        """True once the domain is in this Namecheap account (domains.getInfo
+        answers with IsOwner="true"): the sure sign that a transfer in has
+        finished, whatever its status text says. Until then getInfo refuses
+        the domain, and a refusal or a network error reads as False (keep
+        waiting), never as an error."""
+        self.ensure_one()
+        try:
+            result = self._get_client().call('namecheap.domains.getInfo', DomainName=domain_name)
+        except NamecheapAPIError:
+            return False
+        node = result.find('DomainGetInfoResult')
+        return node is not None and (node.get('IsOwner') or '').strip().lower() == 'true'
 
     def resubmit_transfer(self, transfer_id):
         """Try a stuck transfer again (domains.transfer.updateStatus, Resubmit),

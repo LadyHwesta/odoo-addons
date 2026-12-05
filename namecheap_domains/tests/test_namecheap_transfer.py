@@ -3,6 +3,7 @@ from datetime import date
 from unittest.mock import MagicMock, patch
 from xml.etree import ElementTree
 
+from odoo.addons.namecheap_domains.models.namecheap_api import NamecheapAPIError
 from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase, tagged
 
@@ -76,11 +77,26 @@ class TestNamecheapTransfer(TransactionCase):
                 ('Awaiting EPP', 'in_progress'),
                 ('Completed', 'completed'),
                 ('Transfer completed', 'completed'),
+                ('Transfer successful', 'completed'),
                 ('Cancelled', 'cancelled'),
                 ('Transfer cancelled: invalid EPP code', 'cancelled')):
             self._mock(_status(text))
             self.assertEqual(self.server.get_transfer_status(15), (expected, text), text)
             patch.stopall()
+
+    def test_a_domain_in_the_account_is_in_the_account(self):
+        client = self._mock(GET_INFO)
+        self.assertTrue(self.server.is_in_account('hers.com'))
+        self.assertEqual(client.call.call_args.args[0], 'namecheap.domains.getInfo')
+
+    def test_a_domain_still_on_its_way_is_not_in_the_account(self):
+        client = MagicMock()
+        client.call.side_effect = NamecheapAPIError("Domain name not found")
+        with patch('odoo.addons.namecheap_domains.models.namecheap_server.'
+                   'NamecheapServer._get_client', return_value=client):
+            self.assertFalse(self.server.is_in_account('hers.com'))
+        self._mock(GET_INFO.replace('IsOwner="true"', 'IsOwner="false"'))
+        self.assertFalse(self.server.is_in_account('hers.com'))
 
     def test_resubmit_asks_namecheap_to_try_again(self):
         client = self._mock("<CommandResponse><DomainTransferUpdateStatusResult TransferID='15' Resubmit='true' /></CommandResponse>")
