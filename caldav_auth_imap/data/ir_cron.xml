@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Run straight after a sign-in makes or updates an account (_trigger),
+         and hourly as a fallback for one that couldn't be set up yet. -->
+    <record id="ir_cron_caldav_signin_setup" model="ir.cron">
+        <field name="name">CalDAV: set up calendars from people's sign-in</field>
+        <field name="model_id" ref="caldav_calendar.model_caldav_account"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_caldav_signin_setup()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

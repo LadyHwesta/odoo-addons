@@ -26,6 +26,9 @@ Custom Odoo 19 modules.
   RFC 4791 CalDAV server (Nextcloud, Radicale, Baïkal, Fastmail, iCloud, ...).
 - [`auth_imap/`](auth_imap/) - authenticate existing Odoo users against an
   IMAP mail server (mailbox password as a fallback login method).
+- [`caldav_auth_imap/`](caldav_auth_imap/) - with both of the above: each
+  person's calendar is set up and kept signed in from their Odoo sign-in,
+  for calendar servers that use the same mailbox login (auto-installs).
 - [`activitypub/`](activitypub/) - federate this Odoo instance into the
   Fediverse (Mastodon, Pleroma, Mobilizon, ...) over ActivityPub. The
   engine: actors, discovery, HTTP Signatures, delivery, inbox. Publishes no

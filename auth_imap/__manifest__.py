@@ -1,6 +1,6 @@
 {
     'name': 'IMAP Authentication',
-    'version': '19.0.1.2.1',
+    'version': '19.0.1.3.0',
     'category': 'Extra Tools',
     'summary': 'Authenticate existing Odoo users against an IMAP mail server',
     'description': """

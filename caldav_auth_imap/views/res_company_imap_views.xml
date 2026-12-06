@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_res_company_imap_form_caldav" model="ir.ui.view">
+        <field name="name">res.company.imap.form.caldav</field>
+        <field name="model">res.company.imap</field>
+        <field name="inherit_id" ref="auth_imap.view_res_company_imap_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='sequence']/.." position="after">
+                <group string="Calendars">
+                    <field name="caldav_server_url" placeholder="https://dav.example.com/"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_res_company_imap_list_caldav" model="ir.ui.view">
+        <field name="name">res.company.imap.list.caldav</field>
+        <field name="model">res.company.imap</field>
+        <field name="inherit_id" ref="auth_imap.view_res_company_imap_list"/>
+        <field name="arch" type="xml">
+            <field name="imap_encryption" position="after">
+                <field name="caldav_server_url" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

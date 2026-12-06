@@ -75,8 +75,8 @@ class ResCompanyImap(models.Model):
         :param company: res.company record to scope the search to
         :param login: username (mailbox login)
         :param password: password to check
-        :return: True if any server accepted the credentials
-        :rtype: bool
+        :return: the accepting server's configuration dict, or False
+        :rtype: dict | bool
         """
         confs = self._get_imap_dicts(company)
         if not confs:
@@ -85,15 +85,15 @@ class ResCompanyImap(models.Model):
             # The overwhelmingly common case (one IMAP server per company) -
             # skip the thread pool entirely rather than pay its setup cost
             # for a single attempt that gains nothing from concurrency.
-            return self._authenticate(confs[0], login, password)
+            return confs[0] if self._authenticate(confs[0], login, password) else False
 
         executor = concurrent.futures.ThreadPoolExecutor(max_workers=len(confs))
-        futures = [executor.submit(self._authenticate, conf, login, password)
-                   for conf in confs]
+        futures = {executor.submit(self._authenticate, conf, login, password): conf
+                   for conf in confs}
         try:
             for future in concurrent.futures.as_completed(futures):
                 if future.result():
-                    return True
+                    return futures[future]
             return False
         finally:
             # Return as soon as the answer is known rather than blocking on

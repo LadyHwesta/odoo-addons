@@ -57,6 +57,28 @@ is ticked - leave them blank for a public calendar and no auth header is
 sent; a username with no password is also accepted (some servers take a
 token there). They stay required for a normal two-way account.
 
+### Saved passwords are encrypted
+
+Passwords are kept encrypted in the database, never as typed, and the
+form only ever shows `********` for a saved one (the password itself
+isn't sent back to the browser). The key is never in the database:
+
+- set `caldav_password_key` in the Odoo config file to a Fernet key
+  (`python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`), or
+- leave it out, and Odoo makes its own key the first time it's needed:
+  `caldav_calendar.key` in the data directory (beside the filestore,
+  readable only by the Odoo user).
+
+A database copy on its own then gives away no passwords. If the key is
+lost (a database restored onto a new server without it, say), sync stops
+with "The saved password can't be read on this server any more" and
+the person enters their password again. Upgrading to 19.0.2.6.0 encrypts
+passwords saved earlier and drops the old plain column.
+
+With **IMAP Authentication** installed too, `caldav_auth_imap` can set up
+and keep each person's calendar from their sign-in, with no password to
+type at all (see that module).
+
 ## How it works
 
 - **Pull**: uses RFC 6578 `sync-collection` when the server supports it

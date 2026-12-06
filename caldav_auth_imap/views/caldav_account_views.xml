@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_caldav_account_form_signin" model="ir.ui.view">
+        <field name="name">caldav.account.form.signin</field>
+        <field name="model">caldav.account</field>
+        <field name="inherit_id" ref="caldav_calendar.view_caldav_account_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <field name="signin_managed" invisible="1"/>
+                <div class="alert alert-info" role="status" invisible="not signin_managed">
+                    This calendar signs in with your Odoo sign-in. When you change your
+                    mail password, it's updated the next time you sign in to Odoo.
+                </div>
+            </xpath>
+            <field name="username" position="attributes">
+                <attribute name="readonly">signin_managed</attribute>
+            </field>
+            <field name="password" position="attributes">
+                <attribute name="readonly">signin_managed</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>

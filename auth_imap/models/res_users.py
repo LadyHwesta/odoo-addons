@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
+import logging
+
 from odoo import _, models
 from odoo.exceptions import AccessDenied, UserError
+
+_logger = logging.getLogger(__name__)
 
 
 class ResUsers(models.Model):
@@ -41,12 +45,32 @@ class ResUsers(models.Model):
                 authenticated = self.env['res.company.imap']._authenticate_any(
                     self.env.user.company_id, self.env.user.login, credential['password'])
                 if authenticated:
+                    self._auth_imap_run_after_login(authenticated, credential['password'])
                     return {
                         'uid': self.env.user.id,
                         'auth_method': 'imap',
                         'mfa': 'default',
                     }
             raise
+
+    def _auth_imap_run_after_login(self, conf, password):
+        """Run _auth_imap_after_login without ever letting it block the
+        sign-in: whatever goes wrong there is rolled back and logged, and
+        the person is signed in all the same."""
+        try:
+            with self.env.cr.savepoint():
+                self.env.user._auth_imap_after_login(conf, password)
+        except Exception:
+            _logger.exception('IMAP authentication: the after-sign-in step failed for %s',
+                              self.env.user.login)
+
+    def _auth_imap_after_login(self, conf, password):
+        """Hook: called on the signing-in user right after their mailbox
+        password was accepted by the IMAP server `conf` (a dict from
+        res.company.imap._get_imap_dicts). It's the only moment Odoo has
+        the password, so modules that need the same mailbox login for
+        another service (a calendar server signing in through the same
+        mail server, say) can pick it up here. Does nothing by itself."""
 
     def _auth_imap_local_password_is_empty(self):
         # 'password' is write-only on the res.users model (its compute

@@ -5,6 +5,7 @@ import traceback
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from . import caldav_crypto
 from .caldav_service import (
     CalDAVAuthError,
     CalDAVClient,
@@ -13,6 +14,9 @@ from .caldav_service import (
 )
 
 _logger = logging.getLogger(__name__)
+
+# What the form shows for a saved password: never the password itself.
+PASSWORD_MASK = '********'
 
 
 class CalDAVAccount(models.Model):
@@ -50,7 +54,14 @@ class CalDAVAccount(models.Model):
         help='Full URL of the specific CalDAV calendar collection to sync with, e.g. '
              'https://cloud.example.com/remote.php/dav/calendars/john/personal/')
     username = fields.Char(string='CalDAV Username')
-    password = fields.Char(string='CalDAV Password', help='An app-specific password is strongly recommended.')
+    # The password the person types. Never stored as typed: the inverse
+    # saves it encrypted in password_encrypted (see caldav_crypto), and the
+    # form only ever gets PASSWORD_MASK back, so the real password isn't
+    # sent to the browser either. Use _caldav_password() to read it.
+    password = fields.Char(
+        string='CalDAV Password', compute='_compute_password', inverse='_inverse_password',
+        help='An app-specific password is strongly recommended.')
+    password_encrypted = fields.Char(copy=False, groups='base.group_system')
 
     sync_status = fields.Selection([
         ('not_configured', 'Not Configured'),
@@ -63,6 +74,31 @@ class CalDAVAccount(models.Model):
     last_sync = fields.Datetime(string='Last CalDAV Sync', copy=False)
     last_sync_error = fields.Text(string='Last CalDAV Sync Error', copy=False)
 
+    @api.depends('password_encrypted')
+    def _compute_password(self):
+        for account, stored in zip(self, self.sudo()):
+            account.password = PASSWORD_MASK if stored.password_encrypted else False
+
+    def _inverse_password(self):
+        for account in self:
+            if account.password == PASSWORD_MASK:
+                continue  # the form sent back the mask: unchanged
+            account.sudo().password_encrypted = caldav_crypto.encrypt(account.password)
+
+    def _caldav_password(self):
+        """The saved password, decrypted.
+
+        :raises CalDAVAuthError: when it was saved with an encryption key
+            this server no longer has (sync shows it, and the person
+            enters the password again)."""
+        self.ensure_one()
+        try:
+            return caldav_crypto.decrypt(self.sudo().password_encrypted)
+        except caldav_crypto.UnreadablePassword:
+            raise CalDAVAuthError(self.env._(
+                "The saved password can't be read on this server any more. "
+                'Please enter it again.'))
+
     # ------------------------------------------------------------------
     # Client / actions
     # ------------------------------------------------------------------
@@ -71,11 +107,12 @@ class CalDAVAccount(models.Model):
         target_url = url or self.url
         if not target_url:
             raise UserError(self.env._('Please fill in the CalDAV URL first.'))
-        if not self.read_only and not (self.username and self.password):
+        password = self._caldav_password()
+        if not self.read_only and not (self.username and password):
             raise UserError(self.env._(
                 'Please fill in the CalDAV username and password, or tick '
                 '"Read-Only Subscription" if this calendar needs no login.'))
-        return CalDAVClient(target_url, self.username, self.password, timeout=self._caldav_request_timeout())
+        return CalDAVClient(target_url, self.username, password, timeout=self._caldav_request_timeout())
 
     @api.model
     def _caldav_request_timeout(self):

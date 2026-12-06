@@ -1,6 +1,6 @@
 {
     'name': 'CalDAV Calendar Sync',
-    'version': '19.0.2.5.2',
+    'version': '19.0.2.6.0',
     'category': 'Productivity/Calendar',
     'summary': 'Two-way calendar synchronization with any RFC 4791 CalDAV server',
     'description': """
@@ -24,6 +24,9 @@ independently. Odoo then:
 * Runs automatically on a scheduled action, and can also be triggered
   manually from Preferences.
 
+Saved passwords are kept encrypted, with the key outside the database (in
+the Odoo config file, or a key file Odoo makes in its data directory).
+
 No extra Python packages are required: this module only relies on
 ``requests``, ``lxml`` and ``vobject``, which are already core Odoo
 dependencies.
@@ -39,7 +42,7 @@ See README.md for known edge cases and other limitations.
     'images': ['static/description/banner.png'],
     'depends': ['calendar', 'mail'],
     'external_dependencies': {
-        'python': ['requests', 'lxml', 'vobject'],
+        'python': ['requests', 'lxml', 'vobject', 'cryptography'],
     },
     'data': [
         'security/ir.model.access.csv',

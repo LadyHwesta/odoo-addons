@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_simple_modif_caldav_signin" model="ir.ui.view">
+        <field name="name">res.users.preferences.form.caldav.signin</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="caldav_calendar.view_users_form_simple_modif_caldav"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='caldav_accounts_button']" position="after">
+                <field name="caldav_signin_available" invisible="1"/>
+                <field name="caldav_signin_off" invisible="not caldav_signin_available"
+                       readonly="0"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

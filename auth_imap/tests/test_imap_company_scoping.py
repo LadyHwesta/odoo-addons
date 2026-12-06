@@ -100,3 +100,21 @@ class TestImapCompanyScoping(TransactionCase):
         self.env.cr.execute('SELECT password IS NULL FROM res_users WHERE id=%s', (self.user_a.id,))
         [is_empty] = self.env.cr.fetchone()
         self.assertTrue(is_empty)
+
+    def test_the_after_sign_in_step_never_blocks_the_sign_in(self):
+        self.user_a._auth_imap_clear_password()
+        target = self.user_a.with_user(self.user_a).sudo()
+        seen = []
+
+        def fake_after_login(user_self, conf, password):
+            seen.append((conf['id'], password))
+            raise RuntimeError('boom')
+
+        with patch.object(type(self.env['res.company.imap']), '_authenticate',
+                          lambda _self, conf, login, password: True), \
+                patch.object(type(self.env['res.users']), '_auth_imap_after_login', fake_after_login):
+            result = target._check_credentials(
+                {'type': 'password', 'password': 'correct-horse'}, {'interactive': True})
+        self.assertEqual(result['auth_method'], 'imap')
+        self.assertEqual(seen, [(self.imap_a.id, 'correct-horse')],
+                         'the hook gets the server that accepted the password')
