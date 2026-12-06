@@ -69,6 +69,7 @@ COURSES = [
     ('practitioner-addons', 'practice_elearning', 'channel_records', 'practitioner', 'chart'),
     ('practitioner-addons', 'practice_elearning', 'channel_scheduling', 'practitioner', 'clock'),
     ('practitioner-addons', 'practice_elearning_review', 'channel_reviews', 'practitioner', 'star'),
+    ('practitioner-addons', 'practice_elearning_website', 'channel_practice_website', 'practitioner', 'browser'),
     ('meskis-reseller-addons', 'meskis_team_elearning', 'channel_standards', 'meskis', 'compass'),
     ('meskis-reseller-addons', 'meskis_team_elearning', 'channel_services', 'meskis', 'tag'),
     ('meskis-reseller-addons', 'meskis_team_elearning', 'channel_sales', 'meskis', 'target'),

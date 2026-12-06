@@ -1,0 +1,29 @@
+.o_starter_hours_table {
+    th, td {
+        padding-top: .15rem;
+        padding-bottom: .15rem;
+        background: transparent;
+        color: inherit;
+    }
+    th {
+        padding-right: 1rem;
+    }
+}
+.o_starter_facts address {
+    margin-bottom: .25rem;
+}
+.o_starter_social a {
+    color: inherit;
+    opacity: .85;
+    &:hover {
+        opacity: 1;
+    }
+}
+.o_starter_card {
+    height: 100%;
+    .o_starter_card_img {
+        width: 96px;
+        height: 96px;
+        object-fit: cover;
+    }
+}

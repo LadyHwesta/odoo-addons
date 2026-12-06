@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Live company facts: always read from the company, never stored in a page. -->
+    <template id="company_facts" name="Website Starter: Company Facts">
+        <div class="o_starter_facts">
+            <h5 t-if="not facts_no_title" t-out="res_company.name"/>
+            <ul class="list-unstyled mb-0">
+                <li t-if="res_company.partner_id.street or res_company.partner_id.city" class="d-flex mb-2">
+                    <i class="fa fa-map-marker fa-fw me-2 mt-1" role="img" aria-label="Address"/>
+                    <div>
+                        <span t-field="res_company.partner_id" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/>
+                        <t t-set="directions_url" t-value="website._starter_directions_url()"/>
+                        <a t-if="directions_url" t-att-href="directions_url" target="_blank" rel="noopener" class="small">Get directions</a>
+                    </div>
+                </li>
+                <li t-if="res_company.phone" class="mb-2">
+                    <i class="fa fa-phone fa-fw me-2" role="img" aria-label="Phone"/>
+                    <a t-att-href="'tel:%s' % res_company.phone"><span class="o_force_ltr" t-out="res_company.phone"/></a>
+                </li>
+                <li t-if="res_company.email" class="mb-2">
+                    <i class="fa fa-envelope fa-fw me-2" role="img" aria-label="Email"/>
+                    <a t-att-href="'mailto:%s' % res_company.email" t-out="res_company.email"/>
+                </li>
+            </ul>
+            <t t-call="website_starter.social_links"/>
+        </div>
+    </template>
+
+    <template id="opening_hours" name="Website Starter: Opening Hours">
+        <t t-set="hours" t-value="website._starter_opening_hours()"/>
+        <div t-if="hours" class="o_starter_hours">
+            <h5 t-if="not hours_no_title">Opening hours</h5>
+            <table class="table table-sm table-borderless mb-0 o_starter_hours_table">
+                <tr t-foreach="hours" t-as="row">
+                    <th scope="row" class="ps-0 fw-normal text-nowrap" t-out="row[0]"/>
+                    <td class="pe-0" t-out="row[1]"/>
+                </tr>
+            </table>
+        </div>
+    </template>
+
+    <template id="social_links" name="Website Starter: Social Links">
+        <t t-set="socials" t-value="website._starter_social_links()"/>
+        <div t-if="socials" class="o_starter_social mt-3">
+            <a t-foreach="socials" t-as="social" t-att-href="social[0]" target="_blank" rel="noopener"
+               t-att-aria-label="social[2]" t-att-title="social[2]" class="me-2">
+                <i t-attf-class="fa fa-lg {{ social[1] }}"/>
+            </a>
+        </div>
+    </template>
+
+    <!-- Footer: an editable "about" column, live facts and hours. -->
+    <template id="footer_starter" inherit_id="website.layout" name="Starter" active="False">
+        <xpath expr="//div[@id='footer']" position="replace">
+            <div id="footer" class="o_starter_footer text-break" t-if="not no_footer">
+                <section class="pt48 pb32">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-lg-5 pb24">
+                                <div class="oe_structure" id="oe_structure_starter_footer_about">
+                                    <section class="s_text_block" data-snippet="s_text_block" data-name="Text">
+                                        <h5 t-out="res_company.name"/>
+                                        <p t-if="website.starter_tagline" t-out="website.starter_tagline"/>
+                                    </section>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 pb24">
+                                <t t-call="website_starter.opening_hours"/>
+                            </div>
+                            <div class="col-lg-4 pb24">
+                                <t t-call="website_starter.company_facts">
+                                    <t t-set="facts_no_title" t-value="True"/>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Header button. Written onto website.header_call_to_action. -->
+    <template id="header_cta" name="Website Starter: Header Button">
+        <xpath expr="." position="inside">
+            <li t-attf-class="#{_item_class}">
+                <div t-attf-class="oe_structure oe_structure_solo #{_div_class}">
+                    <section class="oe_unremovable oe_unmovable s_text_block" data-snippet="s_text_block" data-name="Text">
+                        <div class="container">
+                            <t t-set="starter_cta" t-value="website._starter_cta()"/>
+                            <a t-att-href="starter_cta[1]" class="oe_unremovable btn btn-primary btn_cta" t-out="starter_cta[0]"/>
+                        </div>
+                    </section>
+                </div>
+            </li>
+        </xpath>
+    </template>
+
+    <!-- Header phone and email. Written onto website.header_text_element. -->
+    <template id="header_text" name="Website Starter: Header Phone">
+        <xpath expr="." position="inside">
+            <li t-if="res_company.phone or (_txt_elt_content == 'phone_mail' and res_company.email)"
+                t-attf-class="#{_item_class}">
+                <div t-attf-class="s_text_block #{_div_class}" data-name="Text">
+                    <a t-if="res_company.phone" t-att-href="'tel:%s' % res_company.phone"
+                       class="nav-link o_nav-link_secondary p-2">
+                        <i class="fa fa-1x fa-fw fa-phone me-1"/>
+                        <span class="o_force_ltr"><small t-out="res_company.phone"/></span>
+                    </a>
+                    <a t-if="_txt_elt_content == 'phone_mail' and res_company.email"
+                       t-att-href="'mailto:%s' % res_company.email" class="nav-link o_nav-link_secondary p-2">
+                        <small><i class="fa fa-1x fa-fw fa-envelope me-1"/> <t t-out="res_company.email"/></small>
+                    </a>
+                </div>
+            </li>
+        </xpath>
+    </template>
+
+    <!-- The business name instead of a logo. Written onto website.option_header_brand_name. -->
+    <template id="header_brand_name" name="Website Starter: Brand Name">
+        <xpath expr="//*[@id='o_fake_navbar_brand']" position="replace">
+            <a href="/" t-attf-class="navbar-brand #{_link_class}" t-out="res_company.name"/>
+        </xpath>
+    </template>
+
+    <!-- Copyright line. Written onto website.footer_copyright_company_name. -->
+    <template id="copyright" name="Website Starter: Copyright">
+        <xpath expr="//footer//span[hasclass('o_footer_copyright_name')]" position="replace">
+            <span class="o_footer_copyright_name me-2 small">Copyright &amp;copy; <t t-out="res_company.name"/></span>
+        </xpath>
+        <xpath expr="//div[hasclass('o_footer_copyright')]//div[hasclass('col-sm')]" position="attributes">
+            <attribute name="class" remove="col-sm text-sm-start" add="col-md d-flex flex-column-reverse gap-2 text-md-start" separator=" "/>
+        </xpath>
+    </template>
+
+    <!-- Suites add their home page sections inside this. -->
+    <template id="home_sections" name="Website Starter: Home Sections">
+        <t/>
+    </template>
+
+    <template id="page_home" name="Website Starter: Home">
+        <t t-call="website.layout">
+            <t t-set="starter_cta" t-value="website._starter_cta()"/>
+            <div id="wrap" class="o_starter_page">
+                <div class="oe_structure" id="oe_structure_starter_home_hero">
+                    <section class="s_cover o_cc o_cc4 pt96 pb96 o_starter_hero" data-snippet="s_cover" data-name="Cover">
+                        <div class="container s_allow_columns">
+                            <h1 class="display-4" t-out="res_company.name"/>
+                            <p class="lead" t-if="website.starter_tagline" t-out="website.starter_tagline"/>
+                            <p class="mt-4"><a t-att-href="starter_cta[1]" class="btn btn-lg btn-secondary" t-out="starter_cta[0]"/></p>
+                        </div>
+                    </section>
+                </div>
+                <t t-call="website_starter.home_sections"/>
+                <div class="oe_structure" id="oe_structure_starter_home_middle"/>
+                <div class="oe_structure" id="oe_structure_starter_home_bottom"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="page_contact" name="Website Starter: Contact Us">
+        <t t-call="website.layout">
+            <t t-set="contactus_form_values" t-value="{
+                'email_to': res_company.email,
+                'name': request.params.get('name', ''),
+                'phone': request.params.get('phone', ''),
+                'email_from': request.params.get('email_from', ''),
+                'company': request.params.get('company', ''),
+                'subject': request.params.get('subject', ''),
+            }"/>
+            <span class="hidden" data-for="contactus_form" t-att-data-values="contactus_form_values"/>
+            <div id="wrap" class="o_starter_page">
+                <div class="oe_structure" id="oe_structure_starter_contact_top">
+                    <section class="s_title o_cc o_cc2 pt48 pb32" data-snippet="s_title" data-name="Title">
+                        <div class="container">
+                            <h1>Contact us</h1>
+                        </div>
+                    </section>
+                </div>
+                <section class="pt40 pb40">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-lg-7 mb-4">
+                                <div class="oe_structure" id="oe_structure_starter_contact_form">
+                                    <section class="s_text_block" data-snippet="s_text_block" data-name="Text">
+                                        <p class="lead">Send us a message and we'll get back to you as soon as we can.</p>
+                                    </section>
+                                    <section class="s_website_form" data-vcss="001" data-snippet="s_website_form">
+                                        <div class="container">
+                                            <form id="contactus_form" action="/website/form/" method="post" enctype="multipart/form-data" class="o_mark_required" data-mark="*" data-model_name="mail.mail" data-success-mode="redirect" data-success-page="/contactus-thank-you" data-pre-fill="true">
+                                                <div class="s_website_form_rows row s_col_no_bgcolor">
+                                                    <div class="mb-3 col-lg-6 s_website_form_field s_website_form_custom s_website_form_required" data-type="char" data-name="Field">
+                                                        <label class="s_website_form_label" style="width: 200px" for="contact1">
+                                                            <span class="s_website_form_label_content">Name</span>
+                                                            <span class="s_website_form_mark"> *</span>
+                                                        </label>
+                                                        <input id="contact1" type="text" class="form-control s_website_form_input" name="name" required="" data-fill-with="name"/>
+                                                    </div>
+                                                    <div class="mb-3 col-lg-6 s_website_form_field s_website_form_custom" data-type="char" data-name="Field">
+                                                        <label class="s_website_form_label" style="width: 200px" for="contact2">
+                                                            <span class="s_website_form_label_content">Phone Number</span>
+                                                        </label>
+                                                        <input id="contact2" type="tel" class="form-control s_website_form_input" name="phone" data-fill-with="phone"/>
+                                                    </div>
+                                                    <div class="mb-3 col-lg-6 s_website_form_field s_website_form_required s_website_form_model_required" data-type="email" data-name="Field">
+                                                        <label class="s_website_form_label" style="width: 200px" for="contact3">
+                                                            <span class="s_website_form_label_content">Email</span>
+                                                            <span class="s_website_form_mark"> *</span>
+                                                        </label>
+                                                        <input id="contact3" type="email" class="form-control s_website_form_input" name="email_from" required="" data-fill-with="email"/>
+                                                    </div>
+                                                    <div class="mb-3 col-lg-6 s_website_form_field s_website_form_custom" data-type="char" data-name="Field">
+                                                        <label class="s_website_form_label" style="width: 200px" for="contact4">
+                                                            <span class="s_website_form_label_content">Company</span>
+                                                        </label>
+                                                        <input id="contact4" type="text" class="form-control s_website_form_input" name="company" data-fill-with="commercial_company_name"/>
+                                                    </div>
+                                                    <div class="mb-3 col-12 s_website_form_field s_website_form_required s_website_form_model_required" data-type="char" data-name="Field">
+                                                        <label class="s_website_form_label" style="width: 200px" for="contact5">
+                                                            <span class="s_website_form_label_content">Subject</span>
+                                                            <span class="s_website_form_mark"> *</span>
+                                                        </label>
+                                                        <input id="contact5" type="text" class="form-control s_website_form_input" name="subject" required=""/>
+                                                    </div>
+                                                    <div class="mb-3 col-12 s_website_form_field s_website_form_custom s_website_form_required" data-type="text" data-name="Field">
+                                                        <label class="s_website_form_label" style="width: 200px" for="contact6">
+                                                            <span class="s_website_form_label_content">Question</span>
+                                                            <span class="s_website_form_mark"> *</span>
+                                                        </label>
+                                                        <textarea id="contact6" class="form-control s_website_form_input" name="description" required="" rows="8"></textarea>
+                                                    </div>
+                                                    <div class="mb-3 col-12 s_website_form_field s_website_form_dnone">
+                                                        <div class="row s_col_no_resize s_col_no_bgcolor">
+                                                            <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="contact7">
+                                                                <span class="s_website_form_label_content">Email To</span>
+                                                            </label>
+                                                            <div class="col-sm">
+                                                                <input id="contact7" type="hidden" class="form-control s_website_form_input" name="email_to"/>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="mb-0 py-2 col-12 s_website_form_submit s_website_form_no_submit_label text-end" data-name="Submit Button">
+                                                        <div style="width: 200px;" class="s_website_form_label"/>
+                                                        <a href="#" role="button" class="btn btn-primary s_website_form_send">Submit</a>
+                                                        <span id="s_website_form_result"></span>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </section>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 offset-lg-1">
+                                <t t-call="website_starter.company_facts"/>
+                                <div class="mt-4">
+                                    <t t-call="website_starter.opening_hours"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <div class="oe_structure" id="oe_structure_starter_contact_bottom"/>
+            </div>
+        </t>
+    </template>
+</odoo>

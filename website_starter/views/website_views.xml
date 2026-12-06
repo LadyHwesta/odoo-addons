@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="website_view_form_starter" model="ir.ui.view">
+        <field name="name">website.form.starter</field>
+        <field name="model">website</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="Website Setup" create="false" delete="false">
+                <header>
+                    <button name="action_starter_set_up_all" type="object" string="Set Up My Website"
+                            class="btn-primary"
+                            help="Applies the colours and fonts, builds the starter pages and footer, and rebuilds the menu."/>
+                    <button name="action_starter_apply_look" type="object" string="Apply Colours and Fonts"/>
+                    <button name="action_starter_build_pages" type="object" string="Build Pages"
+                            help="Builds the home page, Contact Us, the header button and the footer. Pages changed in the website editor are kept as they are."/>
+                    <button name="action_starter_rebuild_menu" type="object" string="Rebuild Menu"
+                            help="Puts the menu in order from your installed apps. Menu items you added yourself are kept."/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <div class="alert alert-info" role="status">
+                        Fill this in, then click <b>Set Up My Website</b>. Your business details show on the
+                        website and update it whenever you change them here or on the company.
+                        Everything can be fine-tuned later in the website editor.
+                    </div>
+                    <group>
+                        <group string="Your Business">
+                            <field name="company_id" invisible="1"/>
+                            <field name="starter_company_name" string="Business Name"/>
+                            <field name="starter_phone" widget="phone"/>
+                            <field name="starter_email" widget="email"/>
+                            <label for="starter_street" string="Address"/>
+                            <div class="o_address_format">
+                                <field name="starter_street" placeholder="Street..." class="o_address_street"/>
+                                <field name="starter_street2" placeholder="Street 2..." class="o_address_street"/>
+                                <field name="starter_city" placeholder="City" class="o_address_city"/>
+                                <field name="starter_state_id" placeholder="State" class="o_address_state"
+                                       options="{'no_open': True, 'no_create': True}"/>
+                                <field name="starter_zip" placeholder="ZIP" class="o_address_zip"/>
+                                <field name="starter_country_id" placeholder="Country" class="o_address_country"
+                                       options="{'no_open': True, 'no_create': True}"/>
+                            </div>
+                            <field name="starter_hours_calendar_id"
+                                   context="{'default_company_id': company_id}"/>
+                            <field name="starter_tagline" placeholder="Massage and herbal care in Santa Rosa"/>
+                        </group>
+                        <group string="Look">
+                            <field name="logo" widget="image" class="oe_avatar float-start" options="{'size': [0, 80]}"
+                                   help="Upload your logo. Until you do, the website shows your business name instead."/>
+                            <field name="favicon" widget="image" options="{'size': [0, 32]}"/>
+                            <field name="starter_palette"/>
+                            <field name="starter_color_primary" widget="color" invisible="starter_palette != 'custom'"
+                                   required="starter_palette == 'custom'"/>
+                            <field name="starter_color_secondary" widget="color" invisible="starter_palette != 'custom'"
+                                   required="starter_palette == 'custom'"/>
+                            <field name="starter_fonts"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Social Links">
+                            <field name="social_facebook" placeholder="https://facebook.com/..." widget="url"/>
+                            <field name="social_instagram" placeholder="https://instagram.com/..." widget="url"/>
+                            <field name="social_tiktok" placeholder="https://tiktok.com/@..." widget="url"/>
+                            <field name="social_youtube" placeholder="https://youtube.com/..." widget="url"/>
+                            <field name="social_linkedin" placeholder="https://linkedin.com/..." widget="url"/>
+                        </group>
+                        <group string="Visitors" name="starter_visitors">
+                            <field name="auth_signup_uninvited" widget="radio" string="Customer Accounts"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_website_starter_setup" model="ir.actions.server">
+        <field name="name">Website Setup</field>
+        <field name="model_id" ref="website.model_website"/>
+        <field name="state">code</field>
+        <field name="code">action = env['website'].get_current_website().action_starter_setup()</field>
+        <field name="group_ids" eval="[Command.link(ref('website.group_website_designer'))]"/>
+    </record>
+
+    <menuitem id="menu_website_starter_setup" name="Website Setup"
+              parent="website.menu_website_global_configuration"
+              action="action_website_starter_setup" sequence="1"
+              groups="website.group_website_designer"/>
+</odoo>
