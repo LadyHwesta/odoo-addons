@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_my_home_team" inherit_id="portal.portal_my_home" name="My Team">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/portal/static/src/img/portal-connection.svg'"/>
+                <t t-set="title">My Team</t>
+                <t t-set="text">Choose who at your company can order and change services</t>
+                <t t-set="url" t-value="'/my/team'"/>
+                <t t-set="placeholder_count" t-value="'team_count'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_breadcrumbs_team" inherit_id="portal.portal_breadcrumbs">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'team'" class="breadcrumb-item active">My Team</li>
+        </xpath>
+    </template>
+
+    <template id="portal_my_team" name="My Team">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <h3 class="mt-3">My Team</h3>
+            <p class="text-muted">
+                Everyone here can see <t t-out="me.commercial_partner_id.name"/>'s orders, invoices and services.
+                Only people with <b>Can order and change services</b> can buy, accept quotes or change services.
+                Administrators can also change these settings.
+            </p>
+            <div t-if="saved" class="alert alert-success" role="status">Saved.</div>
+            <div t-if="message" class="alert alert-warning" role="alert" t-out="message"/>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th class="text-center">Can order and change services</th>
+                            <th class="text-center">Administrator</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="members" t-as="member">
+                            <td>
+                                <span t-out="member.name"/>
+                                <span t-if="member == me" class="badge text-bg-light ms-1">you</span>
+                                <div class="small text-muted" t-out="member.email"/>
+                            </td>
+                            <t t-foreach="[('portal_can_order', member.portal_can_order or member.portal_company_admin), ('portal_company_admin', member.portal_company_admin)]" t-as="cell">
+                                <td class="text-center">
+                                    <form method="post" action="/my/team" class="d-inline">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="partner_id" t-att-value="member.id"/>
+                                        <input type="hidden" name="field" t-att-value="cell[0]"/>
+                                        <input type="hidden" name="value" t-att-value="'0' if cell[1] else '1'"/>
+                                        <button type="submit" t-attf-class="btn btn-sm {{ 'btn-success' if cell[1] else 'btn-outline-secondary' }}"
+                                                t-att-aria-pressed="'true' if cell[1] else 'false'">
+                                            <t t-if="cell[1]"><i class="fa fa-check me-1"/>Yes</t>
+                                            <t t-else="">No</t>
+                                        </button>
+                                    </form>
+                                </td>
+                            </t>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-muted">
+                Need someone added to your team? Ask us and we'll send them an invitation.
+            </p>
+        </t>
+    </template>
+
+    <template id="cart_ordering_blocked" inherit_id="website_sale.navigation_buttons" name="Ordering not allowed notice">
+        <xpath expr="//div" position="before">
+            <div t-if="not request.env.user._portal_can_order()" class="alert alert-warning mb-2" role="alert">
+                Ordering is turned off for you. Ask your company's administrator to turn on
+                <b>Can order and change services</b> for you in My Team.
+            </div>
+        </xpath>
+    </template>
+</odoo>

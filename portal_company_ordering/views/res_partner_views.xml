@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_view_form_portal_ordering" model="ir.ui.view">
+        <field name="name">res.partner.form.portal.ordering</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <group name="misc" position="before">
+                <group string="Portal" name="portal_ordering" invisible="is_company or not parent_id">
+                    <field name="portal_can_order"/>
+                    <field name="portal_company_admin"/>
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>
