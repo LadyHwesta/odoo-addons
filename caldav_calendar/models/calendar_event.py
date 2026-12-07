@@ -18,7 +18,7 @@ RRULE_RE = re.compile(r'^RRULE:(.+)$', re.MULTILINE)
 CALDAV_SYNC_FIELDS = {
     'name', 'description', 'location', 'start', 'stop', 'allday',
     'start_date', 'stop_date', 'partner_ids', 'active', 'alarm_ids',
-    'follow_recurrence',
+    'follow_recurrence', 'videocall_location',
 }
 
 
@@ -225,8 +225,17 @@ class CalendarEvent(models.Model):
             else:
                 rid.value = pytz.utc.localize(recurrence_id)
         vevent.add('summary').value = self.name or ''
-        if self.description:
-            vevent.add('description').value = html2plaintext(self.description)
+        description = html2plaintext(self.description).strip() if self.description else ''
+        if self.videocall_location:
+            # URL is the link field calendar apps show; the line in the notes
+            # is for the apps that don't show URL. Both are taken back out on
+            # the way in (_caldav_vevent_to_vals), so the link never ends up
+            # in the Odoo description.
+            vevent.add('url').value = self.videocall_location
+            line = self.env._('Join the video meeting: %s', self.videocall_location)
+            description = f'{description}\n\n{line}' if description else line
+        if description:
+            vevent.add('description').value = description
         if self.location:
             vevent.add('location').value = self.location
 
@@ -350,12 +359,26 @@ class CalendarEvent(models.Model):
         }
 
     @api.model
+    def _caldav_strip_videocall_line(self, text, url):
+        """Take out the meeting-link line _caldav_add_vevent put at the end
+        of the notes (whatever language it was written in: it's the last line
+        and ends with the event's own URL)."""
+        text = text.rstrip()
+        if url:
+            head, _sep, last = text.rpartition('\n')
+            if last.strip().endswith(url):
+                text = head.rstrip()
+        return text
+
+    @api.model
     def _caldav_vevent_to_vals(self, vevent):
         """Map one VEVENT component (master or override alike) to Odoo vals."""
         vals = {'caldav_uid': getattr(vevent, 'uid', None) and vevent.uid.value}
         vals['name'] = getattr(vevent, 'summary', None) and vevent.summary.value or ''
         if hasattr(vevent, 'description'):
-            vals['description'] = plaintext2html(vevent.description.value)
+            url = getattr(vevent, 'url', None) and vevent.url.value
+            text = self._caldav_strip_videocall_line(vevent.description.value or '', url)
+            vals['description'] = plaintext2html(text) if text else False
         if hasattr(vevent, 'location'):
             vals['location'] = vevent.location.value
 
