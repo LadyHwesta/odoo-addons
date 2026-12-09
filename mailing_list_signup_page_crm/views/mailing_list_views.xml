@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mailing_list_view_form_signup_page_crm" model="ir.ui.view">
+        <field name="name">mailing.list.form.signup.page.crm</field>
+        <field name="model">mailing.list</field>
+        <field name="inherit_id" ref="mailing_list_signup_page.mailing_list_view_form_signup_page"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='signup_page_kiosk_url']" position="after">
+                <field name="signup_create_lead" invisible="not signup_page_slug"/>
+                <field name="signup_lead_team_id" invisible="not signup_create_lead"/>
+                <field name="signup_lead_user_id" invisible="not signup_create_lead"/>
+                <field name="signup_lead_tag_ids" widget="many2many_tags" invisible="not signup_create_lead"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
