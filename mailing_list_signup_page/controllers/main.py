@@ -39,7 +39,7 @@ class MailingListSignupPage(http.Controller):
         if post.get('kiosk'):
             # The oldest kiosk address (?kiosk=1).
             return self.signup_kiosk_old(slug, **post)
-        return self._signup(slug, kiosk=False, **post)
+        return self._signup(slug, kiosk=False, **self._form_fields(post))
 
     @http.route('/join/<string:slug>/kiosk', type='http', auth='public', website=True,
                 sitemap=False, methods=['GET', 'POST'])
@@ -48,12 +48,20 @@ class MailingListSignupPage(http.Controller):
         if request.httprequest.method == 'GET':
             self._signup_list(slug)
             return request.redirect(kiosk_path(slug) + ('?thanks=1' if post.get('thanks') else ''))
-        return self._signup(slug, kiosk=True, **post)
+        return self._signup(slug, kiosk=True, **self._form_fields(post))
 
     @http.route('/odoo/signup-kiosk/<string:slug>', type='http', auth='public', website=True,
                 sitemap=False, methods=['GET', 'POST'])
     def signup_kiosk(self, slug, **post):
-        return self._signup(slug, kiosk=True, **post)
+        return self._signup(slug, kiosk=True, **self._form_fields(post))
+
+    @staticmethod
+    def _form_fields(post):
+        """What the visitor sent, minus what the address decides. 2026-12-09: the
+        kiosk form still sent kiosk=1 from the ?kiosk=1 days, and every kiosk
+        signup failed with "multiple values for keyword argument 'kiosk'"."""
+        return {key: value for key, value in post.items()
+                if key not in ('kiosk', 'exit_error')}
 
     @http.route('/odoo/signup-kiosk/<string:slug>/exit', type='http', auth='public', website=True,
                 sitemap=False, methods=['POST'])
@@ -77,6 +85,10 @@ class MailingListSignupPage(http.Controller):
             return request.redirect('/odoo')
         request.session['signup_kiosk_fails'] = fails + [now]
         return self._signup(slug, kiosk=True, exit_error=request.env._("That PIN isn't right."))
+
+    def _after_signup(self, mailing_list, name, email, kiosk, new):
+        """Hook for other modules, after someone signs up (`new`: not on the
+        list before). Mailing List Signup Page: CRM makes a lead here."""
 
     def _signup(self, slug, kiosk, exit_error=False, **post):
         mailing_list = self._signup_list(slug)
@@ -119,6 +131,12 @@ class MailingListSignupPage(http.Controller):
             'email', normalized, mailing_list.id, 'email', address_name=name or None)
         if refused:
             raise request.not_found()
+        try:
+            with request.env.cr.savepoint():
+                self._after_signup(mailing_list, name, normalized, kiosk, not was_subscribed)
+        except Exception:
+            # The signup itself worked; nothing added on top may undo it.
+            _logger.exception("After-signup step for mailing list %s failed", mailing_list.id)
         if kiosk:
             # Odoo remembers the last signup in the visitor's session and would show
             # the next person "already subscribed": forget it on a shared device.

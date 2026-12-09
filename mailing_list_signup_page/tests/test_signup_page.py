@@ -37,6 +37,18 @@ class TestSignupPage(HttpCase):
         data = {'csrf_token': token, **data}
         return self.url_open(url or page_url, data=data, allow_redirects=False)
 
+    def test_kiosk_signup_ignores_a_kiosk_field_in_the_form(self):
+        """A kiosk page loaded before the fix still sends kiosk=1."""
+        response = self._post({'email': 'stale@example.com', 'kiosk': '1',
+                               'exit_error': 'x'}, kiosk=True)
+        self.assertEqual(response.status_code, 303)
+        self.assertIn('/odoo/signup-kiosk/news?thanks=1', response.headers['Location'])
+        self.assertTrue(self._subscriptions('stale@example.com'))
+
+    def test_kiosk_form_sends_no_kiosk_field(self):
+        page = self.url_open('/odoo/signup-kiosk/news')
+        self.assertNotIn('name="kiosk"', page.text)
+
     def _subscriptions(self, email):
         return self.env['mailing.subscription'].search([
             ('list_id', '=', self.news.id), ('contact_id.email', '=', email)])

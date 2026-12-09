@@ -34,7 +34,6 @@
                             <div t-if="error" class="alert alert-danger" role="alert" t-out="error"/>
                             <form method="post" t-att-action="form_url" data-captcha="mailing_list_signup">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                <input t-if="kiosk" type="hidden" name="kiosk" value="1"/>
                                 <div class="mb-3">
                                     <label for="o_signup_name" class="form-label">Your name <span class="text-muted">(optional)</span></label>
                                     <input id="o_signup_name" type="text" name="name" class="form-control form-control-lg"

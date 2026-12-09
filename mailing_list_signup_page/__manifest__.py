@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Mailing List Signup Page',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.1.1',
     'category': 'Marketing/Email Marketing',
     'summary': 'A phone-friendly signup page and QR code sign for a mailing list, with a kiosk mode for events',
     'description': """
