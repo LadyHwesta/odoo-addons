@@ -86,6 +86,32 @@ class MyDay(models.AbstractModel):
         item.update(extra)
         return item
 
+    def _my_day_weeks(self, today, weeks=12):
+        """The last `weeks` weeks, oldest first, each as (monday, label)."""
+        monday = today - timedelta(days=today.weekday())
+        return [(monday - timedelta(weeks=n), format_date(self.env, monday - timedelta(weeks=n), date_format='d MMM'))
+                for n in range(weeks - 1, -1, -1)]
+
+    def _my_day_weekly(self, Model, date_field, domain, weeks):
+        """How many `Model` records fall in each of `weeks` (from
+        _my_day_weeks) by `date_field` (a date or datetime), oldest first.
+        Weeks start on Monday, in the user's time zone. Grouped by day here
+        and added up per week, since Odoo's own weeks follow the language's
+        first weekday."""
+        first = weeks[0][0]
+        start = first if Model._fields[date_field].type == 'date' else self._my_day_bounds(first)[0]
+        counts = [0] * len(weeks)
+        groups = Model.with_context(tz=self._my_day_tz().zone)._read_group(
+            domain + [(date_field, '>=', start)], [f'{date_field}:day'], ['__count'])
+        for value, count in groups:
+            if not value:
+                continue
+            day = value.date() if isinstance(value, datetime) else value
+            index = (day - first).days // 7
+            if 0 <= index < len(counts):
+                counts[index] += count
+        return counts
+
     def _my_day_more(self, label, model, domain, name):
         return {'label': label, 'model': model, 'domain': domain, 'name': name}
 

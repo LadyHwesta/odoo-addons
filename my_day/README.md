@@ -86,7 +86,8 @@ For each one they choose:
 
 - **Show**: hide a section they don't need.
 - **Order**: drag the rows.
-- **Column**: Plan the day (left) or Needs attention (right).
+- **Column**: Plan the day (left), Needs attention (right), or Across the top (both columns'
+  width, above them; graphs fit best there).
 - **Items**: how many it lists (1-30; the schedule defaults to 30, to-dos to 24, the rest to 8).
 - **Days**, on some sections: how far ahead to look (to-dos: also list what's due in the next N days,
   default 0; tasks, bills and events: default 7).
@@ -111,3 +112,8 @@ The person's choices apply to it automatically (show, order, column). For the
 item count use `self._my_day_limit('<key>')`; to offer **Days** or **Team**,
 extend `_my_day_section_options()` with `{'<key>': {'days': (default, label)}}`
 or `'team'`, and read them with `_my_day_days()` / `_my_day_team()`.
+
+A section can be a graph: add `chart` to its dict, `{'labels': [...], 'datasets': [{'label', 'data',
+'color'}], 'summary': "one sentence for screen readers"}`, drawn as lines with Odoo's own Chart.js.
+`_my_day_weeks(today, n)` and `_my_day_weekly(Model, date_field, domain, weeks)` give weekly counts
+for the last n weeks. List it as `('top', '<key>')` in `_my_day_sections()` to start it across the top.

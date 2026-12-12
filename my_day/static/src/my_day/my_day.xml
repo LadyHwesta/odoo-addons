@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
+    <t t-name="my_day.Chart">
+        <div class="o_my_day_chart_box">
+            <canvas t-ref="canvas" role="img" t-att-aria-label="props.chart.summary"/>
+        </div>
+    </t>
+
     <t t-name="my_day.MySection">
         <section class="o_my_day_section card mb-3" t-attf-style="--my-day-accent: {{ sectionColor(section) }}">
             <div class="card-header d-flex align-items-center gap-2">
@@ -15,7 +21,10 @@
                 </span>
                 <span t-foreach="section.status.facts" t-as="fact" t-key="fact_index" class="small o_my_day_fact" t-out="fact"/>
             </div>
-            <ul class="list-group list-group-flush">
+            <div t-if="section.chart" class="o_my_day_chart px-3 pt-3 pb-2">
+                <MyDayChart chart="section.chart"/>
+            </div>
+            <ul t-if="!section.chart or section.items.length" class="list-group list-group-flush">
                 <li t-if="!section.items.length" class="list-group-item text-muted small py-3" t-out="section.empty"/>
                 <t t-foreach="section.items" t-as="item" t-key="item.model + '-' + item.id">
                     <li t-if="!isDone(item)"
@@ -104,6 +113,11 @@
                         </div>
                     </div>
                 </header>
+                <div t-if="top.length" class="o_my_day_top mb-2">
+                    <t t-foreach="top" t-as="section" t-key="section.key">
+                        <t t-call="my_day.MySection"/>
+                    </t>
+                </div>
                 <div class="row g-4">
                     <div class="col-lg-6">
                         <h2 class="o_my_day_column small text-uppercase mb-2"><span>Plan the day</span></h2>

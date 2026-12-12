@@ -20,9 +20,10 @@ class MyDaySectionSetting(models.Model):
     name = fields.Char(string="Section", readonly=True)
     sequence = fields.Integer(default=10)
     column = fields.Selection(
-        [('plan', "Plan the day"), ('attention', "Needs attention")],
+        [('top', "Across the top"), ('plan', "Plan the day"), ('attention', "Needs attention")],
         required=True, default='attention',
-        help="Plan the day is the left column, Needs attention the right.")
+        help="Plan the day is the left column, Needs attention the right. Across the "
+             "top spans both, above them (graphs fit best there).")
     visible = fields.Boolean(string="Show", default=True)
     limit = fields.Integer(string="Items", default=8, help="How many items to list (1-30).")
     days = fields.Integer(string="Days ahead", help="How far ahead this section looks.")

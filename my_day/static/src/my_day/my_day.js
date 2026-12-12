@@ -4,6 +4,7 @@ import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { browser } from "@web/core/browser/browser";
 import { user } from "@web/core/user";
+import { MyDayChart } from "./my_day_chart";
 
 const PICKED_KEY = "my_day.companies";
 
@@ -31,6 +32,7 @@ const SPARE_COLORS = ["#2a9d8f", "#8a5cd6", "#d1495b", "#3d7dd8", "#c77d1c", "#5
 export class MyDay extends Component {
     static template = "my_day.MyDay";
     static props = ["*"];
+    static components = { MyDayChart };
 
     setup() {
         this.orm = useService("orm");
@@ -119,6 +121,10 @@ export class MyDay extends Component {
         await this.action.doAction(action, {
             onClose: () => this.load(),
         });
+    }
+
+    get top() {
+        return this.state.day.sections.filter((s) => s.column === "top");
     }
 
     get plan() {

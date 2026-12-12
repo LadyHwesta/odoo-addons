@@ -145,3 +145,10 @@
         background-color: $o-webclient-background-color;
     }
 }
+
+// Graphs (sections with a chart), usually across the top.
+.o_my_day .o_my_day_chart_box {
+    position: relative;
+    height: 15rem;
+    color: $body-color;
+}
