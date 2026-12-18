@@ -18,13 +18,30 @@ alongside your own events, but nothing is sold or registered in Odoo.
 - **Badge**: shown on the event in the events list ("Performing" by
   default).
 
+## Every event's page, from the event form
+
+These apply to your own events too, not only appearances:
+
+- A **Published on the website** switch under the event's name. Odoo's
+  own Publish button hides itself whenever Visibility is Public, the
+  default, which left only the website editor.
+- A **Website Page** tab: subtitle, cover picture (stored as the page's
+  cover, the same one the website editor sets) and the page's text.
+- New events start with an empty page instead of Odoo's sample "Join us
+  for this 24 hours Event" text. Upgrading to 19.0.1.2.0 clears that text
+  from unpublished events that still have it word for word.
+- The sidebar shows the host once: the Organizer block (titled "Hosted by"
+  on an appearance), which the editor's Organizer switch hides. It's left
+  out when the organizer and the location are the same contact (or the
+  same company), since the Location block already shows them.
+
 ## What's switched off
 
 For an appearance, `event_registrations_open` is always false, so Odoo's
 own Register button, tickets and "Registrations Closed" notices don't
 show, and the registration routes (`/registration/new`,
 `/registration/confirm`) answer 404 even if posted directly. On the form,
-only the Appearance and Notes & Documents tabs show: Tickets,
+only the Website Page, Appearance and Notes & Documents tabs show: Tickets,
 Communication, Questions and any tab another module adds for running an
 event (entertainment, logistics, volunteers, ...) are hidden, as are the
 attendee and sales buttons (Go to Website stays), the registration limit and the badge and
@@ -41,7 +58,10 @@ through the normal event system, which wanted to sell tickets.
 `tests/test_appearance.py`: registrations closed only for appearances, the
 event page links to the host with no "closed" notice, the flyer shows,
 the events list shows the badge, direct registration posts are refused,
-materials become public, the host becomes the organizer, link rules. 7 tests.
+materials become public, the host becomes the organizer, link rules, no
+sample text, the cover picture from the form, the host shown once and
+following the Organizer switch, and left out when it's the location. 11
+tests.
 
 ## License
 

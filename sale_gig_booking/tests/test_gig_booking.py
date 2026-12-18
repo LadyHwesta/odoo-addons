@@ -113,6 +113,31 @@ class TestGigBooking(HttpCase):
         self.assertEqual((event.date_begin, event.date_end), (order.gig_start, order.gig_end))
         self.assertFalse(order.gig_has_conflict)  # its own appearance isn't a clash
 
+    def test_promote_fills_the_event_in_from_the_gig(self):
+        order = self._order(date(2026, 12, 5), confirm=True)
+        order.venue_address = "1 Winery Way\nKenwood CA 95452"
+        order.action_promote_gig()
+        event = order.gig_event_id
+        venue = event.address_id
+        self.assertEqual(venue.name, 'Ledson Winery')
+        self.assertEqual((venue.street, venue.city, venue.zip, venue.state_id.code),
+                         ('1 Winery Way', 'Kenwood', '95452', 'CA'))
+        self.assertIn('Ledson Winery', event.name)
+        self.assertIn('live at Ledson Winery', event.description)
+        self.assertNotIn('24 hours', event.description)
+        self.assertEqual(event.organizer_id, order.partner_id.commercial_partner_id)
+
+        # a second gig there reuses the contact
+        again = self._order(date(2026, 12, 12), confirm=True)
+        again.action_promote_gig()
+        self.assertEqual(again.gig_event_id.address_id, venue)
+
+    def test_a_club_booking_you_is_the_venue(self):
+        order = self._order(date(2026, 12, 5), confirm=True)
+        order.venue_name = order.partner_id.name
+        order.action_promote_gig()
+        self.assertEqual(order.gig_event_id.address_id, order.partner_id)
+
     def test_balance_to_do_once_within_the_window(self):
         soon = fields.Date.context_today(self.env['sale.order']) + timedelta(days=10)
         order = self._order(soon, confirm=True)

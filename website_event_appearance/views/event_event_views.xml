@@ -11,7 +11,32 @@
                 <field name="appearance_host_id" invisible="not is_appearance"
                        placeholder="The venue, promoter or organisation"/>
             </field>
+            <!-- Publishing from the form: Odoo's own Publish button hides
+                 itself whenever Visibility is Public, which is the default. -->
+            <xpath expr="//div[hasclass('oe_title')]" position="inside">
+                <div class="d-flex align-items-center gap-2 mt-1" name="website_publish_toggle">
+                    <field name="website_published" widget="boolean_toggle" nolabel="1"/>
+                    <label for="website_published" string="Published on the website" class="mb-0"/>
+                </div>
+            </xpath>
             <xpath expr="//notebook/page[@name='tickets']" position="before">
+                <page string="Website Page" name="website_page">
+                    <group>
+                        <group>
+                            <field name="subtitle" placeholder="e.g. With DJ Nova, all night"/>
+                        </group>
+                        <group>
+                            <field name="website_cover_image" widget="image" options="{'size': [0, 120]}"/>
+                            <div colspan="2" class="text-muted small">
+                                Shown wide behind the title, so a landscape picture works best.
+                                Flyers usually fit better under Marketing Materials.
+                            </div>
+                        </group>
+                    </group>
+                    <label for="description" string="What people see on the page"/>
+                    <field name="description" nolabel="1" class="oe-bordered-editor"
+                           placeholder="Who's playing, what to expect, anything people should know before they come..."/>
+                </page>
                 <page string="Appearance" name="appearance" invisible="not is_appearance">
                     <div class="alert alert-info" role="alert">
                         Someone else runs this event. It's listed on your website, but people get in

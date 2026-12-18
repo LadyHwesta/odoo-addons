@@ -21,8 +21,12 @@ DJ EmBass (djembass.com), 2026-11-16.
    once. Each quote starts with the setting and can change it for its own
    gig (**Terms for This Gig** on the Gig tab).
 5. **Promote It** (on a booked gig): creates a draft Appearance
-   (`website_event_appearance`) for public gigs, to add the host's link
-   and flyer and publish.
+   (`website_event_appearance`) for public gigs, filled in: "Act at
+   Venue" as its name, the venue as its location (the client when the
+   client is the venue, else a contact of that name, made from the gig's
+   venue address the first time), and, when `website_press_kit` is
+   installed, the press kit's tagline, bio and first photo as subtitle,
+   page text and cover. Then add the host's link and flyer and publish.
 
 ## Which sales team
 

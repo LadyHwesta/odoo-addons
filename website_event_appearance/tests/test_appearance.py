@@ -13,6 +13,9 @@ class TestAppearance(HttpCase):
 
     def setUp(self):
         super().setUp()
+        # the sidebar's Location and Organizer blocks shown, as a new site has them
+        self.env['ir.ui.view'].with_context(active_test=False).search([('key', 'in', (
+            'website_event.opt_event_organizer_block', 'website_event.opt_event_location_block'))]).active = True
         now = fields.Datetime.now()
         self.host = self.env['res.partner'].create({'name': 'The Phoenix Theater'})
         self.flyer = self.env['ir.attachment'].create({
@@ -77,8 +80,9 @@ class TestAppearance(HttpCase):
         pages = {page.get('name'): page.get('invisible') or '' for page in arch.xpath('//sheet/notebook/page')}
         self.assertEqual(pages['appearance'], 'not is_appearance')
         self.assertNotIn('is_appearance', pages['event_notes'])
+        self.assertNotIn('is_appearance', pages['website_page'])
         for name, invisible in pages.items():
-            if name not in ('appearance', 'event_notes'):
+            if name not in ('appearance', 'website_page', 'event_notes'):
                 self.assertIn('is_appearance', invisible, f"tab {name} should be hidden on an appearance")
         self.assertTrue(arch.xpath("//div[@name='button_box']/field[@widget='website_redirect_button']"))
         for button in arch.xpath("//div[@name='button_box']/*[not(@widget='website_redirect_button')]"):
@@ -86,3 +90,32 @@ class TestAppearance(HttpCase):
         for name in ('seats_limited', 'ticket_instructions', 'badge_format'):
             self.assertIn('is_appearance', arch.xpath(f"//field[@name='{name}']")[0].get('invisible'))
         self.assertNotIn('is_appearance', arch.xpath("//field[@name='note']")[0].get('invisible') or '')
+
+    def test_new_events_start_without_odoos_sample_text(self):
+        self.assertNotIn('24 hours', self.own.description or '')
+
+    def test_cover_picture_from_the_form(self):
+        png = base64.b64encode(b'\x89PNG\r\n\x1a\n' + b'1' * 32)
+        self.own.website_cover_image = png
+        self.assertIn('/web/image/', self.own.cover_properties)
+        self.assertEqual(self.own.website_cover_image, png)
+        self.assertIn('/web/image/', self.url_open(self.own.website_url).text)
+        self.own.website_cover_image = False
+        self.assertIn('event_cover_4.jpg', self.own.cover_properties)
+        self.assertFalse(self.own.website_cover_image)
+
+    def test_host_shows_once_and_follows_the_organizer_switch(self):
+        body = self.url_open(self.appearance.website_url).text
+        self.assertEqual(body.count('mb-1">The Phoenix Theater<'), 1, "once, in the sidebar")
+        self.assertNotIn('Hosted by <span', body)
+        self.assertIn('Hosted by', body)
+        self.env['ir.ui.view'].with_context(active_test=False).search(
+            [('key', '=', 'website_event.opt_event_organizer_block')]).active = False
+        self.assertNotIn('The Phoenix Theater', self.url_open(self.appearance.website_url).text)
+
+    def test_organizer_left_out_when_it_is_the_location(self):
+        self.host.street = '1 Main St'
+        self.appearance.address_id = self.host
+        body = self.url_open(self.appearance.website_url).text
+        self.assertIn('itemprop="location"', body)
+        self.assertNotIn('itemprop="organizer"', body)

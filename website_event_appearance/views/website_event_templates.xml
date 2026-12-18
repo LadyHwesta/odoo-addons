@@ -19,9 +19,6 @@
                 <div t-if="event.appearance_entry == 'free'" class="alert alert-success mb-0 small text-center" role="status">
                     Free entry
                 </div>
-                <small t-if="event.sudo().appearance_host_id" class="text-muted text-center">
-                    Hosted by <span t-out="event.sudo().appearance_host_id.display_name"/>
-                </small>
             </div>
         </xpath>
         <xpath expr="//t[@t-if='not event.event_registrations_open']" position="attributes">
@@ -29,9 +26,22 @@
         </xpath>
     </template>
 
-    <!-- The host's flyers and materials, under the description. -->
+    <!-- The host's flyers and materials, under the description. The
+         sidebar's Organizer block is the one place the host shows (it's
+         "Hosted by" on an appearance), so the editor's Organizer switch
+         hides it; and it's left out when it's the same contact as the
+         Location, which already shows their name and details. -->
     <template id="event_description_full_appearance" inherit_id="website_event.event_description_full"
               name="Appearance: marketing materials">
+        <xpath expr="//div[@itemprop='organizer']" position="attributes">
+            <attribute name="t-if">opt_event_organizer_block and event.organizer_id and not (opt_event_location_block and event.address_id and event.sudo().address_id.commercial_partner_id == event.sudo().organizer_id.commercial_partner_id)</attribute>
+        </xpath>
+        <xpath expr="//div[@itemprop='organizer']//h6[hasclass('o_wevent_sidebar_title')]" position="replace">
+            <h6 class="o_wevent_sidebar_title">
+                <t t-if="event.is_appearance">Hosted by</t>
+                <t t-else="">Organizer</t>
+            </h6>
+        </xpath>
         <xpath expr="//div[@t-field='event.description']" position="after">
             <section t-if="event.is_appearance and event.sudo().appearance_material_ids"
                      class="o_wevent_appearance_materials mt-4" aria-labelledby="o_wevent_appearance_materials_title">

@@ -215,7 +215,22 @@ PROMOTION = ('channel_promotion', "Getting Booked Again",
               "<strong>Go to Website</strong> shows the public page."),
             shot(M, 'appearance_form.png', "An event set up as an appearance", "an appearance at a festival."),
             callout('fa-bullhorn', "Promote It", "On a booked public gig, <strong>Promote It</strong> creates a "
-                    "draft appearance from the gig: add the host's link and flyer, then publish it."),
+                    "draft appearance from the gig, already filled in: \"Your act at the venue\" as its name, the "
+                    "venue as its location (a new contact is made from the gig's venue address the first time), "
+                    "and your press kit's tagline, bio and first photo as its page. Add the host's link and "
+                    "flyer, then publish it."),
+        ])),
+        ("Your event's page, from the event", ''.join([
+            p("Everything people see on the event's page can be set on the event itself, without opening the "
+              "website editor. The " + path("Website Page") + " tab has the subtitle, the cover picture "
+              "(shown wide behind the title, so a landscape picture works best) and the text of the page."),
+            p("The <strong>Published on the website</strong> switch under the event's name puts the page "
+              "online, or takes it off again. New events start with an empty page, never sample text."),
+            p("On the page, the sidebar shows the location and who's hosting (\"Hosted by\" on an "
+              "appearance, \"Organizer\" on your own events). When they're the same contact, such as a bar "
+              "that books you, it's shown once, as the location. To hide a sidebar block on every event "
+              "page, open the website editor on an event and switch it off under "
+              "<strong>Sidebar Blocks</strong>."),
         ])),
     ]),
     ("Press kit", [
@@ -237,6 +252,9 @@ PROMOTION = ('channel_promotion', "Getting Booked Again",
     ("What does Promote It on a booked gig do?",
      ["Creates a draft appearance from the gig", "Publishes the press kit", "Emails the client",
       "Posts to social media"], 0),
+    ("Where do you put an event on the website, or take it off?",
+     ["The Published on the website switch on the event", "Only in the website editor",
+      "In the press kit", "In Settings"], 0),
     ("Where do your upcoming appearances show on the press kit page?",
      ["They appear by themselves", "You type them into the bio", "Only in the rider",
       "They don't"], 0),

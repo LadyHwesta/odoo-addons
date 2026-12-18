@@ -414,21 +414,29 @@
         <field name="name">Gigs at other people's events</field>
         <field name="slide_category">article</field>
         <field name="sequence">11</field>
-        <field name="html_content" type="html"><div class="oe-course-content"><p>An event someone else runs, where you're performing, is an <strong>Appearance</strong>: tick it on the event. Your website lists it with your own events, with a badge ("Performing"), but nothing is sold or registered in Odoo.</p><p>On the <span class="oe-path">Appearance</span> tab: the host, how people get in (tickets sold by the host, registration with the host, free entry, or just more information), the host's link and the button's label, and the host's flyer and materials to show on the page.</p><p>Ticking <strong>Appearance</strong> hides everything that's only for running an event yourself: the Tickets, Communication and Questions tabs, entertainment, logistics and the attendee buttons. <span class="oe-path">Notes &amp; Documents</span> stays for your own notes, and <strong>Go to Website</strong> shows the public page.</p><div class="oe-diagram"><img src="/performers_elearning/static/img/appearance_form.png" alt="An event set up as an appearance" class="img-fluid" /><p class="oe-diagram-caption"><span class="oe-diagram-caption-tag">Screenshot</span>an appearance at a festival.</p></div><div class="oe-callout"><span class="oe-callout-icon"><i class="fa fa-bullhorn" /></span><div><span class="oe-callout-label">Promote It</span><p>On a booked public gig, <strong>Promote It</strong> creates a draft appearance from the gig: add the host's link and flyer, then publish it.</p></div></div></div></field>
+        <field name="html_content" type="html"><div class="oe-course-content"><p>An event someone else runs, where you're performing, is an <strong>Appearance</strong>: tick it on the event. Your website lists it with your own events, with a badge ("Performing"), but nothing is sold or registered in Odoo.</p><p>On the <span class="oe-path">Appearance</span> tab: the host, how people get in (tickets sold by the host, registration with the host, free entry, or just more information), the host's link and the button's label, and the host's flyer and materials to show on the page.</p><p>Ticking <strong>Appearance</strong> hides everything that's only for running an event yourself: the Tickets, Communication and Questions tabs, entertainment, logistics and the attendee buttons. <span class="oe-path">Notes &amp; Documents</span> stays for your own notes, and <strong>Go to Website</strong> shows the public page.</p><div class="oe-diagram"><img src="/performers_elearning/static/img/appearance_form.png" alt="An event set up as an appearance" class="img-fluid" /><p class="oe-diagram-caption"><span class="oe-diagram-caption-tag">Screenshot</span>an appearance at a festival.</p></div><div class="oe-callout"><span class="oe-callout-icon"><i class="fa fa-bullhorn" /></span><div><span class="oe-callout-label">Promote It</span><p>On a booked public gig, <strong>Promote It</strong> creates a draft appearance from the gig, already filled in: "Your act at the venue" as its name, the venue as its location (a new contact is made from the gig's venue address the first time), and your press kit's tagline, bio and first photo as its page. Add the host's link and flyer, then publish it.</p></div></div></div></field>
+    </record>
+    <record id="channel_promotion_s1_l2" model="slide.slide">
+        <field name="channel_id" ref="channel_promotion" />
+        <field name="is_published" eval="True" />
+        <field name="name">Your event's page, from the event</field>
+        <field name="slide_category">article</field>
+        <field name="sequence">12</field>
+        <field name="html_content" type="html"><div class="oe-course-content"><p>Everything people see on the event's page can be set on the event itself, without opening the website editor. The <span class="oe-path">Website Page</span> tab has the subtitle, the cover picture (shown wide behind the title, so a landscape picture works best) and the text of the page.</p><p>The <strong>Published on the website</strong> switch under the event's name puts the page online, or takes it off again. New events start with an empty page, never sample text.</p><p>On the page, the sidebar shows the location and who's hosting ("Hosted by" on an appearance, "Organizer" on your own events). When they're the same contact, such as a bar that books you, it's shown once, as the location. To hide a sidebar block on every event page, open the website editor on an event and switch it off under <strong>Sidebar Blocks</strong>.</p></div></field>
     </record>
     <record id="channel_promotion_s2" model="slide.slide">
         <field name="channel_id" ref="channel_promotion" />
         <field name="is_published" eval="True" />
         <field name="name">Press kit</field>
         <field name="is_category" eval="True" />
-        <field name="sequence">21</field>
+        <field name="sequence">22</field>
     </record>
     <record id="channel_promotion_s2_l1" model="slide.slide">
         <field name="channel_id" ref="channel_promotion" />
         <field name="is_published" eval="True" />
         <field name="name">Your press kit page</field>
         <field name="slide_category">article</field>
-        <field name="sequence">22</field>
+        <field name="sequence">23</field>
         <field name="html_content" type="html"><div class="oe-course-content"><p>Promoters, venues and journalists all ask for the same things. <span class="oe-path">Website › Site › Press Kit</span> puts them on one page, <code>/press-kit</code>: your bio, genres, where you're based, booking contacts, photos, mixes and videos, a technical rider and a Book button.</p><div class="oe-diagram"><img src="/performers_elearning/static/img/press_kit_form.png" alt="The press kit form" class="img-fluid" /><p class="oe-diagram-caption"><span class="oe-diagram-caption-tag">Screenshot</span>filling in the press kit.</p></div><p>Your upcoming events and appearances appear on it by themselves. Photos show at web size and download at full size, so they print well. Tick <strong>Published</strong> and add the page to your menu.</p><div class="oe-diagram"><img src="/performers_elearning/static/img/press_kit_page.png" alt="The press kit page" class="img-fluid" /><p class="oe-diagram-caption"><span class="oe-diagram-caption-tag">Screenshot</span>the published page, in the website's own colors.</p></div></div></field>
     </record>
     <record id="channel_promotion_quiz" model="slide.slide">
@@ -436,7 +444,7 @@
         <field name="is_published" eval="True" />
         <field name="name">Check what you've learned</field>
         <field name="slide_category">quiz</field>
-        <field name="sequence">72</field>
+        <field name="sequence">73</field>
     </record>
     <record id="channel_promotion_q1" model="slide.question">
         <field name="slide_id" ref="channel_promotion_quiz" />
@@ -499,57 +507,86 @@
     <record id="channel_promotion_q3" model="slide.question">
         <field name="slide_id" ref="channel_promotion_quiz" />
         <field name="sequence">3</field>
-        <field name="question">Where do your upcoming appearances show on the press kit page?</field>
+        <field name="question">Where do you put an event on the website, or take it off?</field>
     </record>
     <record id="channel_promotion_q3_a1" model="slide.answer">
         <field name="question_id" ref="channel_promotion_q3" />
         <field name="sequence">1</field>
-        <field name="text_value">They appear by themselves</field>
+        <field name="text_value">The Published on the website switch on the event</field>
         <field name="is_correct" eval="True" />
     </record>
     <record id="channel_promotion_q3_a2" model="slide.answer">
         <field name="question_id" ref="channel_promotion_q3" />
         <field name="sequence">2</field>
-        <field name="text_value">You type them into the bio</field>
+        <field name="text_value">Only in the website editor</field>
         <field name="is_correct" eval="False" />
     </record>
     <record id="channel_promotion_q3_a3" model="slide.answer">
         <field name="question_id" ref="channel_promotion_q3" />
         <field name="sequence">3</field>
-        <field name="text_value">Only in the rider</field>
+        <field name="text_value">In the press kit</field>
         <field name="is_correct" eval="False" />
     </record>
     <record id="channel_promotion_q3_a4" model="slide.answer">
         <field name="question_id" ref="channel_promotion_q3" />
         <field name="sequence">4</field>
-        <field name="text_value">They don't</field>
+        <field name="text_value">In Settings</field>
         <field name="is_correct" eval="False" />
     </record>
     <record id="channel_promotion_q4" model="slide.question">
         <field name="slide_id" ref="channel_promotion_quiz" />
         <field name="sequence">4</field>
-        <field name="question">A promoter downloads a press photo. What size do they get?</field>
+        <field name="question">Where do your upcoming appearances show on the press kit page?</field>
     </record>
     <record id="channel_promotion_q4_a1" model="slide.answer">
         <field name="question_id" ref="channel_promotion_q4" />
         <field name="sequence">1</field>
-        <field name="text_value">The full-size original</field>
+        <field name="text_value">They appear by themselves</field>
         <field name="is_correct" eval="True" />
     </record>
     <record id="channel_promotion_q4_a2" model="slide.answer">
         <field name="question_id" ref="channel_promotion_q4" />
         <field name="sequence">2</field>
-        <field name="text_value">1024 pixels wide</field>
+        <field name="text_value">You type them into the bio</field>
         <field name="is_correct" eval="False" />
     </record>
     <record id="channel_promotion_q4_a3" model="slide.answer">
         <field name="question_id" ref="channel_promotion_q4" />
         <field name="sequence">3</field>
-        <field name="text_value">A thumbnail</field>
+        <field name="text_value">Only in the rider</field>
         <field name="is_correct" eval="False" />
     </record>
     <record id="channel_promotion_q4_a4" model="slide.answer">
         <field name="question_id" ref="channel_promotion_q4" />
+        <field name="sequence">4</field>
+        <field name="text_value">They don't</field>
+        <field name="is_correct" eval="False" />
+    </record>
+    <record id="channel_promotion_q5" model="slide.question">
+        <field name="slide_id" ref="channel_promotion_quiz" />
+        <field name="sequence">5</field>
+        <field name="question">A promoter downloads a press photo. What size do they get?</field>
+    </record>
+    <record id="channel_promotion_q5_a1" model="slide.answer">
+        <field name="question_id" ref="channel_promotion_q5" />
+        <field name="sequence">1</field>
+        <field name="text_value">The full-size original</field>
+        <field name="is_correct" eval="True" />
+    </record>
+    <record id="channel_promotion_q5_a2" model="slide.answer">
+        <field name="question_id" ref="channel_promotion_q5" />
+        <field name="sequence">2</field>
+        <field name="text_value">1024 pixels wide</field>
+        <field name="is_correct" eval="False" />
+    </record>
+    <record id="channel_promotion_q5_a3" model="slide.answer">
+        <field name="question_id" ref="channel_promotion_q5" />
+        <field name="sequence">3</field>
+        <field name="text_value">A thumbnail</field>
+        <field name="is_correct" eval="False" />
+    </record>
+    <record id="channel_promotion_q5_a4" model="slide.answer">
+        <field name="question_id" ref="channel_promotion_q5" />
         <field name="sequence">4</field>
         <field name="text_value">Whatever fits their screen</field>
         <field name="is_correct" eval="False" />

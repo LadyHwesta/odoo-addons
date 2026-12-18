@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+import json
+import re
+
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -6,7 +9,7 @@ from odoo.exceptions import ValidationError
 # your own notes. Every other tab (Communication, Questions, Entertainment,
 # Logistics, Volunteers, Vendor Map, ...) is about running an event, which the
 # host does; tabs added by modules installed later are hidden too.
-APPEARANCE_FORM_PAGES = {'appearance', 'event_notes'}
+APPEARANCE_FORM_PAGES = {'appearance', 'website_page', 'event_notes'}
 # Fields about registrations and badges, which don't apply either.
 APPEARANCE_HIDDEN_FIELDS = ('seats_limited', 'seats_max', 'badge_format', 'badge_image',
                             'ticket_instructions')
@@ -47,11 +50,56 @@ class EventEvent(models.Model):
     appearance_badge = fields.Char(
         string="Badge", default="Performing",
         help="Shown on this event in the events list, e.g. \"Performing\" or \"Live set\".")
+    # Odoo's own default is a sample text about a "24 hours Event", which
+    # ends up on the public page when nobody notices it: start empty.
+    description = fields.Html(default='')
+    website_cover_image = fields.Binary(
+        string="Cover Picture", compute='_compute_website_cover_image',
+        inverse='_inverse_website_cover_image',
+        help="The big picture at the top of the event's page, behind its title.")
     appearance_material_ids = fields.Many2many(
         'ir.attachment', 'event_appearance_material_rel', 'event_id', 'attachment_id',
         string="Marketing Materials",
         help="The host's flyers, posters and press images, shown on the event page "
              "for anyone to view or download.")
+
+    @api.depends('cover_properties')
+    def _compute_website_cover_image(self):
+        """The cover picture set from the form or the website editor; empty
+        while it's still Odoo's stock picture."""
+        for event in self:
+            event.website_cover_image = False
+            attachment = event._cover_attachment()
+            if attachment:
+                event.website_cover_image = attachment.datas
+
+    def _cover_attachment(self):
+        self.ensure_one()
+        try:
+            image = json.loads(self.cover_properties or '{}').get('background-image') or ''
+        except ValueError:
+            return self.env['ir.attachment']
+        found = re.search(r"/web/image/(\d+)", image)
+        if not found:
+            return self.env['ir.attachment']
+        return self.env['ir.attachment'].sudo().browse(int(found.group(1))).exists()
+
+    def _inverse_website_cover_image(self):
+        for event in self:
+            try:
+                properties = json.loads(event.cover_properties or '{}')
+            except ValueError:
+                properties = {}
+            if not properties:
+                properties = event._default_cover_properties()
+            if event.website_cover_image:
+                attachment = self.env['ir.attachment'].sudo().create({
+                    'name': 'event-cover', 'datas': event.website_cover_image,
+                    'res_model': 'event.event', 'res_id': event.id, 'public': True})
+                properties['background-image'] = f"url('/web/image/{attachment.id}-{attachment.checksum[:8]}')"
+            else:
+                properties['background-image'] = event._default_cover_properties()['background-image']
+            event.cover_properties = json.dumps(properties)
 
     @api.depends('appearance_entry')
     def _compute_appearance_button_label(self):

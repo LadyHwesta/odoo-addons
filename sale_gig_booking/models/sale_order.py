@@ -1,8 +1,12 @@
 # -*- coding: utf-8 -*-
+import re
 from datetime import timedelta
+
+from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import is_html_empty
 
 from .gig_booking_mixin import hours_to_time
 
@@ -72,25 +76,108 @@ class SaleOrder(models.Model):
         return self.with_context(gig_conflict_ok=True).action_confirm()
 
     def action_promote_gig(self):
-        """A confirmed public gig: a draft Appearance on the website, to
-        fill in the host's link and flyer and publish."""
+        """A confirmed public gig: a draft Appearance on the website, filled
+        in from the gig (venue, times) and the press kit (bio, photo), to
+        add the host's link and flyer and publish."""
         self.ensure_one()
         if not self.gig_event_id:
-            name = self.venue_name or self.partner_id.name
-            self.gig_event_id = self.env['event.event'].create({
-                'name': name,
-                'is_appearance': True,
-                'appearance_host_id': self.partner_id.id,
-                'appearance_entry': 'free',
-                'date_begin': self.gig_start,
-                'date_end': self.gig_end,
-                'website_published': False,
-                'website_id': self.website_id.id if 'website_id' in self._fields else False,
-            })
+            self.gig_event_id = self.env['event.event'].create(self._gig_event_vals())
         return {
             'type': 'ir.actions.act_window', 'res_model': 'event.event',
             'res_id': self.gig_event_id.id, 'view_mode': 'form', 'target': 'current',
         }
+
+    def _gig_press_kit(self):
+        """The press kit of this gig's website (or the company's only
+        website), when website_press_kit is installed: not a dependency."""
+        if 'website.press.kit' not in self.env:
+            return None
+        Kit = self.env['website.press.kit'].sudo()
+        website = self.website_id if 'website_id' in self._fields else self.env['website']
+        if not website:
+            website = self.env['website'].sudo().search([('company_id', '=', self.company_id.id)])
+        kit = Kit.search([('website_id', 'in', website.ids)], limit=1) if website else Kit
+        return kit or None
+
+    def _gig_act_name(self, kit):
+        if kit:
+            return kit.name
+        website = self.website_id if 'website_id' in self._fields else False
+        return (website and website.name) or self.company_id.name
+
+    def _gig_event_vals(self):
+        self.ensure_one()
+        kit = self._gig_press_kit()
+        act = self._gig_act_name(kit)
+        venue = self._gig_venue_partner()
+        where = venue.name if venue else (self.venue_name or self.partner_id.commercial_partner_id.name)
+        description = Markup('<p>%s</p>') % _("%(act)s, live at %(where)s.", act=act, where=where)
+        if kit and not is_html_empty(kit.bio):
+            description += kit.bio
+        vals = {
+            'name': _("%(act)s at %(where)s", act=act, where=where),
+            'subtitle': kit.tagline if kit and kit.tagline else False,
+            'description': description,
+            'is_appearance': True,
+            'appearance_host_id': self.partner_id.commercial_partner_id.id,
+            'appearance_entry': 'free',
+            'address_id': venue.id if venue else False,
+            'date_begin': self.gig_start,
+            'date_end': self.gig_end,
+            'website_published': False,
+            'website_id': self.website_id.id if 'website_id' in self._fields else False,
+        }
+        photo = kit and kit.photo_ids[:1]
+        if photo:
+            vals['website_cover_image'] = photo.image_display
+        return vals
+
+    def _gig_venue_partner(self):
+        """The venue as a contact, for the event's Location: the client
+        when they are the venue (a bar or club booking you), else a contact
+        with the venue's name, made from the address on the gig if there's
+        none yet. Empty when the gig names no venue and the client has no
+        address."""
+        self.ensure_one()
+        client = self.partner_id.commercial_partner_id
+        name = (self.venue_name or '').strip()
+        if not name:
+            return client if client.street else self.env['res.partner']
+        if name.lower() == (client.name or '').strip().lower():
+            return client
+        Partner = self.env['res.partner']
+        found = Partner.search([('name', '=ilike', name), ('is_company', '=', True)], limit=1) \
+            or Partner.search([('name', '=ilike', name)], limit=1)
+        if found:
+            return found
+        return Partner.create(dict(self._gig_parse_address(self.venue_address),
+                                   name=name, is_company=True))
+
+    def _gig_parse_address(self, text):
+        """Address fields from the free-text venue address, as well as it
+        reads: first line or comma part is the street, the next the city,
+        and a US "CA 95401" ending the state and ZIP. What doesn't fit stays
+        in the second street line, so nothing typed is lost."""
+        parts = [p.strip() for p in re.split(r'[\n,]+', text or '') if p.strip()]
+        vals = {}
+        if not parts:
+            return vals
+        tail = re.fullmatch(r'(.*?)\s*\b([A-Za-z]{2})\s+(\d{5}(?:-\d{4})?)', parts[-1])
+        if tail and len(parts) > 1:
+            parts.pop()
+            if tail.group(1):
+                parts.append(tail.group(1))  # "Santa Rosa CA 95401": the city
+            us = self.env.ref('base.us', raise_if_not_found=False)
+            state = us and self.env['res.country.state'].search(
+                [('country_id', '=', us.id), ('code', '=ilike', tail.group(2))], limit=1)
+            vals.update(zip=tail.group(3), country_id=us.id if us else False,
+                        state_id=state.id if state else False)
+        vals['street'] = parts.pop(0)
+        if parts:
+            vals['city'] = parts.pop()
+        if parts:
+            vals['street2'] = ', '.join(parts)
+        return vals
 
     @api.onchange('sale_order_template_id')
     def _onchange_sale_order_template_id(self):
