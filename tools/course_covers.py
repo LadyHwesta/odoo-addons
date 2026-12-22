@@ -33,6 +33,7 @@ PALETTES = {
     'performers': ('#4A1F6E', '#1A0B2B', '#F5EEFB', '#B9A0FF', '#FF4FA3'),
     'nonprofit':  ('#22574A', '#0C2621', '#EEF7F2', '#8FE0B9', '#F6C445'),
     'practitioner':  ('#55294F', '#1F0E22', '#FBF1F3', '#F7CDBF', '#F48FB1'),
+    'union':      ('#2F5A4F', '#0F241E', '#FBF6EA', '#E9D8A6', '#F2A81D'),
     'meskis':     ('#3A2850', '#1C1428', '#FDF5F7', '#C4B5D0', '#EC3072'),
 }
 
@@ -70,6 +71,12 @@ COURSES = [
     ('practitioner-addons', 'practice_elearning', 'channel_scheduling', 'practitioner', 'clock'),
     ('practitioner-addons', 'practice_elearning_review', 'channel_reviews', 'practitioner', 'star'),
     ('practitioner-addons', 'practice_elearning_website', 'channel_practice_website', 'practitioner', 'browser'),
+    ('union-steward-addons', 'union_elearning_steward', 'channel_steward', 'union', 'shield'),
+    ('union-steward-addons', 'union_elearning_grievance', 'channel_grievance', 'union', 'scale'),
+    ('union-steward-addons', 'union_elearning_organizing', 'channel_organizing', 'union', 'megaphone'),
+    ('union-steward-addons', 'union_elearning_hardship_fund', 'channel_hardship_fund', 'union', 'heart'),
+    ('union-steward-addons', 'union_elearning_setup', 'channel_setup', 'union', 'clipboard'),
+    ('union-contract-packs', 'nuhw_elearning_steward', 'channel_nuhw', 'union', 'people'),
     ('meskis-reseller-addons', 'meskis_team_elearning', 'channel_standards', 'meskis', 'compass'),
     ('meskis-reseller-addons', 'meskis_team_elearning', 'channel_services', 'meskis', 'tag'),
     ('meskis-reseller-addons', 'meskis_team_elearning', 'channel_sales', 'meskis', 'target'),
@@ -147,6 +154,14 @@ def bunting(y0, sag, flags, offset=0):
 
 
 PICTURES = {
+    'shield': [
+        C([(50, 8), (82, 20), (82, 48), (72, 70), (50, 90), (28, 70), (18, 48), (18, 20)]),
+        S((50, 16), (74, 25), (74, 47), (66, 65), (50, 80), (34, 65), (26, 47), (26, 25), (50, 16)),
+        A((35, 48), (46, 60), (67, 34)), H(46, 60)],
+    'megaphone': [
+        C([(14, 42), (30, 42), (66, 20), (66, 76), (30, 58), (14, 58)]), S((30, 42), (30, 58)),
+        L((24, 58), (28, 82), (38, 82), (36, 62)), H(66, 48),
+        A(*arc(66, 48, 14, -45, 45, 4)), A(*arc(66, 48, 26, -45, 45, 5))],
     'bank': [
         C([(14, 36), (50, 14), (86, 36)]), L((16, 40), (84, 40)),
         S((26, 44), (26, 76)), S((42, 44), (42, 76)), S((58, 44), (58, 76)), S((74, 44), (74, 76)),
