@@ -12,6 +12,7 @@ const PICKED_KEY = "my_day.companies";
 const SECTION_COLORS = {
     schedule: "#2f6fdb",
     todo: "#7c4dcc",
+    courses: "#17817a",
     phone: "#0f8f84",
     sms: "#0e86a8",
     security: "#c0392b",
@@ -139,6 +140,10 @@ export class MyDay extends Component {
         if (item.open) {
             return this.openList(item.open);
         }
+        if (item.page) {
+            window.open(item.page, "_blank", "noopener");
+            return;
+        }
         const target = item.record || (item.model ? { model: item.model, id: item.id } : null);
         if (!target) {
             return;
@@ -168,6 +173,10 @@ export class MyDay extends Component {
 
     openMore(section) {
         const more = section.more;
+        if (more.page) {
+            window.open(more.page, "_blank", "noopener");
+            return;
+        }
         if (more.action) {
             return this.action.doAction(more.action);
         }

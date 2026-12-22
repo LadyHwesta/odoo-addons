@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'My Day',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.4.0',
     'category': 'Productivity',
     'summary': "A start screen to plan and work through your day, across your companies and branches",
     'description': """
 My Day
 ======
 
-A start screen for the working day: today's calendar, your to-dos, calls and
-texts to answer on one side, what needs attention on the other (threat
+A start screen for the working day: today's calendar, your to-dos, courses
+to take, calls and texts to answer on one side, what needs attention on the other (threat
 status for security officers, tickets, leads, tasks coming due, money owed
 and due, quotes waiting on customers, this week's events). Each section has
 its own colour, and everyone can pick a background picture or upload their

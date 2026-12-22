@@ -428,3 +428,50 @@ class TestMyDayChoices(TransactionCase):
             # Only security officers see Threat status.
             self.assertNotIn('security', keys)
             self.assertFalse(self._row('security').available)
+
+    def test_courses_to_take(self):
+        if 'slide.channel' not in self.env:
+            self.skipTest("eLearning isn't installed")
+        self.assertIsNone(self._section('courses'))
+        Channel = self.env['slide.channel']
+        courses = Channel.create([{
+            'name': name, 'visibility': 'members', 'enroll': 'invite', 'is_published': True,
+            'slide_ids': [(0, 0, {'name': f'{name} {n}', 'slide_category': 'article', 'is_published': True})
+                          for n in (1, 2)]} for name in ('Alpha', 'Beta', 'Not Mine')])
+        courses[:2]._action_add_members(self.user.partner_id)
+        section = self._section('courses')
+        self.assertEqual([i['name'] for i in section['items']], ['Alpha', 'Beta'])
+        self.assertEqual(section['count'], 2)
+        self.assertEqual(section['items'][0]['page'], f'/slides/{courses[0].id}')
+        # Started courses come before ones not started; finished ones go.
+        courses[1].slide_ids[0].with_user(self.user).action_mark_completed()
+        items = self._section('courses')['items']
+        self.assertEqual([i['name'] for i in items], ['Beta', 'Alpha'])
+        self.assertIn('50', items[0]['meta'])
+        courses[1].slide_ids.with_user(self.user).action_mark_completed()
+        items = self._section('courses')['items']
+        self.assertEqual([i['name'] for i in items], ['Alpha'])
+
+    def test_assigned_courses_first_with_their_due_date(self):
+        if 'slide.assignment' not in self.env:
+            self.skipTest("eLearning: Assign Courses to a Team isn't installed")
+        courses = self.env['slide.channel'].create([{
+            'name': name, 'visibility': 'members', 'enroll': 'invite', 'is_published': True,
+            'slide_ids': [(0, 0, {'name': name, 'slide_category': 'article', 'is_published': True})]}
+            for name in ('Alpha', 'Beta', 'Gamma')])
+        courses[0]._action_add_members(self.user.partner_id)
+        team = self.env['slide.team'].create({'name': 'Crew', 'member_ids': [(6, 0, self.user.partner_id.ids)]})
+        for course, due in ((courses[1], self.today + timedelta(days=5)), (courses[2], self.today - timedelta(days=1))):
+            self.env['slide.assign.wizard'].create({
+                'team_id': team.id, 'channel_ids': [(6, 0, course.ids)], 'date_due': due,
+                'partner_ids': [(6, 0, self.user.partner_id.ids)], 'send_email': False}).action_assign()
+        items = self._section('courses')['items']
+        self.assertEqual([i['name'] for i in items], ['Gamma', 'Beta', 'Alpha'])
+        self.assertEqual([i['overdue'] for i in items], [True, False, False])
+        self.assertEqual(items[0]['badge'], 'Assigned')
+        # Listed once: the late one's to-do comes back only if this is hidden.
+        late = [i for i in self._section('todo')['items'] if 'Gamma' in i['name']]
+        self.assertFalse(late)
+        self._row('courses').visible = False
+        late = [i for i in self._section('todo')['items'] if 'Gamma' in i['name']]
+        self.assertTrue(late)

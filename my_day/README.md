@@ -12,6 +12,11 @@ version for review.
 - **To-dos**: your activities that are overdue or due today, with **Done**
   (marks the activity done, as from the chatter) and a count of the rest of
   the week.
+- **Courses to take** (with eLearning): the courses you're enrolled in and
+  haven't finished, with how far you've got. Ones a team lead assigned you
+  (`elearning_course_assignment`) come first, by due date, red when late;
+  their to-dos are listed here instead of under To-dos. Clicking opens the
+  course.
 - **Phone** (with the SignalWire VoIP click-to-call module): unread
   voicemails for you and your call groups, with the start of the transcript,
   **Call back** and **Heard**; and callbacks waiting for you (asked for you or

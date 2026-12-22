@@ -78,7 +78,7 @@ class MyDay(models.AbstractModel):
 
     def _my_day_item(self, rec, name=None, meta='', when='', overdue=False, **extra):
         """An item for `rec`. Extra keys: record (what clicking opens, if not
-        rec), buttons, url, now..."""
+        rec), page (opens this address instead), buttons, url, now..."""
         item = {
             'id': rec.id, 'model': rec._name, 'name': name or rec.display_name,
             'meta': meta, 'when': when, 'overdue': overdue, 'company': self._my_day_company_label(rec),
@@ -200,7 +200,7 @@ class MyDay(models.AbstractModel):
     @api.model
     def _my_day_sections(self):
         """Section keys, in order. Left column first, then right."""
-        return [('plan', 'schedule'), ('plan', 'todo'), ('plan', 'phone'), ('plan', 'sms'),
+        return [('plan', 'schedule'), ('plan', 'todo'), ('plan', 'courses'), ('plan', 'phone'), ('plan', 'sms'),
                 ('attention', 'security'), ('attention', 'helpdesk'), ('attention', 'leads'),
                 ('attention', 'tasks'), ('attention', 'money'), ('attention', 'quotes'),
                 ('attention', 'events')]
@@ -285,7 +285,11 @@ class MyDay(models.AbstractModel):
         if Activity is None:
             return None
         ahead = self._my_day_days('todo', 0)
-        domain = [('user_id', '=', self.env.uid), ('date_deadline', '<=', today + timedelta(days=ahead))]
+        mine = [('user_id', '=', self.env.uid)]
+        if 'slide.assignment' in self.env and self._my_day_setting('courses').visible:
+            # An assigned course's to-do is already in Courses to take.
+            mine.append(('res_model', '!=', 'slide.assignment'))
+        domain = mine + [('date_deadline', '<=', today + timedelta(days=ahead))]
         activities = Activity.search(domain, order='date_deadline, id', limit=self._my_day_limit('todo', 24))
         items = []
         for activity in activities:
@@ -301,15 +305,65 @@ class MyDay(models.AbstractModel):
                 'buttons': [self._my_day_button(_("Done"), 'fa-check', 'mail.activity', 'action_feedback',
                                                 after='remove', style='success')],
             })
-        week = Activity.search_count([('user_id', '=', self.env.uid),
-                                      ('date_deadline', '>', today + timedelta(days=ahead)),
-                                      ('date_deadline', '<=', today + timedelta(days=7))]) if ahead < 7 else 0
+        week = Activity.search_count(mine + [
+            ('date_deadline', '>', today + timedelta(days=ahead)),
+            ('date_deadline', '<=', today + timedelta(days=7))]) if ahead < 7 else 0
         return {
             'title': _("To-dos"), 'icon': 'fa-check-square-o', 'count': len(items), 'items': items,
             'empty': _("Nothing due. Nice."),
             'note': _("%s more due this week", week) if week else '',
             'more': self._my_day_more(_("All my activities"), 'mail.activity',
                                       [('user_id', '=', self.env.uid)], _("My Activities")),
+        }
+
+    def _my_day_section_courses(self, today):
+        """eLearning courses I'm enrolled in and haven't finished, the ones a
+        team lead assigned me first, by due date."""
+        Channel = self._my_day_model('slide.channel')
+        if Channel is None:
+            return None
+        me = self.env.user.partner_id
+        channels = Channel.search([('is_member', '=', True), ('website_published', '=', True)])
+        if not channels:
+            return None
+        # sudo: a learner can't read course memberships, not even their own.
+        # Limited to this person's, in courses they can see.
+        memberships = self.env['slide.channel.partner'].sudo().search([
+            ('partner_id', '=', me.id), ('channel_id', 'in', channels.ids),
+            ('member_status', 'in', ('joined', 'ongoing'))])
+        Assignment = self._my_day_model('slide.assignment')
+        assigned = {}
+        if Assignment is not None:
+            for assignment in Assignment.search([
+                    ('partner_id', '=', me.id), ('state', '!=', 'done'),
+                    ('channel_id', 'in', channels.ids)], order='date_due desc nulls first, id'):
+                assigned[assignment.channel_id.id] = assignment  # the earliest due date wins
+        rows = []
+        for member in memberships:
+            assignment = assigned.get(member.channel_id.id)
+            due = assignment.date_due if assignment else False
+            rows.append((not assignment, due or fields.Date.to_date('9999-12-31'),
+                         -member.completion, member.channel_id.name, member, assignment, due))
+        rows.sort(key=lambda row: row[:4])
+        items = []
+        for *_order, member, assignment, due in rows[:self._my_day_limit('courses')]:
+            channel = channels.browse(member.channel_id.id)
+            done = member.completion
+            meta = [_("%s%% done", done) if done else _("Not started")]
+            if assignment and assignment.assigned_by_id != self.env.user:
+                meta.append(_("from %s", assignment.assigned_by_id.sudo().name))
+            items.append(self._my_day_item(
+                channel, name=channel.name, meta=' · '.join(meta),
+                when='' if not due else
+                _("Was due %s", format_date(self.env, due, date_format='d MMM')) if due < today else
+                _("Due today") if due == today else
+                _("Due %s", format_date(self.env, due, date_format='d MMM')),
+                overdue=bool(due and due < today), page=f'/slides/{channel.id}',
+                **({'badge': _("Assigned")} if assignment else {})))
+        return {
+            'title': _("Courses to take"), 'icon': 'fa-graduation-cap', 'count': len(rows), 'items': items,
+            'empty': _("You've finished all your courses."),
+            'more': {'label': _("All courses"), 'page': '/slides'},
         }
 
     def _my_day_section_phone(self, today):
