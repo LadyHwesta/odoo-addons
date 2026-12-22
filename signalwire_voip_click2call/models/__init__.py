@@ -16,3 +16,4 @@ from . import signalwire_dashboard
 from . import signalwire_callback_request
 from . import signalwire_receptionist_panel
 from . import signalwire_caller_id
+from . import signalwire_blocked_caller

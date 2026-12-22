@@ -470,12 +470,60 @@ class SignalWireVoiceController(http.Controller):
         """
         to_number = request.httprequest.form.get('To', '')
         from_number = request.httprequest.form.get('From', '')
-        call_sid = request.httprequest.form.get('CallSid', '')
         number = request.env['signalwire.phone_number'].sudo().search(
             [('name', '=', to_number)], limit=1)
         if not number:
             return self._cxml('<Reject/>')
 
+        blocked = request.env['signalwire.blocked_caller'].sudo()._find(from_number)
+        if blocked:
+            # Refused before answering: never rings, costs no minutes.
+            blocked._record_refused_call()
+            _logger.info("SignalWire: refused a call from blocked caller %s", from_number)
+            return self._cxml('<Reject reason="rejected"/>')
+
+        if number.robot_check and not request.env['res.users'].sudo(
+                )._signalwire_match_partner(from_number):
+            return self._cxml(self._robot_check_cxml(number, 1))
+
+        return self._route_inbound_call(number)
+
+    ROBOT_CHECK_PROMPT = 'Thank you for calling. To continue, press 1.'
+
+    def _robot_check_cxml(self, number, attempt):
+        """Ask an unknown caller to press 1. No key at all falls through
+        the Gather to the Redirect, which counts as a wrong answer."""
+        action = f'/signalwire/voice/robot_check/{number.id}?attempt={attempt}'
+        return (
+            f'<Gather numDigits="1" timeout="6" action="{saxutils.escape(action)}">'
+            f'{self._say(self.ROBOT_CHECK_PROMPT)}</Gather>'
+            f'<Redirect>{saxutils.escape(action)}</Redirect>')
+
+    @http.route(
+        '/signalwire/voice/robot_check/<int:phone_number_id>', type='http',
+        auth='public', methods=['POST'], csrf=False)
+    @signalwire_signed
+    def robot_check(self, phone_number_id, attempt=None, **kwargs):
+        """The robot check's answer: 1 carries on to the number's normal
+        routing; anything else gets one more try, then a goodbye."""
+        number = request.env['signalwire.phone_number'].sudo().browse(phone_number_id).exists()
+        if not number:
+            return self._cxml('<Hangup/>')
+        if request.httprequest.form.get('Digits') == '1':
+            return self._route_inbound_call(number)
+        attempt = int(attempt or 1)
+        if attempt >= 2:
+            _logger.info(
+                "SignalWire: caller %s didn't pass the robot check on %s",
+                request.httprequest.form.get('From', ''), number.name)
+            return self._cxml(f'{self._say("Goodbye.")}<Hangup/>')
+        return self._cxml(self._robot_check_cxml(number, attempt + 1))
+
+    def _route_inbound_call(self, number):
+        """An incoming call to `number` that may go through: to its
+        effective route (see inbound_call)."""
+        from_number = request.httprequest.form.get('From', '')
+        call_sid = request.httprequest.form.get('CallSid', '')
         route_type, target = number._effective_route()
 
         if call_sid:

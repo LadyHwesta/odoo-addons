@@ -24,6 +24,10 @@
                         string="Mark Read" invisible="is_read" />
                 <button name="action_mark_unread" type="object" icon="fa-envelope-o"
                         string="Mark Unread" invisible="not is_read" />
+                <field name="caller_blocked" column_invisible="1" />
+                <button name="action_block_caller" type="object" icon="fa-ban"
+                        string="Block Caller" invisible="caller_blocked"
+                        confirm="Refuse all future calls from this number, on every one of your numbers?" />
             </list>
         </field>
     </record>
@@ -38,6 +42,10 @@
                             class="btn-primary" invisible="is_read" />
                     <button name="action_mark_unread" type="object" string="Mark Unread"
                             class="btn-secondary" invisible="not is_read" />
+                    <button name="action_block_caller" type="object" string="Block Caller"
+                            invisible="caller_blocked"
+                            confirm="Refuse all future calls from this number, on every one of your numbers?" />
+                    <field name="caller_blocked" invisible="1" />
                 </header>
                 <sheet>
                     <widget name="web_ribbon" title="Unread" bg_color="text-bg-warning"

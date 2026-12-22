@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'VoIP Click-to-Call',
-    'version': '19.0.4.23.0',
+    'version': '19.0.4.24.0',
     'category': 'Productivity/VOIP',
     'summary': 'An in-browser softphone, desk phones, call routing, voicemail and a receptionist panel',
     'description': """
@@ -40,6 +40,7 @@ Setup notes are in ``README.md``.
         'data/ir_cron.xml',
         'views/res_users_views.xml',
         'views/signalwire_voip_layout_views.xml',
+        'views/signalwire_blocked_caller_views.xml',
         'views/signalwire_phone_number_views.xml',
         'views/signalwire_ivr_menu_views.xml',
         'views/signalwire_server_views.xml',

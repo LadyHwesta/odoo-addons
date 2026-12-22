@@ -61,6 +61,13 @@ class SignalWirePhoneNumber(models.Model):
     after_hours_ivr_menu_id = fields.Many2one(
         'signalwire.ivr.menu', string="After-Hours IVR Menu", check_company=True)
 
+    robot_check = fields.Boolean(
+        string="Robot Check for Unknown Callers",
+        help="Callers whose number isn't on one of your contacts hear "
+             "\"press 1 to continue\" before the call goes anywhere. "
+             "Robocalls (like fake Google listing calls) can't press 1 "
+             "and are hung up on; contacts go straight through.")
+
     hold_music = fields.Binary(
         string="Hold Music", attachment=True, copy=False,
         help="Looped for a caller parked by the receptionist panel "

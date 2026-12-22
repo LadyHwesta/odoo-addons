@@ -126,6 +126,39 @@ class SignalWireVoicemail(models.Model):
             'res_model': self._name, 'res_id': self.id,
         })
 
+    caller_blocked = fields.Boolean(
+        compute='_compute_caller_blocked',
+        help="This caller's number is on the Blocked Callers list.")
+
+    def _compute_caller_blocked(self):
+        Blocked = self.env['signalwire.blocked_caller'].sudo()
+        for voicemail in self:
+            voicemail.caller_blocked = bool(Blocked._find(voicemail.from_number))
+
+    def action_block_caller(self):
+        """Put this voicemail's caller on the Blocked Callers list, so
+        their next calls are refused before they ring."""
+        Blocked = self.env['signalwire.blocked_caller']
+        for number in set(self.mapped('from_number')):
+            if Blocked.sudo()._find(number):
+                continue
+            if len(''.join(filter(str.isdigit, number or ''))) < 7:
+                raise ValidationError(_(
+                    "This caller didn't send a phone number, so they can't be "
+                    "blocked. Turn on Robot Check on the phone number instead."))
+            Blocked.create({
+                'phone_number': number,
+                'note': _("Blocked from a voicemail"),
+            })
+        return {
+            'type': 'ir.actions.client', 'tag': 'display_notification',
+            'params': {
+                'type': 'success',
+                'message': _("Blocked. Calls from this number will be refused."),
+                'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
+            },
+        }
+
     def _compute_recording_download_url(self):
         for voicemail in self:
             voicemail.recording_download_url = (

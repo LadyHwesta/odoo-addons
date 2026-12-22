@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="view_signalwire_blocked_caller_list" model="ir.ui.view">
+        <field name="name">signalwire.blocked_caller.list</field>
+        <field name="model">signalwire.blocked_caller</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="phone_number" widget="phone" />
+                <field name="note" />
+                <field name="call_count" />
+                <field name="last_call_date" />
+                <field name="create_uid" string="Blocked By" optional="show" readonly="1" />
+                <field name="create_date" string="Blocked On" optional="hide" readonly="1" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_signalwire_blocked_caller_search" model="ir.ui.view">
+        <field name="name">signalwire.blocked_caller.search</field>
+        <field name="model">signalwire.blocked_caller</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="phone_number" />
+                <field name="note" />
+            </search>
+        </field>
+    </record>
+
+    <record id="action_signalwire_blocked_caller" model="ir.actions.act_window">
+        <field name="name">Blocked Callers</field>
+        <field name="res_model">signalwire.blocked_caller</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_signalwire_blocked_caller_search" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No blocked callers</p>
+            <p>
+                Calls from a blocked number are refused before they ring, on every
+                one of your numbers. Block a caller here, or with Block Caller on
+                one of their voicemails.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_signalwire_blocked_caller" name="Blocked Callers"
+              parent="signalwire_voip.menu_signalwire_section_call_flow"
+              action="action_signalwire_blocked_caller" sequence="50" />
+
+</odoo>

@@ -71,6 +71,14 @@
                                invisible="after_hours_route_type != 'ivr'" />
                     </group>
                 </group>
+                <group string="Spam Calls" invisible="number_use == 'customer'">
+                    <field name="robot_check" />
+                    <div colspan="2" class="text-muted">
+                        Blocked numbers are refused on every number:
+                        <button name="%(action_signalwire_blocked_caller)d" type="action"
+                                string="Blocked Callers" class="btn-link p-0 align-baseline" />
+                    </div>
+                </group>
                 <group string="On Hold (when the receptionist parks a caller)" invisible="number_use == 'customer'">
                     <field name="hold_message_text" rows="3" />
                     <field name="hold_music_filename" invisible="1" />
