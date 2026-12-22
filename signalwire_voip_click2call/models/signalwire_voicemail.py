@@ -1,8 +1,16 @@
 # -*- coding: utf-8 -*-
+import logging
+from urllib.parse import urlsplit
+
+import requests
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+
+_logger = logging.getLogger(__name__)
+
+AUDIO_MIMETYPES = {'mp3': 'audio/mpeg', 'wav': 'audio/x-wav'}
 
 
 class SignalWireVoicemail(models.Model):
@@ -77,6 +85,46 @@ class SignalWireVoicemail(models.Model):
                 raise ValidationError(_(
                     "A voicemail belongs to either a user or a call group, "
                     "never both and never neither."))
+
+    @api.model
+    def _fetch_recording(self, server, recording_url):
+        """Download a recording with the project's credentials. Returns
+        (bytes, mimetype, extension), or None (logged) on failure.
+
+        SignalWire sends RecordingUrl in two shapes: a direct file link
+        that already ends in its extension (files.signalwire.com/...wav),
+        which must be fetched as is (adding .mp3 gets a 403), and the
+        older compatibility-API link with no extension, which serves
+        MP3 when .mp3 is added.
+        """
+        path = urlsplit(recording_url).path
+        extension = path.rsplit('.', 1)[-1].lower() if '.' in path.rsplit('/', 1)[-1] else ''
+        url = recording_url if extension else f'{recording_url}.mp3'
+        try:
+            resp = requests.get(
+                url, auth=(server.project_id, server.api_token), timeout=30)
+        except requests.RequestException:
+            _logger.exception("SignalWire: could not fetch voicemail recording %s", url)
+            return None
+        if not resp.ok:
+            _logger.warning(
+                "SignalWire: voicemail recording fetch got HTTP %s (%s)",
+                resp.status_code, url)
+            return None
+        extension = extension or 'mp3'
+        mimetype = AUDIO_MIMETYPES.get(extension, 'application/octet-stream')
+        return resp.content, mimetype, extension
+
+    def _attach_recording(self, audio, mimetype, extension):
+        """Store the recording as an attachment linked to this voicemail:
+        an unlinked attachment can only be opened by its creator or an
+        admin, so the mailbox owner couldn't play it."""
+        self.ensure_one()
+        self.recording_attachment_id = self.env['ir.attachment'].sudo().create({
+            'name': f'Voicemail from {self.from_number}.{extension}',
+            'type': 'binary', 'raw': audio, 'mimetype': mimetype,
+            'res_model': self._name, 'res_id': self.id,
+        })
 
     def _compute_recording_download_url(self):
         for voicemail in self:

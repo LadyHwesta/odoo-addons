@@ -68,6 +68,47 @@ class TestVoicemailCompleteController(HttpCase):
         self.assertTrue(voicemail.recording_attachment_id)
         self.assertEqual(voicemail.recording_attachment_id.raw, b'fake-audio-bytes')
 
+    def test_direct_wav_link_is_fetched_as_is(self):
+        """SignalWire's direct file link already ends in .wav; adding .mp3
+        to it gets a 403, so no recording was ever saved."""
+        url = 'https://files.signalwire.com/a/b/recordings/c.wav'
+        with patch('requests.get') as mocked_get:
+            mocked_get.return_value = MagicMock(ok=True, content=b'RIFF-wav-bytes')
+            self._post(From='+15551234567', RecordingUrl=url, RecordingDuration='5')
+
+        self.assertEqual(mocked_get.call_args.args[0], url)
+        voicemail = self.env['signalwire.voicemail'].search(
+            [('user_id', '=', self.user.id)])
+        attachment = voicemail.recording_attachment_id
+        self.assertEqual(attachment.raw, b'RIFF-wav-bytes')
+        self.assertEqual(attachment.mimetype, 'audio/x-wav')
+        self.assertTrue(attachment.name.endswith('.wav'))
+
+    def test_recording_is_in_chatter_and_playable_by_the_owner(self):
+        """The webhook runs as the public user: the recording used to be
+        dropped from the chatter post and unreadable by anyone but an admin."""
+        with patch('requests.get') as mocked_get:
+            mocked_get.return_value = MagicMock(ok=True, content=b'fake-audio-bytes')
+            self._post(
+                From='+15551234567', RecordingUrl='https://example.com/rec1',
+                RecordingDuration='42')
+
+        voicemail = self.env['signalwire.voicemail'].search(
+            [('user_id', '=', self.user.id)])
+        attachment = voicemail.recording_attachment_id
+        self.assertEqual(attachment.res_model, 'signalwire.voicemail')
+        self.assertEqual(attachment.res_id, voicemail.id)
+
+        post = voicemail.message_ids.filtered(
+            lambda m: 'Voicemail from' in (m.body or ''))
+        self.assertIn(attachment, post.attachment_ids)
+        partner_post = self.partner.message_ids.filtered(
+            lambda m: 'Voicemail from' in (m.body or ''))
+        self.assertIn(attachment, partner_post.attachment_ids)
+
+        # The mailbox owner, a plain internal user, can play it.
+        self.assertEqual(attachment.with_user(self.user).raw, b'fake-audio-bytes')
+
     def test_matches_the_caller_to_a_partner(self):
         with patch('requests.get') as mocked_get:
             mocked_get.return_value = MagicMock(ok=True, content=b'x')

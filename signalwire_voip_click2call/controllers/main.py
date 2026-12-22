@@ -6,7 +6,7 @@ from xml.sax import saxutils
 import requests
 import werkzeug.urls
 
-from odoo import fields, http
+from odoo import SUPERUSER_ID, fields, http
 from odoo.http import request
 
 from odoo.addons.signalwire_voip.webhook_security import signalwire_signed
@@ -712,34 +712,33 @@ class SignalWireVoiceController(http.Controller):
         against a contact, and creates+notifies the resulting
         signalwire.voicemail. `extra_vals` carries whichever of
         user_id/call_group_id actually owns this mailbox.
-        """
-        attachment = request.env['ir.attachment'].sudo()
-        if recording_url:
-            server = number.subproject_id.server_id
-            try:
-                resp = requests.get(
-                    f'{recording_url}.mp3',
-                    auth=(server.project_id, server.api_token), timeout=30)
-                if resp.ok:
-                    attachment = attachment.create({
-                        'name': f'Voicemail from {from_number}.mp3',
-                        'type': 'binary', 'raw': resp.content, 'mimetype': 'audio/mpeg',
-                    })
-            except requests.RequestException:
-                _logger.exception("SignalWire: could not fetch voicemail recording")
 
-        partner = request.env['res.users'].sudo()._signalwire_match_partner(from_number)
+        Runs as the superuser, not sudo() as the public webhook user:
+        message_post() drops attachments passed by a non-internal user,
+        so the recording never reached chatter. The attachment is also
+        linked to the voicemail (res_model/res_id): an unlinked one can
+        only be opened by its creator or an admin, so the mailbox owner
+        couldn't play it.
+        """
+        env = request.env(user=SUPERUSER_ID)
+        audio = None
+        if recording_url:
+            audio = env['signalwire.voicemail']._fetch_recording(
+                number.subproject_id.server_id, recording_url)
+
+        partner = env['res.users']._signalwire_match_partner(from_number)
         vals = {
             'phone_number_id': number.id,
             'from_number': from_number,
             'duration': duration,
-            'recording_attachment_id': attachment.id or False,
             'recording_url': recording_url or False,
             'partner_id': partner.id if partner else False,
             'transcription_status': 'pending' if transcribe == '1' else 'none',
         }
         vals.update(extra_vals)
-        voicemail = request.env['signalwire.voicemail'].sudo().create(vals)
+        voicemail = env['signalwire.voicemail'].create(vals)
+        if audio:
+            voicemail._attach_recording(*audio)
         voicemail._log_and_notify()
         return voicemail
 
