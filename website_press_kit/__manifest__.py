@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Website Press Kit',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Website/Website',
     'summary': "A press kit page for performers and artists: bio, photos to download, links, upcoming shows",
     'description': """

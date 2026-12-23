@@ -3,13 +3,23 @@ from odoo import http
 from odoo.http import request
 
 
+def sitemap_press_kit(env, rule, qs):
+    """List the page only on a website that has a published kit: elsewhere it is not found."""
+    if qs and qs.lower() not in '/press-kit':
+        return
+    website = env['website'].get_current_website()
+    if env['website.press.kit'].sudo().search_count(
+            [('website_id', '=', website.id), ('is_published', '=', True)], limit=1):
+        yield {'loc': '/press-kit'}
+
+
 class PressKit(http.Controller):
 
     def _kit(self):
         return request.env['website.press.kit'].sudo().search(
             [('website_id', '=', request.website.id), ('is_published', '=', True)], limit=1)
 
-    @http.route('/press-kit', type='http', auth='public', website=True, sitemap=True)
+    @http.route('/press-kit', type='http', auth='public', website=True, sitemap=sitemap_press_kit)
     def press_kit(self, **kwargs):
         kit = self._kit()
         if not kit:

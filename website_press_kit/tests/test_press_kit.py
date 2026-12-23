@@ -51,6 +51,15 @@ class TestPressKit(HttpCase):
             self.assertIn(text, response.text)
         self.assertEqual(self.kit.genre_list(), ['House', 'Disco', 'Top 40'])
 
+    def test_listed_for_search_engines_only_with_a_published_kit(self):
+        def listed():
+            return '/press-kit' in [page['loc'] for page in self.website._enumerate_pages()]
+        self.assertTrue(listed())
+        self.kit.is_published = False
+        self.assertFalse(listed())
+        self.kit.unlink()
+        self.assertFalse(listed())
+
     def test_upcoming_published_events_only(self):
         html = self.url_open('/press-kit').text
         self.assertIn('Rooftop Night', html)
