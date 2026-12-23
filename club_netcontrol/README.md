@@ -24,6 +24,16 @@ Members need a **call sign** on their contact, since NetControl goes by call sig
 - **NetControl system admins** always use their NetControl password.
 - A lapsed membership doesn't remove anyone from NetControl; its admins do that.
 
+## Net sign-ups
+
+**My Club > Net sign-ups** lists the next eight weeks of the club's nets.
+Members take an open net control or broadcaster date, or give theirs up, there
+or in NetControl. NetControl keeps the only list and Odoo asks it each time, so
+the two always match. Members see the nets, and can take the roles, that they
+could in NetControl, so a net has to be shared with them there first.
+
+A member has to open NetControl once, to connect the two accounts.
+
 ## What is shared
 
 Name, sign-in email, call sign, and whether they're a current member. Never

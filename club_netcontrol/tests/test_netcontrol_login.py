@@ -20,9 +20,10 @@ class TestNetcontrolLogin(HttpCase):
         super().setUpClass()
         cls.params = cls.env["ir.config_parameter"].sudo()
         cls.env["res.config.settings"].create({"netcontrol_url": "https://nets.example.org/"}).execute()
+        cls.params.set_param("club_netcontrol.club", False)
         cls.key = cls.params.get_param("club_netcontrol.key")
         cls.member = cls.env["res.users"].with_context(no_reset_password=True).create({
-            "name": "Portal Pat", "login": "pat@example.com", "password": "portal-pat-password",
+            "name": "Portal Pat", "login": "netcontrol.test@example.org", "password": "portal-pat-password",
             "group_ids": [Command.set([cls.env.ref("base.group_portal").id])],
         })
         cls.member.partner_id.write({"callsign": "w7pat", "email": "changed@example.com"})
@@ -41,7 +42,7 @@ class TestNetcontrolLogin(HttpCase):
         return parse_qs(urlsplit(response.headers["Location"]).query)["code"][0]
 
     def test_portal_member_signs_in(self):
-        self.authenticate("pat@example.com", "portal-pat-password")
+        self.authenticate("netcontrol.test@example.org", "portal-pat-password")
         response = self._go()
         self.assertTrue(response.headers["Location"].startswith("https://nets.example.org/auth/odoo/callback?"))
         sent = parse_qs(urlsplit(response.headers["Location"]).query)
@@ -49,7 +50,7 @@ class TestNetcontrolLogin(HttpCase):
         person = self._api("login", {"code": sent["code"][0], "verifier": VERIFIER}).json()
         self.assertEqual(person, {
             "subject": "%s:%s" % (self.params.get_param("database.uuid"), self.member.id),
-            "name": "Portal Pat", "email": "pat@example.com", "callsign": "W7PAT", "current_member": False,
+            "name": "Portal Pat", "email": "netcontrol.test@example.org", "callsign": "W7PAT", "current_member": False,
         })
         # Only once.
         self.assertEqual(self._api("login", {"code": sent["code"][0], "verifier": VERIFIER}).json(), {})
@@ -65,7 +66,7 @@ class TestNetcontrolLogin(HttpCase):
         self.assertFalse(self.env["club.netcontrol.code"].search([]))
 
     def test_code_is_worthless_without_the_rest(self):
-        self.authenticate("pat@example.com", "portal-pat-password")
+        self.authenticate("netcontrol.test@example.org", "portal-pat-password")
         with mute_logger("odoo.addons.club_netcontrol.controllers.main"):
             for key in ("", "wrong"):
                 self.assertEqual(self._api("login", {"code": self._code(), "verifier": VERIFIER}, key=key).status_code, 401)
@@ -75,18 +76,18 @@ class TestNetcontrolLogin(HttpCase):
         self.assertEqual(self._api("login", {"code": code, "verifier": VERIFIER}).json(), {})
 
     def test_deactivated_after_the_code_was_made(self):
-        self.authenticate("pat@example.com", "portal-pat-password")
+        self.authenticate("netcontrol.test@example.org", "portal-pat-password")
         code = self._code()
         self.member.active = False
         self.assertEqual(self._api("login", {"code": code, "verifier": VERIFIER}).json(), {})
 
     def test_never_sends_anyone_elsewhere(self):
-        self.authenticate("pat@example.com", "portal-pat-password")
+        self.authenticate("netcontrol.test@example.org", "portal-pat-password")
         location = self._go(redirect_uri="https://evil.example.com", url="https://evil.example.com").headers["Location"]
         self.assertTrue(location.startswith("https://nets.example.org/"))
 
     def test_odd_requests(self):
-        self.authenticate("pat@example.com", "portal-pat-password")
+        self.authenticate("netcontrol.test@example.org", "portal-pat-password")
         self.assertEqual(self._go(state="short").status_code, 404)
         self.assertEqual(self._go(challenge="nope").status_code, 404)
         for body in ("[]", "not json"):
@@ -96,12 +97,12 @@ class TestNetcontrolLogin(HttpCase):
 
     def test_switched_off(self):
         self.params.set_param("club_netcontrol.url", False)
-        self.authenticate("pat@example.com", "portal-pat-password")
+        self.authenticate("netcontrol.test@example.org", "portal-pat-password")
         self.assertEqual(self._go().status_code, 404)
         self.assertEqual(self._api("check", {}).status_code, 404)
 
     def test_portal_button_after_netcontrol_connects(self):
-        self.authenticate("pat@example.com", "portal-pat-password")
+        self.authenticate("netcontrol.test@example.org", "portal-pat-password")
         self.assertNotIn("Open NetControl", self.url_open("/my/club").text)
         self.assertEqual(self._api("check", {"club": "the-club"}).json(), {"netcontrol_url": "https://nets.example.org"})
         self.assertIn("https://nets.example.org/?club_start=the-club", self.url_open("/my/club").text)

@@ -15,6 +15,13 @@ def _param(name):
     return request.env["ir.config_parameter"].sudo().get_param("club_netcontrol." + name) or ""
 
 
+def netcontrol_link():
+    """Opens NetControl and signs the member straight in. Empty until the
+    club's NetControl admin has connected it."""
+    url, club = _param("url"), _param("club")
+    return "%s/?%s" % (url, urlencode({"club_start": club})) if url and club else ""
+
+
 class NetcontrolLogin(http.Controller):
 
     @http.route("/netcontrol/login", type="http", auth="user", methods=["GET"], website=True, sitemap=False)
@@ -74,6 +81,5 @@ class NetcontrolClubPortal(ClubPortal):
 
     def _club_portal_values(self, partner):
         values = super()._club_portal_values(partner)
-        url, club = _param("url"), _param("club")
-        values["netcontrol_link"] = url and club and "%s/?%s" % (url, urlencode({"club_start": club}))
+        values["netcontrol_link"] = netcontrol_link()
         return values

@@ -5,13 +5,82 @@
             <div t-if="netcontrol_link" class="col-12 col-lg-6" id="club_card_netcontrol">
                 <div class="border rounded p-3 h-100">
                     <h5>NetControl</h5>
-                    <p>Run nets, log check-ins and sign up for net control. You sign in with this same account.</p>
+                    <p>Run nets and log check-ins. You sign in with this same account.</p>
                     <p t-if="not partner.callsign" class="text-muted">
                         You need a call sign on your club record first. Ask the club to add it.
                     </p>
-                    <a t-else="" class="btn btn-primary" t-att-href="netcontrol_link">Open NetControl</a>
+                    <t t-else="">
+                        <a class="btn btn-primary" t-att-href="netcontrol_link">Open NetControl</a>
+                        <a class="btn btn-secondary" href="/my/club/nets">Net sign-ups</a>
+                    </t>
                 </div>
             </div>
+        </xpath>
+    </template>
+
+    <template id="portal_my_club_nets" name="Net sign-ups">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False" />
+            <h2 class="my-3">Net sign-ups</h2>
+            <div t-if="message" t-attf-class="alert alert-#{message[0]}" role="status" t-esc="message[1]" />
+            <div t-if="problem == 'offline'" class="alert alert-warning">
+                NetControl isn't answering right now, so the list can't be shown. Please try again in a few minutes.
+            </div>
+            <div t-elif="problem == 'connect'" class="alert alert-info">
+                <p>
+                    Open NetControl once to connect it to your account here. If your club has to approve you first,
+                    the nets appear here after that.
+                </p>
+                <a class="btn btn-primary" t-att-href="netcontrol_link">Open NetControl</a>
+            </div>
+            <p t-elif="not days" class="text-muted">
+                No nets that you can see have dates scheduled. A net's owner decides who it's shared with.
+            </p>
+            <t t-else="">
+                <p class="text-muted">
+                    The next eight weeks. This is the same list as in NetControl, so a change in either place shows in both.
+                </p>
+                <div t-foreach="days" t-as="slot" class="border rounded p-3 mb-2">
+                    <div>
+                        <strong t-esc="slot['when']" />
+                        <span class="ms-2" t-esc="slot['net']" />
+                        <span t-if="slot['frequency']" class="text-muted ms-2" t-esc="slot['frequency']" />
+                    </div>
+                    <div t-foreach="slot['duties']" t-as="duty" class="d-flex align-items-center flex-wrap gap-2 mt-2">
+                        <span class="text-muted" style="min-width: 8rem" t-esc="duty['label']" />
+                        <span t-if="duty['callsign']">
+                            <strong t-esc="duty['callsign']" />
+                            <t t-esc="duty['name'] or ''" />
+                        </span>
+                        <span t-elif="not duty['open']" class="text-muted">Open</span>
+                        <form t-if="duty['open'] or duty['signup_id']" method="post" class="m-0"
+                              t-attf-action="/my/club/nets/#{'cancel' if duty['signup_id'] else 'sign-up'}">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                            <t t-if="duty['signup_id']">
+                                <input type="hidden" name="signup_id" t-att-value="duty['signup_id']" />
+                                <button class="btn btn-sm btn-outline-secondary"
+                                        t-attf-aria-label="Give up #{duty['label']} on #{slot['when']}">Give up</button>
+                            </t>
+                            <t t-else="">
+                                <input type="hidden" name="schedule_id" t-att-value="slot['schedule_id']" />
+                                <input type="hidden" name="date" t-att-value="slot['date']" />
+                                <input type="hidden" name="role" t-att-value="duty['role']" />
+                                <button class="btn btn-sm btn-primary"
+                                        t-attf-aria-label="Sign up for #{duty['label']} on #{slot['when']}">Sign up</button>
+                            </t>
+                        </form>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <template id="portal_breadcrumbs_club_nets" inherit_id="portal.portal_breadcrumbs">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <t t-if="page_name == 'club_nets'">
+                <li class="breadcrumb-item"><a href="/my/club">My Club</a></li>
+                <li class="breadcrumb-item active">Net sign-ups</li>
+            </t>
         </xpath>
     </template>
 </odoo>
