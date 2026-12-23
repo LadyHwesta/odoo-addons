@@ -14,7 +14,7 @@ DOMAIN_CHECK_RESPONSE = """<CommandResponse>
     <DomainCheckResult Domain="free.com" Available="true" IsPremiumName="false" />
     <DomainCheckResult Domain="free.net" Available="true" IsPremiumName="false" />
     <DomainCheckResult Domain="lux.com" Available="true" IsPremiumName="true"
-                        PremiumRegistrationPrice="500.00" />
+                        PremiumRegistrationPrice="500.00" PremiumRenewalPrice="450.00" />
 </CommandResponse>"""
 
 BALANCES_RESPONSE = """<CommandResponse>
@@ -86,6 +86,7 @@ class TestNamecheapServer(TransactionCase):
         result = by_domain['lux.com']
         self.assertTrue(result['premium'])
         self.assertAlmostEqual(result['sell_price'], 600.0)  # 500 * 1.2
+        self.assertAlmostEqual(result['renew_price'], 540.0)  # 450 * 1.2
 
     def test_test_connection_reports_the_balance(self):
         self._mock_client(BALANCES_RESPONSE)

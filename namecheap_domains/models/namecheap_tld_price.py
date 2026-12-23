@@ -40,6 +40,10 @@ class NamecheapTldPrice(models.Model):
         string="Sell Price (renew)", compute='_compute_sell_prices', store=True)
     sell_transfer_price = fields.Float(
         string="Sell Price (transfer)", compute='_compute_sell_prices', store=True)
+    register_tiers = fields.Json(
+        string="Namecheap Cost by Years",
+        help="What registering for each number of years costs in total, as Namecheap lists it. "
+             "A first-year offer counts once: each further year costs the regular price.")
     active = fields.Boolean(default=True)
 
     _tld_server_uniq = models.Constraint(
@@ -54,13 +58,26 @@ class NamecheapTldPrice(models.Model):
             price.sell_renew_price = price.renew_cost * markup
             price.sell_transfer_price = price.transfer_cost * markup
 
+    def _register_cost_for(self, years):
+        """Namecheap's total for registering for `years`, or None if it isn't
+        sold for that long (or the prices haven't been fetched yet)."""
+        if not self:
+            return None
+        self.ensure_one()
+        if years == 1:
+            return self.register_cost or None
+        return (self.register_tiers or {}).get(str(years)) or None
+
     @api.model
     def _sync_from_namecheap(self, server):
         """Refresh every TLD's cached cost from
         namecheap.users.getPricing (ProductType "DOMAINS" ->
         ProductCategory "register"/"renew" -> one Product per TLD ->
-        a Price child per registration-length tier, of which only the
-        1-year one is kept. **Verified live against the sandbox
+        a Price child per registration-length tier. The 1-year price of
+        each is kept, and for "register" every tier too (register_tiers):
+        verified live 2026-12-23, a register tier's price is the total for
+        all its years (.com: 12.08, 28.06, 44.04), while "renew" repeats
+        the same price per year on every tier. **Verified live against the sandbox
         2026-09-14**: the overall nesting (ProductType > ProductCategory
         > Product > Price) was right, but two things weren't -
         ``ProductType`` must be ``'domain'`` (lowercase, singular; the
@@ -77,6 +94,10 @@ class NamecheapTldPrice(models.Model):
         result = client.call(
             'namecheap.users.getPricing', timeout=PRICING_TIMEOUT, ProductType='domain')
         costs = {}  # tld -> {'register': x, 'renew': y, 'transfer': z}
+        tiers = {}  # tld -> {'1': total, '2': total...}
+
+        def amount(node):
+            return float(node.get('YourPrice') or node.get('Price') or node.get('RegularPrice') or 0.0)
         for product_type in result.iter('ProductType'):
             for product_category in product_type.iter('ProductCategory'):
                 key = product_category.get('Name')
@@ -91,11 +112,11 @@ class NamecheapTldPrice(models.Model):
                         None)
                     if one_year is None:
                         continue
-                    price = float(
-                        one_year.get('YourPrice')
-                        or one_year.get('Price')
-                        or one_year.get('RegularPrice') or 0.0)
-                    costs.setdefault(tld, {})[key] = price
+                    costs.setdefault(tld, {})[key] = amount(one_year)
+                    if key == 'register':
+                        tiers[tld] = {
+                            p.get('Duration'): amount(p) for p in product.iter('Price')
+                            if (p.get('DurationType') or 'YEAR').upper() == 'YEAR' and amount(p)}
 
         existing = {p.tld: p for p in self.search([('server_id', '=', server.id)])}
         for tld, values in costs.items():
@@ -103,6 +124,7 @@ class NamecheapTldPrice(models.Model):
                 'register_cost': values.get('register', 0.0),
                 'renew_cost': values.get('renew', 0.0),
                 'transfer_cost': values.get('transfer', 0.0),
+                'register_tiers': tiers.get(tld) or False,
             }
             if tld in existing:
                 existing[tld].write(vals)

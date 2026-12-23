@@ -70,6 +70,17 @@ class TestNamecheapTldPrice(TransactionCase):
             [('server_id', '=', self.server.id), ('tld', '=', 'com')])
         self.assertEqual(com.register_cost, 10.98)
 
+    def test_sync_keeps_the_total_for_each_number_of_years(self):
+        self._mock_client()
+        Price = self.env['namecheap.tld.price']
+        Price._sync_from_namecheap(self.server)
+
+        com = Price.search([('server_id', '=', self.server.id), ('tld', '=', 'com')])
+        self.assertEqual(com._register_cost_for(1), 10.98)
+        self.assertEqual(com._register_cost_for(2), 21.96)
+        self.assertIsNone(com._register_cost_for(3), "not sold for that long")
+        self.assertIsNone(Price._register_cost_for(1), "an extension with no prices")
+
     def test_sell_price_applies_the_servers_markup(self):
         self._mock_client()
 

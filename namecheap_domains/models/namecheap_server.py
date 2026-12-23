@@ -109,7 +109,10 @@ class NamecheapServer(models.Model):
         return one dict per domain:
 
         ``{'domain': ..., 'available': bool, 'premium': bool,
-        'sell_price': float or None}``
+        'sell_price': float or None, 'renew_price': float or None}``
+
+        renew_price is what each year costs after the first period, with the
+        same markup: often far more than a first-year offer.
 
         For a normal (non-premium) domain, sell_price comes from the
         cached namecheap.tld.price sheet (see that model - not fetched
@@ -133,20 +136,23 @@ class NamecheapServer(models.Model):
             domain = node.get('Domain') or ''
             available = (node.get('Available') or '').lower() == 'true'
             premium = (node.get('IsPremiumName') or '').lower() == 'true'
-            sell_price = None
+            sell_price = renew_price = None
             if available and premium:
                 premium_cost = float(node.get('PremiumRegistrationPrice') or 0.0)
                 sell_price = premium_cost * markup
+                renew_price = float(node.get('PremiumRenewalPrice') or 0.0) * markup or None
             elif available:
                 tld = domain.split('.', 1)[1] if '.' in domain else ''
                 cached = prices_by_tld.get(tld)
                 if cached:
                     sell_price = cached.sell_register_price
+                    renew_price = cached.sell_renew_price or None
             results.append({
                 'domain': domain,
                 'available': available,
                 'premium': premium,
                 'sell_price': sell_price,
+                'renew_price': renew_price,
             })
         return results
 
