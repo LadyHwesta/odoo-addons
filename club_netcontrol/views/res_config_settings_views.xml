@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form_netcontrol" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.club_netcontrol</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="club_amateur_radio.res_config_settings_view_form_amateur_radio" />
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='club_amateur_radio']" position="inside">
+                <block title="NetControl Online" name="club_netcontrol">
+                    <setting
+                        id="club_netcontrol_url_setting"
+                        string="Sign in to NetControl with a club account"
+                        help="Members, including those with only a portal account, can sign in to NetControl with the account they have here. Enter your NetControl site's address and save. Empty switches it off."
+                    >
+                        <field name="netcontrol_url" placeholder="https://tracker.netcontrol.online" />
+                    </setting>
+                    <setting
+                        id="club_netcontrol_key_setting"
+                        string="Connection key"
+                        help="In NetControl, open Admin &gt; Organization &gt; Club Sign-In, and enter this Odoo's address and this key. Keep it private. A new key stops the old one, so enter it there again."
+                        invisible="not netcontrol_key"
+                    >
+                        <field name="netcontrol_key" widget="CopyClipboardChar" />
+                        <button
+                            name="action_netcontrol_new_key"
+                            type="object"
+                            string="Make a new key"
+                            class="btn-link"
+                            confirm="Members can't sign in to NetControl until the new key is entered there. Continue?"
+                        />
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

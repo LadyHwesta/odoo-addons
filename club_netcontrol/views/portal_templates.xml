@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="portal_my_club_netcontrol" inherit_id="club_amateur_radio.portal_my_club_amateur_radio">
+        <xpath expr="//div[@id='club_card_licence']" position="after">
+            <div t-if="netcontrol_link" class="col-12 col-lg-6" id="club_card_netcontrol">
+                <div class="border rounded p-3 h-100">
+                    <h5>NetControl</h5>
+                    <p>Run nets, log check-ins and sign up for net control. You sign in with this same account.</p>
+                    <p t-if="not partner.callsign" class="text-muted">
+                        You need a call sign on your club record first. Ask the club to add it.
+                    </p>
+                    <a t-else="" class="btn btn-primary" t-att-href="netcontrol_link">Open NetControl</a>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

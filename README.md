@@ -167,6 +167,8 @@ Add-on for amateur radio clubs:
   autofill from the FCC ULS (callook.info) and a licence-expiry sweep,
   evacuation zones, and its columns on the Member Roster and card on the
   My Club portal page. Builds on `club_membership`.
+- [`club_netcontrol/`](club_netcontrol/) - **NetControl for Clubs**: members sign
+  in to NetControl Online with their club account, portal accounts included.
 
 The suite also depends on **`event_volunteer`** (volunteer roles with slot
 quotas on events, website sign-up, reminders), which now lives in

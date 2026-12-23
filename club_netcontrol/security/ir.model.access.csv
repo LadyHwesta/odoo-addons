@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_club_netcontrol_code_system,club.netcontrol.code system,model_club_netcontrol_code,base.group_system,0,0,0,0
