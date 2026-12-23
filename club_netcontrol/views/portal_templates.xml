@@ -79,6 +79,18 @@
         </t>
     </template>
 
+    <!-- Unlike portal.portal_table, long text wraps instead of being cut off. -->
+    <template id="portal_net_table">
+        <div class="table-responsive">
+            <table class="table table-sm table-striped">
+                <t t-out="0" />
+            </table>
+        </div>
+        <div t-if="pager" class="d-flex justify-content-center my-3">
+            <t t-call="portal.pager" />
+        </div>
+    </template>
+
     <template id="portal_my_net_reports" name="Net reports">
         <t t-call="portal.portal_layout">
             <t t-set="breadcrumbs_searchbar" t-value="False" />
@@ -87,9 +99,9 @@
                 <a href="/my/club/check-ins">My check-ins</a>
             </div>
             <p t-if="not reports" class="text-muted">No net reports yet. They show up here soon after a net ends.</p>
-            <t t-else="" t-call="portal.portal_table">
+            <t t-else="" t-call="club_netcontrol.portal_net_table">
                 <thead>
-                    <tr><th>Net</th><th>When</th><th>Net control</th><th class="text-end">Check-ins</th></tr>
+                    <tr><th>Net</th><th>When</th><th class="d-none d-md-table-cell">Net control</th><th class="text-end">Check-ins</th></tr>
                 </thead>
                 <tbody>
                     <tr t-foreach="reports" t-as="report">
@@ -99,7 +111,7 @@
                             <span t-if="report in mine" class="badge text-bg-success">You checked in</span>
                         </td>
                         <td t-esc="report._local(report.started_at)" />
-                        <td t-esc="report.ncs_callsign or ''" />
+                        <td class="d-none d-md-table-cell" t-esc="report.ncs_callsign or ''" />
                         <td class="text-end" t-esc="report.checkin_count" />
                     </tr>
                 </tbody>
@@ -127,7 +139,7 @@
             </p>
             <p t-if="report.notes" style="white-space: pre-line" t-esc="report.notes" />
             <h4><t t-esc="report.checkin_count" /> check-ins</h4>
-            <t t-if="report.checkin_ids" t-call="portal.portal_table">
+            <t t-if="report.checkin_ids" t-call="club_netcontrol.portal_net_table">
                 <t t-set="pager" t-value="False" />
                 <thead>
                     <tr><th t-if="report.ended_at">Time</th><th>Call sign</th><th>Name</th><th>Signal</th><th>Comments</th></tr>
@@ -158,9 +170,9 @@
             <p t-if="not checkins" class="text-muted">
                 None yet. They're found by the call sign on your club record, and show up soon after a net ends.
             </p>
-            <t t-else="" t-call="portal.portal_table">
+            <t t-else="" t-call="club_netcontrol.portal_net_table">
                 <thead>
-                    <tr><th>Net</th><th>When</th><th>Call sign</th><th>Signal</th><th>Comments</th></tr>
+                    <tr><th>Net</th><th>When</th><th class="d-none d-md-table-cell">Call sign</th><th class="d-none d-md-table-cell">Signal</th><th>Comments</th></tr>
                 </thead>
                 <tbody>
                     <tr t-foreach="checkins" t-as="checkin">
@@ -169,8 +181,8 @@
                             <t t-else="" t-esc="checkin.net_name" />
                         </td>
                         <td t-esc="checkin.report_id._local(checkin.checked_in_at)" />
-                        <td t-esc="checkin.callsign" />
-                        <td t-esc="checkin.signal_report or ''" />
+                        <td class="d-none d-md-table-cell" t-esc="checkin.callsign" />
+                        <td class="d-none d-md-table-cell" t-esc="checkin.signal_report or ''" />
                         <td t-esc="checkin.comments or ''" />
                     </tr>
                 </tbody>
