@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="club_net_report_view_list" model="ir.ui.view">
+        <field name="name">club.net.report.list</field>
+        <field name="model">club.net.report</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_update" type="object" string="Update from NetControl" display="always" />
+                </header>
+                <field name="started_at" />
+                <field name="name" />
+                <field name="title" optional="show" />
+                <field name="ncs_callsign" />
+                <field name="ncs_partner_id" optional="show" />
+                <field name="checkin_count" sum="Total" />
+                <field name="known_count" optional="show" />
+                <field name="first_count" optional="show" />
+                <field name="traffic_count" optional="hide" />
+                <field name="duration" optional="show" />
+            </list>
+        </field>
+    </record>
+
+    <record id="club_net_report_view_form" model="ir.ui.view">
+        <field name="name">club.net.report.form</field>
+        <field name="model">club.net.report</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
+                    <field name="active" invisible="1" />
+                    <div class="oe_title">
+                        <h1><field name="name" /></h1>
+                        <h3 invisible="not title"><field name="title" /></h3>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="started_at" />
+                            <field name="ended_at" invisible="not ended_at" />
+                            <field name="duration" invisible="not ended_at" />
+                            <field name="frequency" invisible="not frequency" />
+                            <field name="is_activation" invisible="not is_activation" />
+                        </group>
+                        <group>
+                            <label for="ncs_callsign" string="Net Control" />
+                            <div>
+                                <field name="ncs_callsign" class="oe_inline fw-bold me-2" />
+                                <field name="ncs_name" class="oe_inline" invisible="ncs_partner_id" />
+                                <field name="ncs_partner_id" class="oe_inline" invisible="not ncs_partner_id" />
+                            </div>
+                            <field name="broadcast_label" string="Broadcast" invisible="not broadcast_label" />
+                            <label for="broadcaster_callsign" string="Broadcaster" invisible="not broadcaster_callsign" />
+                            <div invisible="not broadcaster_callsign">
+                                <field name="broadcaster_callsign" class="oe_inline fw-bold me-2" />
+                                <field name="broadcaster_name" class="oe_inline" invisible="broadcaster_partner_id" />
+                                <field name="broadcaster_partner_id" class="oe_inline" invisible="not broadcaster_partner_id" />
+                            </div>
+                            <field name="checkin_count" />
+                            <field name="known_count" />
+                            <field name="first_count" />
+                            <field name="traffic_count" />
+                        </group>
+                    </group>
+                    <field name="notes" invisible="not notes" />
+                    <p class="text-muted" invisible="not is_activation">
+                        This was an activation. Notes, comments, zones, positions and traffic are only in NetControl.
+                    </p>
+                    <field name="checkin_ids">
+                        <list create="0" edit="0" delete="0" limit="200" decoration-muted="not partner_id">
+                            <field name="checked_in_at" widget="datetime" options="{'show_date': false}" />
+                            <field name="callsign" />
+                            <field name="name" />
+                            <field name="partner_id" />
+                            <field name="signal_report" optional="show" />
+                            <field name="comments" optional="show" />
+                            <field name="has_traffic" optional="show" />
+                            <field name="is_first" optional="show" />
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="club_net_report_view_search" model="ir.ui.view">
+        <field name="name">club.net.report.search</field>
+        <field name="model">club.net.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Net" filter_domain="['|', ('name', 'ilike', self), ('title', 'ilike', self)]" />
+                <field name="ncs_callsign" string="Net Control" filter_domain="['|', ('ncs_callsign', 'ilike', self), ('ncs_partner_id', 'ilike', self)]" />
+                <field name="checkin_ids" string="Checked in" filter_domain="['|', ('checkin_ids.callsign', 'ilike', self), ('checkin_ids.partner_id', 'ilike', self)]" />
+                <filter name="started" string="Date" date="started_at" />
+                <separator />
+                <filter name="activations" string="Activations" domain="[('is_activation', '=', True)]" />
+                <separator />
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]" />
+                <group>
+                    <filter name="by_net" string="Net" context="{'group_by': 'name'}" />
+                    <filter name="by_ncs" string="Net Control" context="{'group_by': 'ncs_callsign'}" />
+                    <filter name="by_month" string="Month" context="{'group_by': 'started_at:month'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="club_net_report_view_graph" model="ir.ui.view">
+        <field name="name">club.net.report.graph</field>
+        <field name="model">club.net.report</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="started_at" interval="month" />
+                <field name="name" />
+                <field name="checkin_count" type="measure" />
+            </graph>
+        </field>
+    </record>
+
+    <record id="club_net_report_action" model="ir.actions.act_window">
+        <field name="name">Net Reports</field>
+        <field name="res_model">club.net.report</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No net reports yet</p>
+            <p>
+                Finished nets come over from NetControl every 15 minutes, once it's connected under
+                Settings &gt; Amateur Radio Club. Only nets shared with everyone in the club's NetControl
+                organization are included.
+            </p>
+        </field>
+    </record>
+
+    <record id="club_net_checkin_view_list" model="ir.ui.view">
+        <field name="name">club.net.checkin.list</field>
+        <field name="model">club.net.checkin</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="checked_in_at" />
+                <field name="net_name" />
+                <field name="callsign" />
+                <field name="name" />
+                <field name="partner_id" />
+                <field name="signal_report" optional="hide" />
+                <field name="comments" optional="show" />
+                <field name="has_traffic" optional="hide" />
+                <field name="is_first" optional="show" />
+            </list>
+        </field>
+    </record>
+
+    <record id="club_net_checkin_view_search" model="ir.ui.view">
+        <field name="name">club.net.checkin.search</field>
+        <field name="model">club.net.checkin</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="callsign" string="Person" filter_domain="['|', '|', ('callsign', 'ilike', self), ('name', 'ilike', self), ('partner_id', 'ilike', self)]" />
+                <field name="net_name" />
+                <filter name="checked_in" string="Date" date="checked_in_at" />
+                <separator />
+                <filter name="known" string="In Contacts" domain="[('partner_id', '!=', False)]" />
+                <filter name="unknown" string="Not in Contacts" domain="[('partner_id', '=', False)]" />
+                <filter name="first" string="First Time" domain="[('is_first', '=', True)]" />
+                <group>
+                    <filter name="by_contact" string="Contact" context="{'group_by': 'partner_id'}" />
+                    <filter name="by_callsign" string="Call Sign" context="{'group_by': 'callsign'}" />
+                    <filter name="by_net" string="Net" context="{'group_by': 'net_name'}" />
+                    <filter name="by_month" string="Month" context="{'group_by': 'checked_in_at:month'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="club_net_checkin_view_pivot" model="ir.ui.view">
+        <field name="name">club.net.checkin.pivot</field>
+        <field name="model">club.net.checkin</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="partner_id" type="row" />
+                <field name="checked_in_at" interval="month" type="col" />
+            </pivot>
+        </field>
+    </record>
+
+    <record id="club_net_checkin_action" model="ir.actions.act_window">
+        <field name="name">Net Participation</field>
+        <field name="res_model">club.net.checkin</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="context">{'search_default_known': 1}</field>
+    </record>
+
+    <menuitem id="menu_club_net_reports"
+              name="Net Reports"
+              parent="club_membership.menu_club_root"
+              action="club_net_report_action"
+              sequence="5" />
+
+    <menuitem id="menu_club_net_participation"
+              name="Net Participation"
+              parent="club_membership.menu_club_reporting"
+              action="club_net_checkin_action"
+              sequence="5" />
+
+    <record id="res_partner_view_form_net_checkins" model="ir.ui.view">
+        <field name="name">res.partner.form.net.checkins</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form" />
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_net_checkins" type="object" class="oe_stat_button" icon="fa-microphone"
+                        invisible="not net_checkin_count">
+                    <field name="net_checkin_count" widget="statinfo" string="Net Check-Ins" />
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

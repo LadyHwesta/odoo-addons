@@ -21,19 +21,30 @@ class NetcontrolError(Exception):
 
 
 class ClubNetcontrol(models.AbstractModel):
-    """Asks NetControl things on a member's behalf. It checks what the member
-    may do and keeps the only list of sign-ups; nothing is copied here."""
+    """Asks NetControl things, usually on a member's behalf. It checks what the
+    member may do and keeps the only list of sign-ups, so none are kept here."""
 
     _name = "club.netcontrol"
     _description = "NetControl connection"
 
     @api.model
-    def _call(self, path, user, **data):
+    def _settings(self):
         params = self.env["ir.config_parameter"].sudo()
-        url, key, club = (params.get_param("club_netcontrol." + name) for name in ("url", "key", "club"))
+        return [params.get_param("club_netcontrol." + name) for name in ("url", "key", "club")]
+
+    @api.model
+    def _source(self):
+        """Which NetControl, and which club on it."""
+        url, _key, club = self._settings()
+        return "%s/%s" % (url, club)
+
+    @api.model
+    def _call(self, path, user=None, **data):
+        url, key, club = self._settings()
         if not (url and key and club):
             raise NetcontrolError(0)
-        data["subject"] = self.env["club.netcontrol.code"].sudo()._person(user.sudo())["subject"]
+        if user:
+            data["subject"] = self.env["club.netcontrol.code"].sudo()._person(user.sudo())["subject"]
         try:
             response = requests.post("%s/club/%s/%s" % (url, club, path), json=data, timeout=TIMEOUT,
                                      headers={"Authorization": "Bearer " + key}, allow_redirects=False)

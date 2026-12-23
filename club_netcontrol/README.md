@@ -34,8 +34,28 @@ could in NetControl, so a net has to be shared with them there first.
 
 A member has to open NetControl once, to connect the two accounts.
 
+## Net reports
+
+**Club > Net Reports** has every finished net with who ran it, how long it
+took and who checked in. **Reporting > Net Participation** counts check-ins by
+person and month, and a contact's **Net Check-Ins** button lists theirs. Staff
+accounts can read them; portal members can't.
+
+- They come over every 15 minutes. **Update from NetControl** on the list does
+  it right away.
+- Only nets **shared with everyone** in the NetControl organization come over.
+- Check-ins are matched by call sign (`W7PAT/M` counts as `W7PAT`), GMRS nets
+  by GMRS call sign. When a family shares one, the name has to match too. People
+  added to Contacts later are matched on the next update.
+- Corrections are made in NetControl. Those to nets of the last 30 days come
+  over by themselves, older ones with the button.
+- A net session deleted in NetControl, or no longer shared with everyone, is
+  archived here.
+- For an **activation**, notes and comments stay in NetControl, as do its
+  zones, positions and traffic.
+
 ## What is shared
 
 Name, sign-in email, call sign, and whether they're a current member. Never
-the password. The browser only carries a one-time code that lasts a minute;
+the password. NetControl sends back the net dates and reports described above. The browser only carries a one-time code that lasts a minute;
 the rest goes directly between the two servers, using the connection key.
