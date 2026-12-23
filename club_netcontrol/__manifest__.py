@@ -1,6 +1,6 @@
 {
     "name": "NetControl for Clubs",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.3.0",
     "category": "Association",
     "summary": "Members sign in to NetControl Online with their club account and "
                "sign up for net control from My Club, and net reports come here",
@@ -22,7 +22,8 @@ in there with the account they already have here. A portal account is enough.
 * **Net reports** - finished nets come over from NetControl with their
   check-ins, matched to contacts by call sign. Club > Net Reports lists them,
   Reporting > Net Participation counts them by person and month, and a
-  contact shows how often they checked in.
+  contact shows how often they checked in. Members read them in the portal,
+  with their own check-ins; a setting decides who can.
 * Set up under Settings > Amateur Radio Club, with a connection key that the
   club's NetControl admin enters on their side.
 """,

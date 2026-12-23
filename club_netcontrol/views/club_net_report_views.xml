@@ -126,8 +126,8 @@
             <p class="o_view_nocontent_smiling_face">No net reports yet</p>
             <p>
                 Finished nets come over from NetControl every 15 minutes, once it's connected under
-                Settings &gt; Amateur Radio Club. Only nets shared with everyone in the club's NetControl
-                organization are included.
+                Settings &gt; Amateur Radio Club. Which nets come over is set in NetControl, under
+                Admin &gt; Organization.
             </p>
         </field>
     </record>

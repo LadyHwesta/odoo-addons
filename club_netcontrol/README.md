@@ -38,19 +38,25 @@ A member has to open NetControl once, to connect the two accounts.
 
 **Club > Net Reports** has every finished net with who ran it, how long it
 took and who checked in. **Reporting > Net Participation** counts check-ins by
-person and month, and a contact's **Net Check-Ins** button lists theirs. Staff
-accounts can read them; portal members can't.
+person and month, and a contact's **Net Check-Ins** button lists theirs.
+
+In the portal, **My Club > Net reports** shows the same reports to current
+members, and **My check-ins** shows everyone their own. **Settings > Amateur
+Radio Club** can open the reports to every portal account, or keep them to
+staff.
 
 - They come over every 15 minutes. **Update from NetControl** on the list does
   it right away.
-- Only nets **shared with everyone** in the NetControl organization come over.
+- Which nets come over is chosen in NetControl, under **Admin > Organization**:
+  those shared with everyone (the default), all, or only chosen ones. Each net
+  can override it.
 - Check-ins are matched by call sign (`W7PAT/M` counts as `W7PAT`), GMRS nets
   by GMRS call sign. When a family shares one, the name has to match too. People
   added to Contacts later are matched on the next update.
 - Corrections are made in NetControl. Those to nets of the last 30 days come
   over by themselves, older ones with the button.
-- A net session deleted in NetControl, or no longer shared with everyone, is
-  archived here.
+- A net session that's deleted in NetControl, or whose net no longer comes
+  over, is archived here.
 - For an **activation**, notes and comments stay in NetControl, as do its
   zones, positions and traffic.
 

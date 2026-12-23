@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools.misc import format_datetime
 
 from .club_netcontrol import NetcontrolError
 
@@ -41,6 +42,7 @@ class ClubNetReport(models.Model):
     frequency = fields.Char(readonly=True)
     started_at = fields.Datetime(string="Started", required=True, readonly=True, index=True)
     ended_at = fields.Datetime(string="Ended", readonly=True)
+    timezone = fields.Char(readonly=True, help="Where the net is, from its schedule in NetControl.")
     duration = fields.Integer(string="Minutes", compute="_compute_duration", store=True)
     ncs_callsign = fields.Char(string="Net Control Call Sign", readonly=True)
     ncs_name = fields.Char(string="Net Control Name", readonly=True)
@@ -73,6 +75,25 @@ class ClubNetReport(models.Model):
             report.known_count = len(checkins.filtered("partner_id"))
             report.first_count = len(checkins.filtered("is_first"))
             report.traffic_count = len(checkins.filtered("has_traffic"))
+
+    def _local(self, moment, pattern="EEE, MMM d, yyyy, h:mm a z"):
+        """In the net's own time zone, which everybody on it goes by. Portal
+        members often have none set."""
+        self.ensure_one()
+        zone = self.timezone or self.env.user.tz or self.env.company.resource_calendar_id.tz or "UTC"
+        try:
+            return format_datetime(self.env, moment, tz=zone, dt_format=pattern)
+        except (KeyError, ValueError, OSError):
+            return format_datetime(self.env, moment, tz="UTC", dt_format=pattern)
+
+    @api.model
+    def _portal_can_read(self, user):
+        """Settings > Amateur Radio Club decides. Everyone can always see
+        their own check-ins."""
+        access = self.env["ir.config_parameter"].sudo().get_param("club_netcontrol.report_access", "members")
+        partner = user.partner_id.sudo()
+        return (user._is_internal() or access == "portal"
+                or access == "members" and partner.membership_state in partner._membership_member_states())
 
     @api.model
     def _cron_update(self):
@@ -119,7 +140,7 @@ class ClubNetReport(models.Model):
             "source": source, "netcontrol_id": data["id"], "active": True, "name": data["net"],
             "started_at": _utc(data["started_at"]), "ended_at": _utc(data["ended_at"]),
             **{name: data[name] or False for name in (
-                "title", "net_type", "is_activation", "frequency", "notes", "ncs_callsign", "ncs_name",
+                "title", "timezone", "net_type", "is_activation", "frequency", "notes", "ncs_callsign", "ncs_name",
                 "broadcast_label", "broadcaster_callsign", "broadcaster_name")},
         }
         # A different person now, so no longer matched to the old one.

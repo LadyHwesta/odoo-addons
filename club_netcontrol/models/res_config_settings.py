@@ -14,6 +14,12 @@ class ResConfigSettings(models.TransientModel):
     netcontrol_key = fields.Char(
         string="Connection key", config_parameter="club_netcontrol.key", readonly=True)
 
+    netcontrol_report_access = fields.Selection([
+        ("members", "Current members"),
+        ("portal", "Everyone with a portal account"),
+        ("staff", "Staff accounts only"),
+    ], string="Net reports in the portal", config_parameter="club_netcontrol.report_access", default="members", required=True)
+
     @api.constrains("netcontrol_url")
     def _check_netcontrol_url(self):
         for settings in self.filtered("netcontrol_url"):

@@ -9,10 +9,14 @@
                     <p t-if="not partner.callsign" class="text-muted">
                         You need a call sign on your club record first. Ask the club to add it.
                     </p>
-                    <t t-else="">
-                        <a class="btn btn-primary" t-att-href="netcontrol_link">Open NetControl</a>
-                        <a class="btn btn-secondary" href="/my/club/nets">Net sign-ups</a>
-                    </t>
+                    <div class="d-flex flex-wrap gap-2">
+                        <t t-if="partner.callsign">
+                            <a class="btn btn-primary" t-att-href="netcontrol_link">Open NetControl</a>
+                            <a class="btn btn-secondary" href="/my/club/nets">Net sign-ups</a>
+                        </t>
+                        <a t-if="can_read_net_reports" class="btn btn-secondary" href="/my/club/net-reports">Net reports</a>
+                        <a class="btn btn-secondary" href="/my/club/check-ins">My check-ins</a>
+                    </div>
                 </div>
             </div>
         </xpath>
@@ -75,11 +79,119 @@
         </t>
     </template>
 
+    <template id="portal_my_net_reports" name="Net reports">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False" />
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 my-3">
+                <h2 class="m-0">Net reports</h2>
+                <a href="/my/club/check-ins">My check-ins</a>
+            </div>
+            <p t-if="not reports" class="text-muted">No net reports yet. They show up here soon after a net ends.</p>
+            <t t-else="" t-call="portal.portal_table">
+                <thead>
+                    <tr><th>Net</th><th>When</th><th>Net control</th><th class="text-end">Check-ins</th></tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="reports" t-as="report">
+                        <td>
+                            <a t-attf-href="/my/club/net-reports/#{report.id}" t-esc="report.name" />
+                            <span t-if="report.title" class="text-muted" t-esc="report.title" />
+                            <span t-if="report in mine" class="badge text-bg-success">You checked in</span>
+                        </td>
+                        <td t-esc="report._local(report.started_at)" />
+                        <td t-esc="report.ncs_callsign or ''" />
+                        <td class="text-end" t-esc="report.checkin_count" />
+                    </tr>
+                </tbody>
+            </t>
+        </t>
+    </template>
+
+    <template id="portal_my_net_report" name="Net report">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False" />
+            <h2 class="mt-3 mb-1" t-esc="report.name" />
+            <p t-if="report.title" class="lead mb-1" t-esc="report.title" />
+            <p class="text-muted">
+                <span t-esc="report._local(report.started_at)" />
+                <span t-if="report.duration" class="ms-2"><t t-esc="report.duration" /> minutes</span>
+                <span t-if="report.frequency" class="ms-2" t-esc="report.frequency" />
+            </p>
+            <p>
+                <t t-if="report.ncs_callsign">
+                    Net control: <strong t-esc="report.ncs_callsign" /> <t t-esc="report.ncs_name or ''" /><br />
+                </t>
+                <t t-if="report.broadcaster_callsign">
+                    <t t-esc="report.broadcast_label or 'Broadcaster'" />: <strong t-esc="report.broadcaster_callsign" /> <t t-esc="report.broadcaster_name or ''" />
+                </t>
+            </p>
+            <p t-if="report.notes" style="white-space: pre-line" t-esc="report.notes" />
+            <h4><t t-esc="report.checkin_count" /> check-ins</h4>
+            <t t-if="report.checkin_ids" t-call="portal.portal_table">
+                <t t-set="pager" t-value="False" />
+                <thead>
+                    <tr><th t-if="report.ended_at">Time</th><th>Call sign</th><th>Name</th><th>Signal</th><th>Comments</th></tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="report.checkin_ids" t-as="checkin">
+                        <td t-if="report.ended_at" t-esc="report._local(checkin.checked_in_at, 'h:mm a')" />
+                        <td>
+                            <strong t-esc="checkin.callsign" />
+                            <span t-if="checkin.partner_id.id == me" class="badge text-bg-success">You</span>
+                        </td>
+                        <td t-esc="checkin.name or ''" />
+                        <td t-esc="checkin.signal_report or ''" />
+                        <td t-esc="checkin.comments or ''" />
+                    </tr>
+                </tbody>
+            </t>
+        </t>
+    </template>
+
+    <template id="portal_my_net_checkins" name="My check-ins">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False" />
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 my-3">
+                <h2 class="m-0">My check-ins</h2>
+                <a t-if="can_read_reports" href="/my/club/net-reports">All net reports</a>
+            </div>
+            <p t-if="not checkins" class="text-muted">
+                None yet. They're found by the call sign on your club record, and show up soon after a net ends.
+            </p>
+            <t t-else="" t-call="portal.portal_table">
+                <thead>
+                    <tr><th>Net</th><th>When</th><th>Call sign</th><th>Signal</th><th>Comments</th></tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="checkins" t-as="checkin">
+                        <td>
+                            <a t-if="can_read_reports" t-attf-href="/my/club/net-reports/#{checkin.report_id.id}" t-esc="checkin.net_name" />
+                            <t t-else="" t-esc="checkin.net_name" />
+                        </td>
+                        <td t-esc="checkin.report_id._local(checkin.checked_in_at)" />
+                        <td t-esc="checkin.callsign" />
+                        <td t-esc="checkin.signal_report or ''" />
+                        <td t-esc="checkin.comments or ''" />
+                    </tr>
+                </tbody>
+            </t>
+        </t>
+    </template>
+
     <template id="portal_breadcrumbs_club_nets" inherit_id="portal.portal_breadcrumbs">
         <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
             <t t-if="page_name == 'club_nets'">
                 <li class="breadcrumb-item"><a href="/my/club">My Club</a></li>
                 <li class="breadcrumb-item active">Net sign-ups</li>
+            </t>
+            <t t-if="page_name in ('club_net_reports', 'club_net_report', 'club_net_checkins')">
+                <li class="breadcrumb-item"><a href="/my/club">My Club</a></li>
+                <li t-if="page_name == 'club_net_reports'" class="breadcrumb-item active">Net reports</li>
+                <li t-if="page_name == 'club_net_checkins'" class="breadcrumb-item active">My check-ins</li>
+                <t t-if="page_name == 'club_net_report'">
+                    <li class="breadcrumb-item"><a href="/my/club/net-reports">Net reports</a></li>
+                    <li class="breadcrumb-item active" t-esc="report.name" />
+                </t>
             </t>
         </xpath>
     </template>

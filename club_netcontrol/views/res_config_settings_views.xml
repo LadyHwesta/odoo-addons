@@ -29,6 +29,14 @@
                             confirm="Members can't sign in to NetControl until the new key is entered there. Continue?"
                         />
                     </setting>
+                    <setting
+                        id="club_netcontrol_reports_setting"
+                        string="Who can see net reports in the portal"
+                        help="Under My Club &gt; Net reports. Everyone can always see their own check-ins there. Which nets come over is set in NetControl, under Admin &gt; Organization."
+                        invisible="not netcontrol_key"
+                    >
+                        <field name="netcontrol_report_access" widget="radio" />
+                    </setting>
                 </block>
             </xpath>
         </field>

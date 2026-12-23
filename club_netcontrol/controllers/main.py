@@ -82,4 +82,5 @@ class NetcontrolClubPortal(ClubPortal):
     def _club_portal_values(self, partner):
         values = super()._club_portal_values(partner)
         values["netcontrol_link"] = netcontrol_link()
+        values["can_read_net_reports"] = request.env["club.net.report"]._portal_can_read(request.env.user)
         return values

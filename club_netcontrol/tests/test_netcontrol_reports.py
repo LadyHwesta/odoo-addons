@@ -4,7 +4,7 @@ from unittest.mock import patch
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.service.model import call_kw
-from odoo.tests.common import TransactionCase, tagged
+from odoo.tests.common import HttpCase, TransactionCase, tagged
 
 from ..models.club_netcontrol import NetcontrolError
 
@@ -27,7 +27,7 @@ class TestNetcontrolReports(TransactionCase):
     def _net(self, number, *callsigns, days_ago=1, **values):
         started = self.now - timedelta(days=days_ago)
         self.there[number] = {
-            "id": number, "net_id": 1, "net": "Weekly", "net_type": "ham", "frequency": "146.52", "title": None, "notes": None,
+            "id": number, "net_id": 1, "net": "Weekly", "net_type": "ham", "frequency": "146.52", "title": None, "notes": None, "timezone": "America/Los_Angeles",
             "started_at": started.isoformat() + "Z", "ended_at": (started + timedelta(minutes=42)).isoformat() + "Z",
             "is_activation": False, "ncs_callsign": "Q7PAT", "ncs_name": "Pat", "broadcaster_callsign": None,
             "broadcaster_name": None, "broadcast_label": None,
@@ -152,3 +152,55 @@ class TestNetcontrolReports(TransactionCase):
             report.with_user(portal).read(["name"])
         with self.assertRaises(AccessError):
             self.Report.with_user(portal).action_update()
+
+
+@tagged("post_install", "-at_install")
+class TestNetReportsPortal(HttpCase):
+    def setUp(self):
+        super().setUp()
+        self.env["ir.config_parameter"].sudo().search([("key", "=", "club_netcontrol.report_access")]).unlink()
+        self.member = self.env["res.users"].create({
+            "name": "Portal Pat", "login": "nets.reader@example.org", "password": "portal-pat-password",
+            "group_ids": [self.env.ref("base.group_portal").id]})
+        self.report, self.other = self.env["club.net.report"].create([{
+            "name": name, "source": "test", "netcontrol_id": number, "timezone": "America/Los_Angeles",
+            "started_at": "2026-12-16 03:30:00", "ended_at": "2026-12-16 04:10:00",
+            "checkin_ids": [(0, 0, {"netcontrol_id": number * 10 + i, "callsign": callsign, "comments": comment, "partner_id": partner,
+                                    "checked_in_at": "2026-12-16 03:35:00"}) for i, (callsign, comment, partner) in enumerate(lines)],
+        } for number, name, lines in (
+            (1, "Reader Net", [("Q7PAT", "mine <b>", self.member.partner_id.id), ("Q1ABC", "somebody else", False)]),
+            (2, "Unattended Net", [("Q1ABC", "elsewhere", False)]))])
+        self.authenticate("nets.reader@example.org", "portal-pat-password")
+
+    def _access(self, value):
+        self.env["ir.config_parameter"].sudo().set_param("club_netcontrol.report_access", value)
+
+    def test_current_member_reads_reports(self):
+        self.member.partner_id.free_member = True
+        text = self.url_open("/my/club/net-reports").text
+        self.assertIn("Unattended Net", text)
+        self.assertEqual(text.count("You checked in"), 1)
+        self.assertIn("Tue, Dec 15, 2026, 7:30", text)
+        text = self.url_open("/my/club/net-reports/%s" % self.report.id).text
+        self.assertIn("somebody else", text)
+        self.assertIn("mine &lt;b&gt;", text)
+        self.report.active = False
+        self.assertEqual(self.url_open("/my/club/net-reports/%s" % self.report.id).status_code, 404)
+
+    def test_others_only_see_their_own_check_ins(self):
+        response = self.url_open("/my/club/net-reports")
+        self.assertTrue(response.url.endswith("/my/club/check-ins"))
+        self.assertIn("Reader Net", response.text)
+        self.assertNotIn("Unattended Net", response.text)
+        self.assertNotIn("somebody else", response.text)
+        self.assertNotIn("/my/club/net-reports", response.text)
+        self.assertEqual(self.url_open("/my/club/net-reports/%s" % self.report.id).status_code, 404)
+
+    def test_who_can_read_is_a_setting(self):
+        url = "/my/club/net-reports/%s" % self.report.id
+        self._access("portal")
+        self.assertEqual(self.url_open(url).status_code, 200)
+        self._access("staff")
+        self.member.partner_id.free_member = True
+        self.assertEqual(self.url_open(url).status_code, 404)
+        self.assertEqual(self.env["res.config.settings"].create({}).netcontrol_report_access, "staff")
