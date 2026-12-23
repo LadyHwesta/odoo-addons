@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
+from odoo.service.model import call_kw
 from odoo.tests.common import TransactionCase, tagged
 
 from ..models.club_netcontrol import NetcontrolError
@@ -131,6 +132,13 @@ class TestNetcontrolReports(TransactionCase):
             with self.assertRaises(UserError):
                 self.Report.action_update()
         self.assertTrue(report.active)
+
+    def test_update_button(self):
+        """As the list calls it, with the selected ids."""
+        self._net(1, "Q7PAT")
+        with patch(CALL, side_effect=lambda path, user=None, **data: list(self.there.values())):
+            for selected in ([], self.Report.search([]).ids):
+                self.assertEqual(call_kw(self.Report, "action_update", [selected], {})["tag"], "soft_reload")
 
     def test_who_can_see_them(self):
         self._net(1, "Q7PAT")

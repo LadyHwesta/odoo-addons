@@ -11,13 +11,14 @@
                 <field name="started_at" />
                 <field name="name" />
                 <field name="title" optional="show" />
-                <field name="ncs_callsign" />
+                <field name="ncs_callsign" string="Call Sign" />
                 <field name="ncs_partner_id" optional="show" />
-                <field name="checkin_count" sum="Total" />
-                <field name="known_count" optional="show" />
-                <field name="first_count" optional="show" />
-                <field name="traffic_count" optional="hide" />
-                <field name="duration" optional="show" />
+                <field name="checkin_count" string="Check-Ins" sum="Total" />
+                <field name="known_count" string="Contacts" optional="show" />
+                <field name="first_count" string="New" optional="show" />
+                <field name="traffic_count" string="Traffic" optional="hide" />
+                <field name="ended_at" column_invisible="1" />
+                <field name="duration" optional="show" invisible="not ended_at" />
             </list>
         </field>
     </record>

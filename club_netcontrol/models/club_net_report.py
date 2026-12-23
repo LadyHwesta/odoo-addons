@@ -41,7 +41,7 @@ class ClubNetReport(models.Model):
     frequency = fields.Char(readonly=True)
     started_at = fields.Datetime(string="Started", required=True, readonly=True, index=True)
     ended_at = fields.Datetime(string="Ended", readonly=True)
-    duration = fields.Integer(string="Minutes", compute="_compute_duration", store=True, aggregator="avg")
+    duration = fields.Integer(string="Minutes", compute="_compute_duration", store=True)
     ncs_callsign = fields.Char(string="Net Control Call Sign", readonly=True)
     ncs_name = fields.Char(string="Net Control Name", readonly=True)
     ncs_partner_id = fields.Many2one("res.partner", string="Net Control", readonly=True, index="btree_not_null", ondelete="set null")
@@ -82,9 +82,8 @@ class ClubNetReport(models.Model):
             except NetcontrolError:
                 pass    # logged by _call; the next run catches up
 
-    @api.model
     def action_update(self):
-        """The Update button: checks every report, not only the recent ones."""
+        """The list's Update button, whatever is selected: checks every report, not only the recent ones."""
         if not self.env.user._is_internal():
             raise AccessError(_("Only the club's staff accounts can do this."))
         try:
