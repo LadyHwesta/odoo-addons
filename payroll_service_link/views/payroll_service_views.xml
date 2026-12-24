@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="payroll_service_form" model="ir.ui.view">
+        <field name="name">payroll.service.form</field>
+        <field name="model">payroll.service</field>
+        <field name="arch" type="xml">
+            <form string="Payroll Service">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Gusto"/></h1></div>
+                    <group>
+                        <field name="layout" widget="radio"/>
+                        <field name="journal_id"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <notebook>
+                        <page string="Accounts" name="accounts">
+                            <p class="text-muted">Filled in as you import, and used again for the next payroll.</p>
+                            <field name="map_ids">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="label"/>
+                                    <field name="account_id" string="Account" column_invisible="parent.layout == 'people'"/>
+                                    <field name="account_id" string="Debit" column_invisible="parent.layout == 'journal'"/>
+                                    <field name="credit_account_id" string="Credit" column_invisible="parent.layout == 'journal'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="payroll_service_list" model="ir.ui.view">
+        <field name="name">payroll.service.list</field>
+        <field name="model">payroll.service</field>
+        <field name="arch" type="xml">
+            <list string="Payroll Services">
+                <field name="name"/>
+                <field name="layout"/>
+                <field name="journal_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="payroll_service_action" model="ir.actions.act_window">
+        <field name="name">Payroll Services</field>
+        <field name="res_model">payroll.service</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add the service that runs your payroll</p>
+            <p>Then import the file it gives you for each payroll, and it goes into your books as one entry.</p>
+        </field>
+    </record>
+
+    <record id="payroll_entries_action" model="ir.actions.act_window">
+        <field name="name">Payroll Entries</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('payroll_service_id', '!=', False)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <menuitem id="menu_payroll" name="Payroll" parent="account.menu_finance" sequence="5"
+              groups="account.group_account_user,account.group_account_manager"/>
+    <menuitem id="menu_payroll_import" name="Import a Payroll" parent="menu_payroll" action="payroll_import_action" sequence="1"/>
+    <menuitem id="menu_payroll_entries" name="Payroll Entries" parent="menu_payroll" action="payroll_entries_action" sequence="2"/>
+    <menuitem id="menu_payroll_services" name="Payroll Services" parent="menu_payroll" action="payroll_service_action" sequence="3"/>
+</odoo>

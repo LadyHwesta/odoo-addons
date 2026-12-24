@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="payroll_hours_form" model="ir.ui.view">
+        <field name="name">payroll.hours.form</field>
+        <field name="model">payroll.hours</field>
+        <field name="arch" type="xml">
+            <form string="Hours for Payroll">
+                <field name="filename" invisible="1"/>
+                <group invisible="file">
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                    <field name="source" widget="radio"/>
+                    <field name="by_day"/>
+                </group>
+                <p class="text-muted" invisible="file">Hours only. Your payroll service works out overtime, so keep a row for each day if anyone may have worked any.</p>
+                <group invisible="not file">
+                    <field name="file" filename="filename" string="Your File"/>
+                </group>
+                <footer>
+                    <button name="action_make_file" type="object" string="Make the File" class="btn-primary" invisible="file" data-hotkey="q"/>
+                    <button special="cancel" string="Close" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="payroll_hours_action" model="ir.actions.act_window">
+        <field name="name">Hours for Payroll</field>
+        <field name="res_model">payroll.hours</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_payroll_hours" name="Hours for Payroll" parent="hr_timesheet.menu_timesheets_reports"
+              action="payroll_hours_action" sequence="90" groups="hr_timesheet.group_hr_timesheet_approver"/>
+</odoo>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="payroll_service_company_rule" model="ir.rule">
+        <field name="name">Payroll services: own companies</field>
+        <field name="model_id" ref="model_payroll_service"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="payroll_service_map_company_rule" model="ir.rule">
+        <field name="name">Payroll service accounts: own companies</field>
+        <field name="model_id" ref="model_payroll_service_map"/>
+        <field name="domain_force">[('service_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

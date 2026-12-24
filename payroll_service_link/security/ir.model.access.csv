@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_payroll_service_user,payroll.service accountant,model_payroll_service,account.group_account_user,1,1,1,1
+access_payroll_service_manager,payroll.service manager,model_payroll_service,account.group_account_manager,1,1,1,1
+access_payroll_service_map_user,payroll.service.map accountant,model_payroll_service_map,account.group_account_user,1,1,1,1
+access_payroll_service_map_manager,payroll.service.map manager,model_payroll_service_map,account.group_account_manager,1,1,1,1
+access_payroll_import_user,payroll.import accountant,model_payroll_import,account.group_account_user,1,1,1,1
+access_payroll_import_manager,payroll.import manager,model_payroll_import,account.group_account_manager,1,1,1,1
+access_payroll_import_line_user,payroll.import.line accountant,model_payroll_import_line,account.group_account_user,1,1,1,1
+access_payroll_import_line_manager,payroll.import.line manager,model_payroll_import_line,account.group_account_manager,1,1,1,1
