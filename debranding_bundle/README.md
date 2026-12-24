@@ -24,6 +24,15 @@ stock name "Your Odoo Periodic Digest", which is the email's title, becomes
 someone chose is left alone). Its Odoo tips are replaced by
 `digest_course_tips` (lessons from the company's own courses).
 
+**Links to video calls and chats** show the company when they're texted:
+"Video call with <Company>" and its logo, instead of the title "Odoo" and
+Odoo's icon (`controllers/link_preview.py`). With several websites, it's the
+company of the website whose address the link uses. The meeting's own name is
+left out on purpose. Phones don't show SVG pictures, so the logo is placed on
+a PNG card; if it's an SVG or none is chosen, the card has the company's name.
+To pick the picture, use **Settings > Companies > Link Preview** (1200 x 630).
+Phones keep previews, so a link that was already sent may show the old one.
+
 Companion modules install themselves whenever their app is installed, now
 or later:
 

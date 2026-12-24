@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <!-- What a phone shows when a video call or chat link is texted. The
+         values come from controllers/link_preview.py, with the title and icon. -->
+    <template id="discuss_public_channel_template_link_preview"
+              inherit_id="mail.discuss_public_channel_template"
+              name="Discuss public page with the company's link preview">
+        <xpath expr="//link[@rel='shortcut icon']" position="after">
+            <t t-if="link_preview">
+                <link rel="apple-touch-icon" t-att-href="x_icon"/>
+                <meta name="description" t-att-content="link_preview['description']"/>
+                <meta property="og:type" content="website"/>
+                <meta property="og:title" t-att-content="title"/>
+                <meta property="og:site_name" t-att-content="link_preview['site_name']"/>
+                <meta property="og:description" t-att-content="link_preview['description']"/>
+                <meta property="og:image" t-att-content="link_preview['image']"/>
+                <meta property="og:image:type" content="image/png"/>
+                <meta property="og:image:width" content="1200"/>
+                <meta property="og:image:height" content="630"/>
+                <meta property="og:image:alt" t-att-content="link_preview['site_name']"/>
+                <meta name="twitter:card" content="summary_large_image"/>
+            </t>
+        </xpath>
+        <xpath expr="//link[@rel='shortcut icon']" position="attributes">
+            <attribute name="t-att-type">'image/png' if link_preview else 'image/x-icon'</attribute>
+            <attribute name="type"/>
+        </xpath>
+    </template>
+
+</odoo>
