@@ -11,18 +11,21 @@ from odoo.http import request
 _ICON_URL_BASE = '/web_pwa_customize/icon'
 _PREFERRED_SIZES = ['192x192', '256x256', '152x152', '144x144', '128x128', '512x512']
 _FALLBACK_ICON = '/web/static/img/odoo-icon-ios.png'
+# A browser tab shows the icon at 16 to 32 pixels, so the smallest is plenty.
+_TAB_SIZES = ['128x128', '144x144', '152x152', '192x192', '256x256', '512x512']
+_FALLBACK_TAB_ICON = '/web/static/img/favicon.ico'
 
 
 class WebPwaIconAppleTouchIcon(http.Controller):
 
-    def _custom_apple_touch_icon_url(self):
-        """The best available web_pwa_customize icon URL for iOS, or None
-        if no custom icon has been configured at all."""
+    def _custom_icon_url(self, sizes):
+        """The first available web_pwa_customize icon URL among `sizes`, or
+        None if no custom icon has been configured at all."""
         attachments = request.env['ir.attachment'].sudo().search([
             ('url', 'like', _ICON_URL_BASE),
         ])
         by_url = {a.url: a for a in attachments}
-        for size in _PREFERRED_SIZES:
+        for size in sizes:
             url = f'{_ICON_URL_BASE}{size}.png'
             if url in by_url:
                 return url
@@ -35,5 +38,10 @@ class WebPwaIconAppleTouchIcon(http.Controller):
     @http.route('/web/pwa_icon/apple-touch-icon.png', type='http',
                 auth='public', readonly=True)
     def apple_touch_icon(self):
-        url = self._custom_apple_touch_icon_url()
+        url = self._custom_icon_url(_PREFERRED_SIZES)
         return request.redirect(url or _FALLBACK_ICON)
+
+    @http.route('/web/pwa_icon/favicon', type='http', auth='public', readonly=True)
+    def tab_icon(self):
+        url = self._custom_icon_url(_TAB_SIZES)
+        return request.redirect(url or _FALLBACK_TAB_ICON)

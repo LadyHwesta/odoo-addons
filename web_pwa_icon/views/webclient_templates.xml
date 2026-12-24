@@ -4,6 +4,14 @@
     <template id="webclient_bootstrap_pwa_icon" inherit_id="web.webclient_bootstrap">
         <xpath expr="//link[@rel='apple-touch-icon']" position="attributes">
             <attribute name="href">/web/pwa_icon/apple-touch-icon.png</attribute>
+            <!-- web_pwa_customize 19.0.1.0.2 sets the link itself, which would
+                 win over the line above. Older versions don't have it. -->
+            <attribute name="t-att-href"/>
+        </xpath>
+        <!-- web.layout uses x_icon for the browser tab, and Odoo's own icon
+             when it isn't set. Only the backend: websites have their own. -->
+        <xpath expr="//t[@t-set='html_data']" position="before">
+            <t t-set="x_icon" t-value="'/web/pwa_icon/favicon'"/>
         </xpath>
     </template>
 
