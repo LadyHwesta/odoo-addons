@@ -8,6 +8,8 @@ class TestCourseTips(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # Other apps bring courses that staff join by themselves (Video Meetings).
+        cls.env['slide.channel'].search([]).active = False
         cls.user = cls.env['res.users'].create({
             'name': 'Avery Stone', 'login': 'avery_digest', 'email': 'avery@example.com',
             'group_ids': [(6, 0, [cls.env.ref('base.group_user').id])]})

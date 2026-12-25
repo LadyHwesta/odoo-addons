@@ -19,7 +19,7 @@ class TestLoginAttempt(TransactionCase):
     def test_successful_login_is_persisted(self):
         self.env["res.users"]._login(
             {"type": "password", "login": "login_attempt_test",
-             "password": "correct-password-123"}, {})
+             "password": "correct-password-123"}, {"interactive": True})
         attempt = self.env["security.login_attempt"].search(
             [("login", "=", "login_attempt_test")], order="id desc", limit=1)
         self.assertTrue(attempt)
@@ -39,7 +39,7 @@ class TestLoginAttempt(TransactionCase):
         try:
             self.env["res.users"]._login(
                 {"type": "password", "login": "login_attempt_test",
-                 "password": "wrong-password"}, {})
+                 "password": "wrong-password"}, {"interactive": True})
             self.fail("Expected AccessDenied")
         except AccessDenied:
             pass

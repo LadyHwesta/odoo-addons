@@ -229,7 +229,13 @@ class TestMyDayCompanies(TransactionCase):
         overdue = [i for i in money['items'] if i['overdue']]
         self.assertTrue(overdue)
         self.assertEqual(overdue[0]['company'], self.main.name)  # marked when several are shown
-        self.assertIn('300', overdue[0]['when'])
+        # The company may have other overdue invoices, such as demo data.
+        total = sum(self.env['account.move'].search([
+            ('company_id', '=', self.main.id), ('move_type', '=', 'out_invoice'),
+            ('state', '=', 'posted'), ('payment_state', 'in', ('not_paid', 'partial')),
+            ('invoice_date_due', '<', fields.Date.today())]).mapped('amount_residual_signed'))
+        self.assertGreaterEqual(total, 300)
+        self.assertIn(f'{total:,.2f}', overdue[0]['when'])
         only_branch = self.env['my.day'].with_user(self.accountant).with_context(
             allowed_company_ids=[self.branch.id])
         money = next(s for s in only_branch.get_day()['sections'] if s['key'] == 'money')
@@ -432,6 +438,8 @@ class TestMyDayChoices(TransactionCase):
     def test_courses_to_take(self):
         if 'slide.channel' not in self.env:
             self.skipTest("eLearning isn't installed")
+        # Other apps bring courses that staff join by themselves (Video Meetings).
+        self.env['slide.channel'].search([]).active = False
         self.assertIsNone(self._section('courses'))
         Channel = self.env['slide.channel']
         courses = Channel.create([{
@@ -455,6 +463,7 @@ class TestMyDayChoices(TransactionCase):
     def test_assigned_courses_first_with_their_due_date(self):
         if 'slide.assignment' not in self.env:
             self.skipTest("eLearning: Assign Courses to a Team isn't installed")
+        self.env['slide.channel'].search([]).active = False
         courses = self.env['slide.channel'].create([{
             'name': name, 'visibility': 'members', 'enroll': 'invite', 'is_published': True,
             'slide_ids': [(0, 0, {'name': name, 'slide_category': 'article', 'is_published': True})]}
