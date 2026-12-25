@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Progressive Web App Icon (iOS + Tab + Visibility)',
-    'version': '19.0.2.1.0',
+    'version': '19.0.2.1.1',
     'category': 'Extra Tools',
     'summary': "Complete OCA's web_pwa_customize with iOS, browser tab icon and visible settings",
     'description': """

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <template id="webclient_bootstrap_pwa_icon" inherit_id="web.webclient_bootstrap">
+    <!-- The priority puts this after web_pwa_customize's own change to the same
+         link, also when that one is added by a later update. -->
+    <template id="webclient_bootstrap_pwa_icon" inherit_id="web.webclient_bootstrap" priority="99">
         <xpath expr="//link[@rel='apple-touch-icon']" position="attributes">
             <attribute name="href">/web/pwa_icon/apple-touch-icon.png</attribute>
             <!-- web_pwa_customize 19.0.1.0.2 sets the link itself, which would
@@ -9,8 +11,10 @@
             <attribute name="t-att-href"/>
         </xpath>
         <!-- web.layout uses x_icon for the browser tab, and Odoo's own icon
-             when it isn't set. Only the backend: websites have their own. -->
-        <xpath expr="//t[@t-set='html_data']" position="before">
+             when it isn't set. Only the backend: websites have their own.
+             Placed by head_web, which every 19.0 build has; html_data was
+             only added to this template in December 2026. -->
+        <xpath expr="//t[@t-set='head_web']" position="before">
             <t t-set="x_icon" t-value="'/web/pwa_icon/favicon'"/>
         </xpath>
     </template>
