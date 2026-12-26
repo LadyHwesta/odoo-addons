@@ -11,6 +11,7 @@ from .caldav_service import (
     CalDAVClient,
     CalDAVError,
     CalDAVPreconditionFailedError,
+    CalDAVSyncTokenInvalidError,
 )
 
 _logger = logging.getLogger(__name__)
@@ -323,6 +324,17 @@ class CalDAVAccount(models.Model):
             # actually rejects sync-collection outright (unsupported, or -
             # on a later call - the stored token itself was rejected).
             changes, new_token = client.sync_collection(self.sync_token or None)
+        except CalDAVSyncTokenInvalidError:
+            # Servers forget old tokens. Get a new one before listing, so a
+            # change made in between is picked up next time. Keeping the dead
+            # token made every sync after it a full one, for good (found live
+            # 2026-12-26).
+            self.sync_token = False
+            try:
+                _changes, new_token = client.sync_collection(None)
+            except CalDAVError:
+                new_token = False
+            changes, _no_token = self._caldav_full_resync(client)
         except CalDAVError:
             changes, new_token = self._caldav_full_resync(client)
 
@@ -345,12 +357,14 @@ class CalDAVAccount(models.Model):
     def _caldav_full_resync(self, client):
         self.ensure_one()
         listing = client.list_all_events()
-        changes = [{'href': e['href'], 'etag': e['etag'], 'deleted': False} for e in listing]
-
         remote_hrefs = {e['href'] for e in listing}
         local = self.env['calendar.event'].sudo().search([
             ('caldav_account_id', '=', self.id), ('caldav_href', '!=', False),
         ])
+        # Only what's new or changed since we last had it.
+        known = {e.caldav_href: e.caldav_etag for e in local if e.caldav_etag}
+        changes = [{'href': e['href'], 'etag': e['etag'], 'deleted': False} for e in listing
+                   if not e['etag'] or known.get(e['href']) != e['etag']]
         for stale_event in local.filtered(lambda e: e.caldav_href not in remote_hrefs):
             changes.append({'href': stale_event.caldav_href, 'etag': False, 'deleted': True})
 
@@ -451,6 +465,12 @@ class CalDAVAccount(models.Model):
                     recurrence._apply_recurrence()
                 else:
                     event.with_context(caldav_no_sync=True)._apply_recurrence_values({'rrule': rrule_text})
+                if not event.recurrence_id:
+                    # The event isn't on a day its own rule names, so Odoo took
+                    # it out of the series it had just made. The next sync
+                    # would find it without one and make the whole series
+                    # again, every time. Leave it a single event.
+                    raise ValueError("the event isn't on a day its rule names")
         except Exception:
             _logger.warning(
                 'CalDAV: could not apply recurrence rule %r to event %s; rolled '

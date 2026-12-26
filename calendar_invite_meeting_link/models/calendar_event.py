@@ -1,11 +1,42 @@
 # -*- coding: utf-8 -*-
+import re
+
 import vobject
 
-from odoo import models
+from odoo import api, models
 
 
 class CalendarEvent(models.Model):
     _inherit = 'calendar.event'
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        shown = set()
+        for vals in vals_list:
+            # The other days of a series are copies of the first: each gets
+            # its own link, as Odoo makes them.
+            if not vals.get('recurrence_id') and vals.get('videocall_location') not in shown:
+                shown.add(vals.get('videocall_location'))
+                self._keep_shown_video_link(vals)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if len(self) == 1 and not self.recurrency and vals.get('videocall_location') != self.videocall_location:
+            vals = dict(vals)
+            self._keep_shown_video_link(vals)
+        return super().write(vals)
+
+    @api.model
+    def _keep_shown_video_link(self, vals):
+        """The form shows a video link before the meeting is saved, and saving
+        made a different one: whoever copied the first got "not found" (found
+        live 2026-12-26). Save the one that was shown, unless some other
+        meeting has it already."""
+        link = re.search(
+            rf"/{self.DISCUSS_ROUTE}/([0-9a-f]{{32}})$", vals.get('videocall_location') or '')
+        if link and not vals.get('access_token') and not self.env['calendar.event'].sudo().with_context(
+                active_test=False).search_count([('access_token', '=', link.group(1))], limit=1):
+            vals['access_token'] = link.group(1)
 
     def _get_ics_file(self):
         result = super()._get_ics_file()

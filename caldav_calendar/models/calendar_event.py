@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 import logging
-import re
 import uuid
 from datetime import datetime, timedelta
 
@@ -12,7 +11,6 @@ from odoo.tools import html2plaintext, plaintext2html
 
 _logger = logging.getLogger(__name__)
 
-RRULE_RE = re.compile(r'^RRULE:(.+)$', re.MULTILINE)
 
 # Fields whose change on an event means it needs to be (re-)pushed to CalDAV.
 CALDAV_SYNC_FIELDS = {
@@ -335,8 +333,13 @@ class CalendarEvent(models.Model):
             override_vevents = vevents[1:]
 
         master_vals, master_emails = self._caldav_vevent_to_vals(master_vevent)
-        rrule_match = RRULE_RE.search(ics_text)
-        rrule = rrule_match.group(1).strip() if rrule_match else False
+        # From the event itself, never the file as a whole: a file with a time
+        # zone starts with that zone's own rules ("first Sunday of November,
+        # every year", when the clocks change). Reading those turned every
+        # event made on a phone into a yearly series, made again on each sync
+        # (5.9 million of them by 2026-12-26).
+        rrule_prop = getattr(master_vevent, 'rrule', None)
+        rrule = (rrule_prop.value or '').strip() if rrule_prop else False
 
         exdates = []
         for exdate_prop in getattr(master_vevent, 'exdate_list', []):

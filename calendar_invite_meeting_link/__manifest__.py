@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Meeting Link in Calendar Invitations',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Productivity/Calendar',
     'summary': 'The video meeting link goes into the calendar file attached to invitations',
     'description': """

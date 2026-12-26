@@ -8,7 +8,7 @@ are already core Odoo dependencies - no extra pip install is required.
 """
 import logging
 import time
-from urllib.parse import urljoin, urlparse
+from urllib.parse import quote, unquote, urljoin, urlparse, urlsplit, urlunsplit
 from xml.sax.saxutils import escape as xml_escape
 
 import requests
@@ -85,6 +85,19 @@ def _raise_for_status(response):
 
 def _text(el):
     return el.text.strip() if el is not None and el.text else False
+
+
+def canonical_href(url):
+    """One spelling for each resource's address.
+
+    We make a new event's address from its UID, which holds an "@", and the
+    server lists the same event as "%40". Compared as text those are two
+    events: every full resync deleted a meeting just made in Odoo and made it
+    again without its video link (found live 2026-12-26).
+    """
+    parts = urlsplit(url)
+    path = '/'.join(quote(unquote(part), safe='') for part in parts.path.split('/'))
+    return urlunsplit(parts._replace(path=path))
 
 
 def _is_invalid_sync_token_error(response):
@@ -177,6 +190,9 @@ class CalDAVClient:
             data=body,
         )
         return etree.fromstring(response.content)
+
+    def _href(self, href):
+        return canonical_href(urljoin(self.base_url, href))
 
     # ------------------------------------------------------------------
     # Connectivity check
@@ -315,7 +331,7 @@ class CalDAVClient:
             deleted = '404' in status or '404' in propstat_status
             etag = _text(resp.find('.//d:getetag', NS))
             if href:
-                changes.append({'href': urljoin(self.base_url, href), 'etag': etag, 'deleted': deleted})
+                changes.append({'href': self._href(href), 'etag': etag, 'deleted': deleted})
         new_token = _text(root.find('d:sync-token', NS))
         return changes, new_token
 
@@ -339,7 +355,7 @@ class CalDAVClient:
             href = _text(resp.find('d:href', NS))
             etag = _text(resp.find('.//d:getetag', NS))
             if href:
-                events.append({'href': urljoin(self.base_url, href), 'etag': etag})
+                events.append({'href': self._href(href), 'etag': etag})
         return events
 
     def multiget(self, hrefs):
@@ -366,7 +382,7 @@ class CalDAVClient:
             etag = _text(resp.find('.//d:getetag', NS))
             data = _text(resp.find('.//c:calendar-data', NS))
             if href and data:
-                results.append({'href': urljoin(self.base_url, href), 'etag': etag, 'ics': data})
+                results.append({'href': self._href(href), 'etag': etag, 'ics': data})
         return results
 
     # ------------------------------------------------------------------
@@ -376,7 +392,9 @@ class CalDAVClient:
         """PUT an .ics resource. Returns the new ETag (may be False if the
         server doesn't return one, in which case the caller should re-fetch).
         """
-        url = href_or_uid if href_or_uid.startswith('http') else urljoin(self.calendar_url, f'{href_or_uid}.ics')
+        url = canonical_href(
+            href_or_uid if href_or_uid.startswith('http')
+            else urljoin(self.calendar_url, f"{quote(href_or_uid, safe='')}.ics"))
         headers = {'Content-Type': 'text/calendar; charset=utf-8'}
         if create:
             headers['If-None-Match'] = '*'

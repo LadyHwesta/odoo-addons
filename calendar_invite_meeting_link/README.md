@@ -15,3 +15,10 @@ link the same way to events it sends to calendar servers.
 
 Built 2026-12-06 at her request, after a video meeting on Meskis Works showed
 up in calendars without its link.
+
+## The link shown is the link saved
+
+The meeting form shows a video link before the meeting is saved. Odoo made a
+new one on saving, so a link copied from an unsaved meeting answered "not
+found" (found live 2026-12-26). `create` and `write` now keep the one shown,
+unless another meeting already has it.

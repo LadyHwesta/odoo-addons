@@ -260,3 +260,16 @@ against the migration script.
 - `migrations/19.0.2.0.0/post-migrate.py` - carries old single-account
   data forward into the new model on upgrade.
 - `wizard/` - "Discover Calendars" picker.
+
+## Syncing over and over (2026-12-26)
+
+- The repeat rule is read from the event, never from the file as a whole:
+  phones put the time zone's clock-change rules first, and reading those made
+  a yearly series of every event, again on each sync. The 19.0.2.8.0 upgrade
+  removes the copies.
+- When the server forgets our sync token we get a new one. Until then every
+  sync was a full one.
+- A full sync only fetches events whose ETag changed.
+- Addresses are compared in one spelling (`canonical_href`): "@" and "%40"
+  looked like two events, so a meeting just made in Odoo was deleted and made
+  again without its video link.
