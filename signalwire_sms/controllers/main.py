@@ -56,6 +56,5 @@ class SignalWireSmsController(http.Controller):
             message = request.env['signalwire.sms'].sudo().search(
                 [('sid', '=', sid), ('direction', '=', 'outbound')], limit=1)
             if message:
-                error = form.get('ErrorCode')
-                message.state = f'{status} ({error})' if error else status
+                message._set_delivery_status(status, form.get('ErrorCode'))
         return request.make_response('', status=204)

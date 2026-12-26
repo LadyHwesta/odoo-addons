@@ -166,3 +166,19 @@ elsewhere in this project (namecheap-style domains aside, this is the
 same Compatibility API surface `signalwire_voip` already exercises
 successfully for calls/numbers) - live-verify this the moment a real
 SMS-capable number exists.
+
+## Odoo's own texts
+
+Odoo has its own texting (`sms.sms`): the SMS button next to a phone number,
+and calendar, event, sales and stock messages. By default those go through
+Odoo's paid service. Settings -> General Settings -> Contacts -> Send SMS ->
+**Send Texts From** sends a company's texts from one of our numbers instead.
+It's set for each company; an empty one keeps using Odoo's service.
+
+- Anyone who replied STOP is skipped, and the chatter says so.
+- Delivery reports update the icon in the chatter, with the reason if the
+  carrier refused the text (30007 means it was filtered as spam).
+- `tools/sms_api.py` is the sender, and `sms.sms._split_by_api` chooses it.
+
+Numbers are turned into the `+17075550123` form before sending, so contacts
+can keep them written any way people like.

@@ -1,6 +1,20 @@
 # -*- coding: utf-8 -*-
+import re
+
 from odoo import _, models, fields
+from odoo.addons.phone_validation.tools import phone_validation
 from odoo.exceptions import UserError
+
+E164 = re.compile(r'\+[1-9]\d{6,14}')
+
+
+class OptedOutError(UserError):
+    """The contact replied STOP, so the text wasn't sent."""
+
+
+class TextNumberError(UserError):
+    """What we were asked to text isn't a phone number."""
+
 
 DEFAULT_STOP_REPLY = (
     "You have been unsubscribed and will no longer receive messages "
@@ -64,12 +78,35 @@ class SignalWirePhoneNumber(models.Model):
         if not digits:
             return self.env['res.partner']
         last_four = digits[-4:]
-        candidates = self.env['res.partner'].search([('phone', 'like', last_four)])
+        # sudo: a STOP counts even on a contact this user can't see, and on any
+        # of several contacts that share the number.
+        candidates = self.env['res.partner'].sudo().search([('phone', 'like', last_four)])
         return candidates.filtered(
             lambda p: ''.join(filter(str.isdigit, p.phone or ''))[-10:] == digits
-        )[:1]
+        ).sorted('sms_blocked', reverse=True)[:1]
 
-    def send_sms(self, to, body, log_body=None):
+    def _sms_e164(self, to, partner=None):
+        """``to`` the way the phone service needs it: "+17075550123".
+
+        Contacts hold numbers the way people write them, "(707) 555-0123",
+        which the phone service refuses with "To invalid format" (found live
+        2026-12-26). A number without a country code is taken to be in the
+        contact's country, else our own company's, else the US.
+        """
+        self.ensure_one()
+        to = (to or '').strip()
+        country = ((partner and partner.sudo().country_id) or self.company_id.country_id
+                   or self.env.company.country_id or self.env.ref('base.us'))
+        number = phone_validation.phone_format(
+            to, country.code, country.phone_code, force_format='E164', raise_exception=False) or ''
+        if not E164.fullmatch(number) and to.startswith('+'):
+            number = '+' + ''.join(filter(str.isdigit, to))
+        if not E164.fullmatch(number):
+            raise TextNumberError(_("%(number)s isn't a phone number we can text.",
+                                    number=to or _("(nothing)")))
+        return number
+
+    def send_sms(self, to, body, log_body=None, odoo_sms_uuid=None):
         """Send one SMS from this number - real money/usage the
         moment this succeeds, same caution as anything else in this
         project that spends real trial credit. Requires this number to
@@ -87,13 +124,18 @@ class SignalWirePhoneNumber(models.Model):
         ``log_body``, when given, is what gets stored and logged in the
         contact's chatter in place of ``body``: for one-time codes, which
         staff must never be able to read back.
+
+        ``odoo_sms_uuid`` marks one of Odoo's own texts (``sms.sms``): Odoo
+        already shows those on the record they're about, so they aren't
+        repeated on the contact, and delivery reports go back to them.
         """
         self.ensure_one()
         blocked = self._sms_blocked_partner(to)
         if blocked and blocked.sms_blocked:
-            raise UserError(_(
+            raise OptedOutError(_(
                 "%(partner)s has opted out of SMS (replied STOP) - "
                 "refusing to send.", partner=blocked.name))
+        to = self._sms_e164(to, blocked)
         client = self.subproject_id.server_id._get_client()
         extra = {}
         base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url') or ''
@@ -112,8 +154,9 @@ class SignalWirePhoneNumber(models.Model):
             'body': body if log_body is None else log_body,
             'sid': result.get('sid'),
             'state': result.get('status'),
+            'odoo_sms_uuid': odoo_sms_uuid,
         })
-        message._log_to_partner_chatter()
+        message._log_to_partner_chatter(post=not odoo_sms_uuid)
         return message
 
     def action_configure_inbound_sms(self):

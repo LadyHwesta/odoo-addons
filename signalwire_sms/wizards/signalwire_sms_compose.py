@@ -2,6 +2,8 @@
 from odoo import _, api, models, fields
 from odoo.exceptions import UserError
 
+from odoo.addons.signalwire_voip.models.signalwire_api import SignalWireAPIError
+
 
 class SignalWireSmsCompose(models.TransientModel):
     _name = 'signalwire.sms.compose'
@@ -22,8 +24,17 @@ class SignalWireSmsCompose(models.TransientModel):
             # customer - team messaging should send from "our own"
             # number(s), not one whose usage a customer is being
             # billed for.
-            default_number = self.env['signalwire.phone_number'].search(
-                [('subproject_id.partner_id', '=', False)], limit=1)
+            # The company's texting number if it has one, else one that's
+            # registered for texting: others can't send at all.
+            numbers = self.env['signalwire.phone_number'].search(
+                [('subproject_id.partner_id', '=', False)])
+            registered = numbers.filtered(
+                lambda n: n.campaign_assignment_state == 'approved'
+            ) if 'campaign_assignment_state' in numbers._fields else numbers.browse()
+            default_number = (
+                self.env.company.signalwire_sms_number_id & numbers
+                or registered
+                or numbers)[:1]
             values['phone_number_id'] = default_number.id
         return values
 
@@ -31,5 +42,8 @@ class SignalWireSmsCompose(models.TransientModel):
         self.ensure_one()
         if not self.phone_number_id:
             raise UserError(_("Choose which number to send from."))
-        self.phone_number_id.send_sms(self.to, self.body)
+        try:
+            self.phone_number_id.send_sms(self.to, self.body)
+        except SignalWireAPIError as exc:
+            raise UserError(_("The text wasn't sent. %(reason)s", reason=exc)) from exc
         return {'type': 'ir.actions.act_window_close'}

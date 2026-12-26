@@ -11,6 +11,8 @@ from odoo.addons.signalwire_voip.models.signalwire_api import SignalWireAPIError
 _logger = logging.getLogger(__name__)
 
 WEBHOOK_TIMEOUT = 10
+# The error code for a text the phone carrier filtered as spam.
+CARRIER_BLOCKED = '30007'
 
 # The standard CTIA-recognized keyword families for carrier-mandated
 # SMS compliance - matched case-insensitively against the whole
@@ -57,8 +59,31 @@ class SignalWireSms(models.Model):
                 f'Accounts/{subproject.account_sid}/Messages/{message.sid}.json')
             status, error = result.get('status'), result.get('error_code')
             if status:
-                message.state = f'{status} ({error})' if error else status
+                message._set_delivery_status(status, error)
         return True
+
+    def _set_delivery_status(self, status, error=None):
+        """Keep the phone service's report, and pass it on to the Odoo text
+        this was sent for, so its icon in the chatter tells the truth."""
+        self.ensure_one()
+        self.state = f'{status} ({error})' if error else status
+        if not self.odoo_sms_uuid:
+            return
+        tracker = self.env['sms.tracker'].sudo().search(
+            [('sms_uuid', '=', self.odoo_sms_uuid)], limit=1)
+        if not tracker:
+            return
+        if status == 'delivered':
+            tracker._action_update_from_sms_state('sent')
+        elif status in ('undelivered', 'failed'):
+            if str(error or '') == CARRIER_BLOCKED:
+                outcome, reason = 'rejected', _("The phone carrier blocked this text as possible spam.")
+            else:
+                outcome, reason = 'not_delivered', _("The phone carrier couldn't deliver this text.")
+            if error:
+                reason = f'{reason} ({error})'
+            tracker.with_context(
+                sms_known_failure_reason=reason)._action_update_from_provider_error(outcome)
 
     @api.depends('direction', 'from_number', 'to_number')
     def _compute_other_number(self):
@@ -75,6 +100,10 @@ class SignalWireSms(models.Model):
         'res.partner',
         help="Best-effort match against the other party's number - "
              "see _log_to_partner_chatter for how, and its limits.")
+    odoo_sms_uuid = fields.Char(
+        index='btree_not_null', readonly=True, copy=False,
+        help="The Odoo text this was sent for, when it was one of Odoo's own "
+             "(sms.sms), so delivery reports reach it.")
     webhook_status = fields.Char(
         readonly=True,
         help="Outcome of forwarding this message to the owning "
@@ -124,7 +153,7 @@ class SignalWireSms(models.Model):
                         'default_phone_number_id': self.phone_number_id.id},
         }
 
-    def _log_to_partner_chatter(self):
+    def _log_to_partner_chatter(self, post=True):
         """Best-effort match this message to a res.partner by the
         *other* party's number, and log it as a chatter message there.
         Matching is deliberately loose (last 10 digits, comparing
@@ -161,6 +190,8 @@ class SignalWireSms(models.Model):
             if not partner:
                 continue
             message.partner_id = partner
+            if not post:
+                continue
             label = _("SMS to %(number)s", number=other_number) if \
                 message.direction == 'outbound' else \
                 _("SMS from %(number)s", number=other_number)

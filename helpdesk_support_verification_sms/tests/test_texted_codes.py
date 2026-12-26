@@ -36,7 +36,7 @@ class TestTextedCodes(TransactionCase):
 
     def test_code_is_texted_and_verifies(self):
         sent = self._send()
-        self.assertEqual(sent['To'], '+1 (707) 555-0199')
+        self.assertEqual(sent['To'], '+17075550199')
         self.assertEqual(sent['From'], '+17075550100')
         code = re.search(r'code: (\d{6})\.', sent['Body']).group(1)
         self.assertTrue(self.ticket._verify_with_code(code))
@@ -45,7 +45,7 @@ class TestTextedCodes(TransactionCase):
     def test_the_code_is_not_kept_anywhere_readable(self):
         sent = self._send()
         code = re.search(r'code: (\d{6})\.', sent['Body']).group(1)
-        stored = self.env['signalwire.sms'].search([('to_number', '=', '+1 (707) 555-0199')])
+        stored = self.env['signalwire.sms'].search([('to_number', '=', '+17075550199')])
         self.assertTrue(stored)
         self.assertNotIn(code, stored.body)
         texts = ' '.join(filter(None, (self.ticket.message_ids | self.customer.message_ids).mapped('body')))

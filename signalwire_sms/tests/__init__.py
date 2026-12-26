@@ -4,3 +4,4 @@ from . import test_signalwire_phone_number
 from . import test_compose_wizard
 from . import test_inbound_controller
 from . import test_inbound_keywords
+from . import test_odoo_texts
