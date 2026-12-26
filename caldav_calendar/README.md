@@ -273,3 +273,6 @@ against the migration script.
 - Addresses are compared in one spelling (`canonical_href`): "@" and "%40"
   looked like two events, so a meeting just made in Odoo was deleted and made
   again without its video link.
+- Guests without an email address can't be sent to the server, so a pull
+  leaves them on the meeting. A guest already on it is kept over another
+  contact with the same address.

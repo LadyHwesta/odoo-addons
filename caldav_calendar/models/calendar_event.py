@@ -436,19 +436,29 @@ class CalendarEvent(models.Model):
         """Set the attendees from the emails in the remote copy.
 
         An email is matched to the calendar owner's own contact first, then
-        to a user's contact, and only then to any contact: one address is
+        to whoever is on the event already, then to a user's contact, and only
+        then to any contact: one address is
         often on several contacts (a person and their companies), and
         picking the wrong one took the owner off their own event, so it
         vanished from their Odoo calendar while staying on their phone. The
         owner always stays on events synced from their own calendar.
+
+        Guests without an email address stay too: they can't be sent to the
+        calendar server (_caldav_add_vevent), so their absence from its copy
+        says nothing (found live 2026-12-26).
         """
         self.ensure_one()
         Partner = self.env['res.partner']
         owner = self.caldav_account_id.user_id or self.user_id
         owner_emails = {e.lower() for e in (owner.partner_id.email, owner.login, owner.email) if e}
-        partners = owner.partner_id
+        invited = self.partner_ids
+        partners = owner.partner_id | invited.filtered(lambda p: not (p.email or '').strip())
         for email in emails:
             if email.lower() in owner_emails:
+                continue
+            already = invited.filtered(lambda p, email=email: (p.email or '').strip().lower() == email.lower())
+            if already:
+                partners |= already
                 continue
             user = self.env['res.users'].sudo().search(
                 ['|', ('email', '=ilike', email), ('login', '=ilike', email)], limit=1)

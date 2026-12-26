@@ -144,6 +144,47 @@ class TestSyncAgain(TransactionCase):
         self.assertEqual(event.videocall_location, link)
         self.assertEqual(self.env['calendar.event'].search_count([('name', '=', 'Video call')]), 1)
 
+    def _meeting_with(self, *partners):
+        """Made in Odoo, sent to the server, then saved again on the phone."""
+        me = self.env.user.partner_id
+        me.email = 'me@example.com'
+        event = self.env['calendar.event'].create({
+            'name': 'Meeting', 'start': self.start, 'stop': self.start + timedelta(hours=1),
+            'partner_ids': [(6, 0, (me | self.env['res.partner'].union(*partners)).ids)],
+            'caldav_account_id': self.account.id})
+        self.account._caldav_sync()
+        self._saved_again(event)
+        return event
+
+    def _saved_again(self, event, change=lambda ics: ics):
+        self.server.save(event.caldav_href, change(self.server.files[event.caldav_href][1]))
+        self.account._caldav_sync()
+
+    def test_a_guest_without_email_stays(self):
+        guest = self.env['res.partner'].create({'name': 'No Email', 'phone': '707-802-1234'})
+        event = self._meeting_with(guest)
+        self.assertIn(guest, event.partner_ids)
+        self.assertIn(guest, event.attendee_ids.partner_id)
+        self._saved_again(event)
+        self.assertIn(guest, event.partner_ids)
+
+    def test_the_contact_that_was_picked_stays(self):
+        """Not another one with the same address."""
+        others = self.env['res.partner'].create(
+            [{'name': 'AAA Company', 'email': 'shared@example.com'},
+             {'name': 'ZZZ Person', 'email': 'Shared@example.com'}])
+        for picked in others:
+            self.assertEqual(
+                self._meeting_with(picked).partner_ids - self.env.user.partner_id, picked)
+
+    def test_a_guest_taken_off_on_the_phone_goes(self):
+        guest = self.env['res.partner'].create({'name': 'Guest', 'email': 'guest@example.com'})
+        event = self._meeting_with(guest)
+        self.assertIn(guest, event.partner_ids)
+        self._saved_again(event, lambda ics: '\r\n'.join(
+            line for line in ics.replace('\r\n ', '').split('\r\n') if 'guest@example.com' not in line))
+        self.assertNotIn(guest, event.partner_ids)
+
     def test_one_address_however_its_written(self):
         self.assertEqual(canonical_href('https://dav.example/me@x.org/a b@c.ics'),
                          'https://dav.example/me%40x.org/a%20b%40c.ics')
