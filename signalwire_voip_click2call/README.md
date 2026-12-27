@@ -260,6 +260,14 @@ SIP.js's own source that each new call's session description handler
 reads that config fresh at setup time, so no `UserAgent`
 reconstruction is needed to pick up a new credential.
 
+**Every call waited the full 10 seconds (fixed 2026-12-27)**: the relay
+had gone away and its address was still filled in. SIP.js sends the call
+only when the browser has tried every route, so one dead server used up
+the whole timeout. The call now goes out 0.3 seconds after the route it
+needs is found: the relay's when a relay is set, else the public address.
+With no relay the wait is at most 3 seconds. A relay that is set but down
+still costs 10 seconds, so clear the TURN host when a relay is retired.
+
 **A third real bug, found on the very next live test**: with the
 credential-expiry bug fixed, the SDP *still* had no relay candidate at
 all - yet eturnal's own log showed the TURN allocation succeeding

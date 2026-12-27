@@ -94,7 +94,7 @@ patch(VoipAgent.prototype, {
             }
         }
         this.callAudio.srcObject = stream;
-        this.callAudio.play();
+        this._playCallAudio();
     },
     _onConsultationAccepted() {
         this.stopTone();

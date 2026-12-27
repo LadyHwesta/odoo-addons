@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'VoIP Click-to-Call',
-    'version': '19.0.4.24.0',
+    'version': '19.0.4.24.1',
     'category': 'Productivity/VOIP',
     'summary': 'An in-browser softphone, desk phones, call routing, voicemail and a receptionist panel',
     'description': """
@@ -78,6 +78,9 @@ Setup notes are in ``README.md``.
             'signalwire_voip_click2call/static/src/services/signalwire_presence_service.esm.js',
             'signalwire_voip_click2call/static/src/components/presence_systray/presence_systray.esm.js',
             'signalwire_voip_click2call/static/src/components/presence_systray/presence_systray.xml',
+        ],
+        'web.assets_unit_tests': [
+            'signalwire_voip_click2call/static/tests/**/*',
         ],
     },
     'installable': True,

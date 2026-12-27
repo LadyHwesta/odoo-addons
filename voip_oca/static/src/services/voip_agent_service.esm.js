@@ -139,7 +139,32 @@ export class VoipAgent {
         this.toneAudio.currentTime = 0;
         this.toneAudio.loop = true;
         this.toneAudio.src = this.voip.tones[tone];
-        this.toneAudio.play();
+        this._playAudio(this.toneAudio);
+    }
+    _playAudio(audio, onBlocked) {
+        /*
+            play() is rejected with an AbortError when the sound is stopped or
+            replaced before it has loaded. That is normal here (a call answered
+            or hung up right away), so it must not reach the user as an error.
+        */
+        const playing = audio.play();
+        return playing?.catch((error) => {
+            if (error.name === "AbortError") {
+                return;
+            }
+            console.warn("VoIP: a sound could not be played", error);
+            onBlocked?.(error);
+        });
+    }
+    _playCallAudio() {
+        return this._playAudio(this.callAudio, () =>
+            this.notification.add(
+                _t(
+                    "Your browser blocked the sound of this call. Allow this site to play sound, then call again."
+                ),
+                {type: "warning"}
+            )
+        );
     }
     stopTone() {
         this.toneAudio.pause();
@@ -216,7 +241,7 @@ export class VoipAgent {
             }
         }
         this.callAudio.srcObject = stream;
-        this.callAudio.play();
+        this._playCallAudio();
     }
     updateCallAudio() {
         if (this.session?.sessionDescriptionHandler) {
