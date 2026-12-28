@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 import re
 
+from markupsafe import Markup
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -33,6 +35,8 @@ class GigSongRequest(models.Model):
         string="Track", default='to_get', required=True)
     acquire_note = fields.Char(
         string="Why Not", help="Why you can't get it. The client sees this on their must-play list.")
+    store_id = fields.Many2one('gig.music.store', string="From Store", help="Where you got the track.")
+    store_links = fields.Html(compute='_compute_store_links', sanitize=False)
     gig_date = fields.Date(related='order_id.gig_date', string="Gig Date")
     requester_key = fields.Char(copy=False)
     sequence = fields.Integer(default=10)
@@ -43,8 +47,28 @@ class GigSongRequest(models.Model):
             banned = {song_key(r.song) for r in line.order_id.song_request_ids if r.kind == 'do_not_play'}
             line.on_do_not_play = line.kind == 'request' and song_key(line.song) in banned
 
+    @api.depends('song', 'artist')
+    def _compute_store_links(self):
+        stores = self.env['gig.music.store'].search([])
+        for line in self:
+            words = ' '.join(f"{line.artist or ''} {line.song or ''}".split())
+            line.store_links = Markup('<div class="d-flex flex-wrap gap-2">%s</div>') % Markup('').join(
+                Markup('<a class="btn btn-secondary" target="_blank" rel="noopener noreferrer" href="%s">%s '
+                       '<i class="fa fa-external-link"></i></a>') % (store._search_url(words), store.name)
+                for store in stores) if words else False
+
+    def action_find(self):
+        """Pick a store: each button opens its search for this song."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window', 'name': _("Find this song"),
+            'res_model': self._name, 'res_id': self.id, 'view_mode': 'form', 'target': 'new',
+            'views': [(self.env.ref('sale_gig_song_requests.gig_song_request_view_form_find').id, 'form')],
+        }
+
     def action_got_it(self):
         self.write({'acquire_state': 'got', 'acquire_note': False})
+        return {'type': 'ir.actions.act_window_close'} if self.env.context.get('from_find') else True
 
     def action_cant_get(self):
         """Ask why, then mark it: the note is shown to the client."""
@@ -63,7 +87,7 @@ class GigSongRequest(models.Model):
         return {'type': 'ir.actions.act_window_close'}
 
     def action_reset_acquire(self):
-        self.write({'acquire_state': 'to_get', 'acquire_note': False})
+        self.write({'acquire_state': 'to_get', 'acquire_note': False, 'store_id': False})
 
     def action_played(self):
         self.state = 'played'

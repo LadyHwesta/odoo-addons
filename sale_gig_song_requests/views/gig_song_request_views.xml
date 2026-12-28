@@ -76,6 +76,9 @@
                 <field name="acquire_state" widget="badge" decoration-success="acquire_state == 'got'"
                        decoration-warning="acquire_state == 'unavailable'"/>
                 <field name="acquire_note" optional="show"/>
+                <field name="store_id" optional="show"/>
+                <button name="action_find" type="object" string="Find it" icon="fa-search"
+                        invisible="acquire_state == 'got'"/>
                 <button name="action_got_it" type="object" string="Got it" icon="fa-check"
                         invisible="acquire_state == 'got'"/>
                 <button name="action_cant_get" type="object" string="Can't get" icon="fa-ban"
@@ -83,6 +86,32 @@
                 <button name="action_reset_acquire" type="object" string="Undo" icon="fa-undo"
                         invisible="acquire_state == 'to_get'"/>
             </list>
+        </field>
+    </record>
+
+    <record id="gig_song_request_view_form_find" model="ir.ui.view">
+        <field name="name">gig.song.request.form.find</field>
+        <field name="model">gig.song.request</field>
+        <field name="priority">31</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="song"/>
+                    <field name="artist"/>
+                </group>
+                <p class="text-muted">Each button opens that store's search in a new tab. Fix the song or artist
+                    here if a guest misspelled it, and the links follow.</p>
+                <field name="store_links" nolabel="1" readonly="1"/>
+                <group class="mt-3">
+                    <field name="store_id" string="Got It From" options="{'no_create': True, 'no_open': True}"/>
+                </group>
+                <footer>
+                    <button name="action_got_it" type="object" string="Got It" class="btn-primary"
+                            context="{'from_find': True}"/>
+                    <button name="action_cant_get" type="object" string="Can't Get"/>
+                    <button special="save" string="Close"/>
+                </footer>
+            </form>
         </field>
     </record>
 

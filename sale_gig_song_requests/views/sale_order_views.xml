@@ -34,6 +34,8 @@
                                            decoration-warning="acquire_state == 'unavailable'"/>
                                     <field name="acquire_note" optional="hide"/>
                                     <field name="state" column_invisible="1"/>
+                                    <button name="action_find" type="object" icon="fa-search" title="Find it"
+                                            invisible="acquire_state == 'got'"/>
                                     <button name="action_played" type="object" icon="fa-check" title="Played"
                                             invisible="state == 'played'"/>
                                 </list>
@@ -62,6 +64,8 @@
                                    decoration-success="acquire_state == 'got'"
                                    decoration-warning="acquire_state == 'unavailable'"/>
                             <field name="state" widget="badge" decoration-success="state == 'played'" readonly="1"/>
+                            <button name="action_find" type="object" icon="fa-search" title="Find it"
+                                    invisible="acquire_state == 'got'"/>
                             <button name="action_played" type="object" icon="fa-check" title="Played"
                                     invisible="state != 'new'"/>
                             <button name="action_skipped" type="object" icon="fa-times" title="Skip"

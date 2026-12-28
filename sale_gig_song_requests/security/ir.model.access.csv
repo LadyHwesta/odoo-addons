@@ -1,2 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_gig_song_request_salesman,gig.song.request salesman,model_gig_song_request,sales_team.group_sale_salesman,1,1,1,1
+access_gig_music_store_salesman,gig.music.store salesman,model_gig_music_store,sales_team.group_sale_salesman,1,0,0,0
+access_gig_music_store_manager,gig.music.store manager,model_gig_music_store,sales_team.group_sale_manager,1,1,1,1

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gig_music_store_view_list" model="ir.ui.view">
+        <field name="name">gig.music.store.list</field>
+        <field name="model">gig.music.store</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="url" placeholder="https://store.example/search?q={song}"/>
+                <field name="active" widget="boolean_toggle"/>
+                <button name="action_try" type="object" string="Try" icon="fa-external-link"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_gig_music_store" model="ir.actions.act_window">
+        <field name="name">Music Stores</field>
+        <field name="res_model">gig.music.store</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a store to look for songs on</p>
+            <p>Search on its site, copy the address, and put {song} where your search words are.</p>
+        </field>
+    </record>
+    <menuitem id="menu_gig_music_store" name="Music Stores" parent="sale.menu_sale_config"
+              action="action_gig_music_store" sequence="90" groups="sales_team.group_sale_manager"/>
+</odoo>

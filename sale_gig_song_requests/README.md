@@ -34,6 +34,15 @@ requests for upcoming gigs that you don't have yet, grouped by gig. Mark each
 version exists"). The client sees that note on their must-play list, so they
 can choose another song. **Undo** puts a song back on the list.
 
+**Find it** (on Songs to Get and the gig's Music tab) shows a button per music
+store. Each opens that store's own search page with the artist and song
+filled in, in your browser, so your account and cart are there. Fix a
+misspelled title first and the links follow. Note where you got it, then Got
+It. Edit the stores in **Sales > Configuration > Music Stores**: add one by
+searching on its site, copying the address and putting `{song}` where the
+search words are; **Try** opens it. (Stores don't offer their search to other
+software, and most block it, so results can't be listed inside Odoo.)
+
 ## Gig Sheet
 
 The song request card prints as the last page of the gig's **Gig Sheet**

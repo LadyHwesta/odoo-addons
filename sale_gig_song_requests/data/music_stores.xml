@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="music_store_beatport" model="gig.music.store">
+        <field name="name">Beatport</field>
+        <field name="url">https://www.beatport.com/search?q={song}</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="music_store_traxsource" model="gig.music.store">
+        <field name="name">Traxsource</field>
+        <field name="url">https://www.traxsource.com/search?term={song}</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="music_store_qobuz" model="gig.music.store">
+        <field name="name">Qobuz</field>
+        <field name="url">https://www.qobuz.com/us-en/search/tracks/{song}</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="music_store_bandcamp" model="gig.music.store">
+        <field name="name">Bandcamp</field>
+        <field name="url">https://bandcamp.com/search?q={song}&amp;item_type=t</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="music_store_soundcloud" model="gig.music.store">
+        <field name="name">SoundCloud</field>
+        <field name="url">https://soundcloud.com/search/sounds?q={song}</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="music_store_7digital" model="gig.music.store">
+        <field name="name">7digital</field>
+        <field name="url">https://us.7digital.com/search?q={song}</field>
+        <field name="sequence">60</field>
+    </record>
+</odoo>
