@@ -49,6 +49,10 @@ class SocialAccount(models.Model):
     )
     instagram_app_secret = fields.Char(groups="base.group_system")
 
+    def _instagram_graph_url(self):
+        """Where the calls for this account go."""
+        return f"{_URL_GRAPH}{_GRAPH_VERSION}"
+
     def _instagram_redirect_uri(self):
         return urljoin(self.get_base_url(), "/social_instagram/callback")
 
@@ -252,7 +256,7 @@ class SocialAccount(models.Model):
     def _get_instagram_profile(self, access_token):
         """Return the profile of the user the access token belongs to."""
         response = requests.get(
-            f"{_URL_GRAPH}{_GRAPH_VERSION}/me",
+            f"{self._instagram_graph_url()}/me",
             params={
                 "fields": (
                     "id,username,account_type,profile_picture_url,followers_count"
@@ -340,7 +344,7 @@ class SocialAccount(models.Model):
         access_token = self.sudo().instagram_access_token
         if not access_token:
             return imported
-        url = f"{_URL_GRAPH}{_GRAPH_VERSION}/{self.sudo().instagram_account_id}/media"
+        url = f"{self._instagram_graph_url()}/{self.sudo().instagram_account_id}/media"
         params = {
             "access_token": access_token,
             "fields": (
@@ -473,7 +477,7 @@ class SocialAccount(models.Model):
     def _instagram_children(self, remote_ref, access_token):
         """Return the children of a carousel publication, following pages."""
         children = []
-        url = f"{_URL_GRAPH}{_GRAPH_VERSION}/{remote_ref}/children"
+        url = f"{self._instagram_graph_url()}/{remote_ref}/children"
         params = {
             "access_token": access_token,
             "fields": "id,media_type,media_url,thumbnail_url",
@@ -580,7 +584,7 @@ class SocialAccount(models.Model):
         images = post_account.post_id.image_ids
         if not images:
             raise UserError(self.env._("Instagram posts require at least one image."))
-        endpoint = f"{_URL_GRAPH}{_GRAPH_VERSION}/{self.sudo().instagram_account_id}"
+        endpoint = f"{self._instagram_graph_url()}/{self.sudo().instagram_account_id}"
         media_url = f"{endpoint}/media"
         session = requests.Session()
 
@@ -635,7 +639,7 @@ class SocialAccount(models.Model):
     def _post_instagram_reel(self, post_account):
         """Create and publish a reel with the video of the post."""
         video = post_account.post_id.video_ids[0]
-        endpoint = f"{_URL_GRAPH}{_GRAPH_VERSION}/{self.sudo().instagram_account_id}"
+        endpoint = f"{self._instagram_graph_url()}/{self.sudo().instagram_account_id}"
         media_response = requests.post(
             f"{endpoint}/media",
             data={
@@ -663,7 +667,7 @@ class SocialAccount(models.Model):
         """Poll the container until it is processed by Instagram."""
         for _attempt in range(_STATUS_CONTAINER_POLL_ATTEMPTS):
             status_response = requests.get(
-                f"{_URL_GRAPH}{_GRAPH_VERSION}/{container_id}",
+                f"{self._instagram_graph_url()}/{container_id}",
                 params={
                     "access_token": self.sudo().instagram_access_token,
                     "fields": "status_code",
@@ -693,7 +697,7 @@ class SocialAccount(models.Model):
 
     def _publish_instagram_container(self, container_id):
         publish_response = requests.post(
-            f"{_URL_GRAPH}{_GRAPH_VERSION}/{self.sudo().instagram_account_id}/media_publish",
+            f"{self._instagram_graph_url()}/{self.sudo().instagram_account_id}/media_publish",
             data={
                 "access_token": self.sudo().instagram_access_token,
                 "creation_id": container_id,
@@ -737,7 +741,7 @@ class SocialAccount(models.Model):
         read_on = fields.Datetime.now()
         for line in post_accounts:
             response = requests.get(
-                f"{_URL_GRAPH}{_GRAPH_VERSION}/{line.remote_ref}",
+                f"{self._instagram_graph_url()}/{line.remote_ref}",
                 params={
                     "access_token": access_token,
                     "fields": "like_count,comments_count",

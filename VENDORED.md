@@ -227,7 +227,7 @@ Source: <https://github.com/OCA/social>
 | --- | --- | --- |
 | `social_media_base` | `19.0` @ `6b83090` + [PR 1975](https://github.com/OCA/social/pull/1975) @ `21b00e7` | **verbatim, with an unmerged change.** AGPL-3. Accounts, scheduled posts, dashboard. |
 | `social_media_facebook` | [PR 1976](https://github.com/OCA/social/pull/1976) @ `406d9b4` | **verbatim, unmerged draft.** AGPL-3. |
-| `social_media_instagram` | [PR 1977](https://github.com/OCA/social/pull/1977) @ `73430b0` | **verbatim, unmerged draft.** AGPL-3. |
+| `social_media_instagram` | [PR 1977](https://github.com/OCA/social/pull/1977) @ `73430b0` | **unmerged draft, one local change.** AGPL-3. The address of Meta's API comes from a method, `social.account._instagram_graph_url()`, instead of a constant, so `social_media_instagram_unified` can answer another one. Make the same change again after an update, unless upstream supports Unified login by then. |
 
 Taken 2026-12-28 because Odoo CE can't post to social media at all (`social` is
 Enterprise-only). Replace them with the released versions once those pull requests

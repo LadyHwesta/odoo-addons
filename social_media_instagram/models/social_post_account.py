@@ -7,8 +7,6 @@ import requests
 
 from odoo import models
 
-from ..social_instagram_utils import _GRAPH_VERSION, _URL_GRAPH
-
 _logger = logging.getLogger(__name__)
 
 # The comments endpoint paginates at 100 per page; the pass stops after this
@@ -63,7 +61,7 @@ class SocialPostAccount(models.Model):
             return super().get_comments()
         try:
             comments = []
-            url = f"{_URL_GRAPH}{_GRAPH_VERSION}/{self.remote_ref}/comments"
+            url = f"{self.account_id._instagram_graph_url()}/{self.remote_ref}/comments"
             params = {
                 "access_token": self.account_id.sudo().instagram_access_token,
                 "fields": "id,text,timestamp,username",
@@ -102,7 +100,7 @@ class SocialPostAccount(models.Model):
             return super().create_comment(post_data)
         try:
             response = requests.post(
-                f"{_URL_GRAPH}{_GRAPH_VERSION}/{self.remote_ref}/comments",
+                f"{self.account_id._instagram_graph_url()}/{self.remote_ref}/comments",
                 data={
                     "access_token": self.account_id.sudo().instagram_access_token,
                     "message": post_data.get("body", ""),
@@ -122,7 +120,7 @@ class SocialPostAccount(models.Model):
             return super().delete_comment(comment_id)
         try:
             response = requests.delete(
-                f"{_URL_GRAPH}{_GRAPH_VERSION}/{comment_id}",
+                f"{self.account_id._instagram_graph_url()}/{comment_id}",
                 params={"access_token": self.account_id.sudo().instagram_access_token},
                 timeout=30,
             )

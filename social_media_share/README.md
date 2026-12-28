@@ -27,7 +27,8 @@ Private gigs can't be shared: they can't be published.
   who manages the Page and the Instagram account. Redirect addresses:
   `https://<your Odoo>/social_facebook/callback` and `/social_instagram/callback`.
   Switch the app to **Live**, or the public won't see its posts. Instagram has to
-  be a Business or Creator account.
+  be a Business or Creator account. New apps connect Instagram through Unified login:
+  see `social_media_instagram_unified`.
 
 Facebook and Instagram fetch pictures from this Odoo, so it has to be reachable
 from the internet. Instagram always needs a picture.
