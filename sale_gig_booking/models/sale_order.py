@@ -27,6 +27,10 @@ class SaleOrder(models.Model):
     gig_load_in_notes = fields.Text(
         string="Load-in Notes", help="Parking, entrance, stairs or lift, power, curfew...")
     gig_timeline_ids = fields.One2many('gig.timeline.line', 'order_id', string="Timeline", copy=True)
+    gig_event_private = fields.Boolean(related='gig_event_id.gig_private', string="Private Event")
+    gig_on_event = fields.Boolean(
+        compute='_compute_gig_on_event',
+        help="The timeline, gear and music are on the event, so the order doesn't show them.")
     # This gig's own terms: they start from the company's settings and can be
     # changed on the quote for this gig only.
     gig_min_hours = fields.Float(
@@ -40,6 +44,16 @@ class SaleOrder(models.Model):
     def _compute_is_gig(self):
         for order in self:
             order.is_gig = bool(order.gig_date)
+
+    @api.depends('gig_event_id.gig_order_ids.state')
+    @api.depends_context('uid')
+    def _compute_gig_on_event(self):
+        """Only for people who can open the event, and only for the order
+        the event shows: nobody loses sight of a gig's timeline."""
+        can_open = self.env['event.event'].has_access('write')
+        for order in self:
+            order.gig_on_event = bool(
+                can_open and order.gig_event_id and order.gig_event_id.gig_order_id == order._origin)
 
     @api.depends('company_id')
     def _compute_gig_terms(self):
@@ -69,8 +83,36 @@ class SaleOrder(models.Model):
                     'mail.mail_activity_data_warning', user_id=order.user_id.id or self.env.uid,
                     summary=_("Double booking"), note=order.gig_conflict_summary)
         result = super().action_confirm()
+        # Booked again after a cancellation: its private event is back on.
+        self._gig_private_events().filtered(
+            lambda e: e.kanban_state == 'cancel').write({'kanban_state': 'normal'})
         self._gig_booked_todos()
         return result
+
+    def write(self, vals):
+        """The event follows the gig when its date or times change, unless
+        the event has times of its own (a festival you play one night of)."""
+        follow = self.browse()
+        if {'gig_date', 'gig_start_hour', 'gig_end_hour'} & set(vals):
+            follow = self.filtered(lambda o: o.gig_event_id and o.gig_start and (
+                o.gig_event_id.date_begin, o.gig_event_id.date_end) == (o.gig_start, o.gig_end))
+        result = super().write(vals)
+        for order in follow.filtered(lambda o: o.gig_start and o.gig_end):
+            event = order.gig_event_id.sudo()
+            if (event.date_begin, event.date_end) != (order.gig_start, order.gig_end):
+                event.write({'date_begin': order.gig_start, 'date_end': order.gig_end})
+        return result
+
+    def _action_cancel(self):
+        """A private event is only there to run the gig: it's off too, and no
+        longer blocks the date."""
+        result = super()._action_cancel()
+        self._gig_private_events().filtered(
+            lambda e: e.kanban_state != 'cancel').write({'kanban_state': 'cancel'})
+        return result
+
+    def _gig_private_events(self):
+        return self.gig_event_id.sudo().filtered('gig_private')
 
     def action_confirm_gig_anyway(self):
         return self.with_context(gig_conflict_ok=True).action_confirm()
@@ -82,10 +124,63 @@ class SaleOrder(models.Model):
         self.ensure_one()
         if not self.gig_event_id:
             self.gig_event_id = self.env['event.event'].create(self._gig_event_vals())
+        elif self.gig_event_id.gig_private:
+            self._gig_open_up_event()
+        return self.action_view_gig_event()
+
+    def action_create_gig_event(self):
+        """An event only you see, to run the gig from: its timeline, gear and
+        music. Promote It can turn it into a public one later."""
+        self.ensure_one()
+        if self.state != 'sale' or not self.is_gig:
+            raise UserError(_("Book the gig first, then create its event."))
+        if not self.gig_event_id:
+            self.gig_event_id = self.env['event.event'].create(self._gig_private_event_vals())
+        return self.action_view_gig_event()
+
+    def action_view_gig_event(self):
+        self.ensure_one()
         return {
             'type': 'ir.actions.act_window', 'res_model': 'event.event',
             'res_id': self.gig_event_id.id, 'view_mode': 'form', 'target': 'current',
         }
+
+    def action_print_gig_sheet(self):
+        return self.env.ref('sale_gig_booking.action_report_gig_load_in').report_action(self)
+
+    def _gig_private_name(self):
+        """"Wedding: Maya & Jordan". Names the client, so it's replaced when
+        the event is promoted."""
+        kind = dict(self._fields['gig_type']._description_selection(self.env)).get(self.gig_type) or _("Gig")
+        return _("%(kind)s: %(client)s", kind=kind, client=self.partner_id.name)
+
+    def _gig_private_event_vals(self):
+        self.ensure_one()
+        venue = self._gig_venue_partner()
+        return {
+            'name': self._gig_private_name(), 'gig_private': True,
+            'is_appearance': True, 'appearance_entry': 'free',
+            'appearance_host_id': self.partner_id.commercial_partner_id.id,
+            'address_id': venue.id, 'date_begin': self.gig_start, 'date_end': self.gig_end,
+            'date_tz': self.company_id._gig_tz(), 'company_id': self.company_id.id,
+            'user_id': self.user_id.id or self.env.uid, 'website_published': False,
+        }
+
+    def _gig_open_up_event(self):
+        """Promote a private event: filled in like a new one, still not
+        published, keeping what was typed on it."""
+        self.ensure_one()
+        event, vals = self.gig_event_id, self._gig_event_vals()
+        for name in ('date_begin', 'date_end', 'website_published'):
+            vals.pop(name, None)
+        for name in ('address_id', 'subtitle', 'website_cover_image'):
+            if event[name]:
+                vals.pop(name, None)
+        if not is_html_empty(event.description):
+            vals.pop('description', None)
+        if event.name != self._gig_private_name():
+            vals.pop('name', None)
+        event.write(dict(vals, gig_private=False))
 
     def _gig_press_kit(self):
         """The press kit of this gig's website (or the company's only

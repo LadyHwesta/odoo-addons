@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Gig Bookings',
-    'version': '19.0.1.6.0',
+    'version': '19.0.1.7.0',
     'category': 'Sales/Sales',
     'summary': "Booking requests for performers: gig details, quote with e-sign and deposit, double-booking check",
     'description': """
@@ -26,7 +26,9 @@ never booked twice. A calendar shows every booked date.
         'data/ir_model_data.xml',
         'data/ir_cron.xml',
         'views/crm_lead_views.xml',
+        'views/gig_timeline_line_views.xml',
         'views/sale_order_views.xml',
+        'views/event_event_views.xml',
         'views/product_template_views.xml',
         'views/gig_booking_slot_views.xml',
         'views/res_config_settings_views.xml',

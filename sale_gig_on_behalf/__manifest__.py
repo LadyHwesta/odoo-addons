@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Gigs on Behalf of an Organization',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Sales/Sales',
     'summary': "Run an event for another organization: hold their ticket money, take out costs and your fee, pay them the rest",
     'description': """

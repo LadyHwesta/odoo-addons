@@ -126,6 +126,17 @@ class EventEvent(models.Model):
         return arch, view
 
     @api.model
+    def _appearance_form_pages(self):
+        """The tabs an appearance keeps. Hook: add the names of tabs about
+        performing at the event rather than running it."""
+        return APPEARANCE_FORM_PAGES
+
+    @api.model
+    def _appearance_form_buttons(self):
+        """The smart buttons an appearance keeps, by name. Hook, as above."""
+        return set()
+
+    @api.model
     def _appearance_hide_unused(self, arch):
         """Hide what only matters when we run the event ourselves, whatever
         module added it: the tabs, the smart buttons (attendees, sales, ...)
@@ -137,12 +148,14 @@ class EventEvent(models.Model):
             node.set('invisible', f"({current}) or is_appearance"
                      if current and current not in ('0', 'False', 'false') else 'is_appearance')
 
+        pages = self._appearance_form_pages()
         for page in arch.xpath("//sheet/notebook/page"):
-            if page.get('name') not in APPEARANCE_FORM_PAGES:
+            if page.get('name') not in pages:
                 hide(page)
         for button in arch.xpath("//div[@name='button_box']/*"):
             # Keep "Go to Website": the public page is the point of an appearance.
-            if button.get('widget') != 'website_redirect_button':
+            if button.get('widget') != 'website_redirect_button' \
+                    and button.get('name') not in self._appearance_form_buttons():
                 hide(button)
         for name in APPEARANCE_HIDDEN_FIELDS:
             for node in arch.xpath(f"//field[@name='{name}'] | //label[@for='{name}']"):

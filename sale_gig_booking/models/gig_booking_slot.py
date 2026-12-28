@@ -26,7 +26,7 @@ class GigBookingSlot(models.Model):
                 SELECT so.id * 2 AS id,
                        COALESCE(so.venue_name, p.name) || ' (' || so.name || ')' AS name,
                        so.gig_start AS start, so.gig_end AS stop, 'gig' AS kind,
-                       so.id AS order_id, NULL::integer AS event_id, so.company_id
+                       so.id AS order_id, so.gig_event_id AS event_id, so.company_id
                   FROM sale_order so JOIN res_partner p ON p.id = so.partner_id
                  WHERE so.state = 'sale' AND so.gig_start IS NOT NULL
                 UNION ALL

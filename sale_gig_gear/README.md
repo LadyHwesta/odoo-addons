@@ -21,7 +21,8 @@ Needs **Gig Bookings** (`sale_gig_booking`).
 - Tick **packed** as things go in the van: "5 of 12 packed". **Untick All**
   starts over.
 - A gig needing more of something than you own is flagged in red.
-- **Print > Load-in Sheet** lists the gear by category, with boxes to tick.
+- Once the gig has an event, the **Gear** tab is on the event instead.
+- **Print > Gig Sheet** lists the gear by category, with boxes to tick.
 
 ## Access
 

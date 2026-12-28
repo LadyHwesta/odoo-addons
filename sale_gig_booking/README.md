@@ -79,6 +79,27 @@ the timeline and the load-in notes. Gig Gear Checklist (`sale_gig_gear`)
 adds the gear checklist, and Gig Song Requests (`sale_gig_song_requests`)
 adds the song request card as the last page.
 
+## Running the gig from its event
+
+Once a gig is booked, it can have an event, and everything for the day is
+there: the **Gig** (load-in, contact, notes), **Timeline**, **Gear** and
+**Music** tabs, the Gig Sheet, and a **Booking** button back to the order.
+
+- **Create Event** (on a booked gig) makes a **private** event, "Wedding: Maya
+  & Jordan". It can't be published by accident. Cancelling the gig cancels it,
+  so it doesn't block the date.
+- **Promote It** makes a public appearance, or turns the private event into
+  one: it gets a public name and the press kit's text, and keeps what you typed.
+
+The gig keeps the information and the event shows it (related fields), so
+the order, the client's portal and the event always agree. The order shows
+those tabs until there's an event, then hides them, but only from people who
+can edit events. Without sales access, the event shows no booking.
+
+The date and times are part of what the client agreed to, so they're changed
+on the order. The event follows, unless it has times of its own (a festival
+you play one night of); times that don't fit the event are flagged.
+
 ## Hourly packages and booking to-dos
 
 A product's **Gigs** tab:

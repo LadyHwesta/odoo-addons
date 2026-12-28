@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The gig on its event: everything for the day, so nobody has to go
+         back to the order for it. The gear and song modules add their tabs. -->
+    <record id="view_event_form_gig" model="ir.ui.view">
+        <field name="name">event.event.form.gig</field>
+        <field name="model">event.event</field>
+        <field name="inherit_id" ref="website_event_appearance.view_event_form_appearance"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="gig_private" invisible="1"/>
+                <field name="gig_order_id" invisible="1"/>
+                <button name="action_print_gig_sheet" type="object" string="Gig Sheet" icon="fa-print"
+                        invisible="not gig_order_id" groups="sales_team.group_sale_salesman"/>
+                <button name="action_promote_gig" type="object" string="Promote It"
+                        invisible="not gig_private or not gig_order_id" groups="sales_team.group_sale_salesman"
+                        help="Make this a public appearance, filled in from the gig and your press kit. You publish it when it's ready."/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_gig_order" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                        invisible="not gig_order_id" groups="sales_team.group_sale_salesman">
+                    <div class="o_stat_info"><span class="o_stat_text">Booking</span></div>
+                </button>
+            </xpath>
+            <xpath expr="//div[@name='website_publish_toggle']" position="attributes">
+                <attribute name="invisible">gig_private</attribute>
+            </xpath>
+            <xpath expr="//div[@name='website_publish_toggle']" position="after">
+                <div class="text-muted mt-1" invisible="not gig_private">
+                    <i class="fa fa-lock me-1"/>Private: only you and your team see this.
+                </div>
+            </xpath>
+            <xpath expr="//label[@for='website_visibility']" position="attributes">
+                <attribute name="invisible">gig_private</attribute>
+            </xpath>
+            <xpath expr="//field[@name='website_visibility']/../.." position="attributes">
+                <attribute name="invisible">gig_private</attribute>
+            </xpath>
+            <xpath expr="//div[@name='button_box']//*[@widget='website_redirect_button']" position="attributes">
+                <attribute name="invisible">gig_private</attribute>
+            </xpath>
+            <xpath expr="//page[@name='appearance']" position="attributes">
+                <attribute name="invisible">not is_appearance or gig_private</attribute>
+            </xpath>
+            <xpath expr="//page[@name='website_page']" position="attributes">
+                <attribute name="invisible">gig_private</attribute>
+            </xpath>
+            <xpath expr="//page[@name='website_page']" position="before">
+                <page string="Gig" name="gig" invisible="not gig_order_id" groups="sales_team.group_sale_salesman">
+                    <field name="gig_outside_event" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="not gig_outside_event">
+                        The booking's date and times below don't fit this event's. Check which is right.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="gig_client_id"/>
+                            <field name="gig_date"/>
+                            <field name="gig_load_in_hour" widget="float_time"/>
+                            <field name="gig_start_hour" string="Start" widget="float_time"/>
+                            <field name="gig_end_hour" string="End" widget="float_time"/>
+                            <div class="text-muted small" colspan="2">The date and times are part of what the
+                                client agreed to, so they're changed on the
+                                <button name="action_view_gig_order" type="object" string="booking"
+                                        class="btn-link p-0 align-baseline"/>.</div>
+                        </group>
+                        <group>
+                            <field name="gig_type"/>
+                            <field name="gig_setting"/>
+                            <field name="gig_guest_count"/>
+                            <field name="gig_contact_name"/>
+                            <field name="gig_contact_phone" widget="phone"/>
+                            <field name="gig_load_in_notes"
+                                   placeholder="Parking, entrance, stairs or lift, power, curfew..."/>
+                        </group>
+                    </group>
+                </page>
+                <page string="Timeline" name="gig_timeline" invisible="not gig_order_id"
+                      groups="sales_team.group_sale_salesman">
+                    <p class="text-muted">The moments of the event, in order. The client can add to it from their
+                        portal until the gig starts.</p>
+                    <field name="gig_timeline_ids"
+                           context="{'list_view_ref': 'sale_gig_booking.gig_timeline_line_view_list_gig'}"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_event_search_gig" model="ir.ui.view">
+        <field name="name">event.event.search.gig</field>
+        <field name="model">event.event</field>
+        <field name="inherit_id" ref="website_event_appearance.view_event_search_appearance"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='own_events']" position="after">
+                <filter name="private_gigs" string="Private Gigs" domain="[('gig_private', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

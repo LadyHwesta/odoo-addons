@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Gig Gear Checklist',
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.1.0',
     'category': 'Sales/Sales',
     'summary': "Your gear list, default gear per package, and a packing checklist on every gig",
     'description': """
@@ -23,7 +23,9 @@ list with boxes to tick on the day.
         'security/ir.model.access.csv',
         'views/gig_gear_views.xml',
         'views/product_template_views.xml',
+        'views/gig_gear_line_views.xml',
         'views/sale_order_views.xml',
+        'views/event_event_views.xml',
         'report/gig_load_in_report.xml',
     ],
     'installable': True,

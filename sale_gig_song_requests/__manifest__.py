@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Gig Song Requests',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'category': 'Sales/Sales',
     'summary': "Guests request songs from a QR code; clients set must-play and do-not-play lists in their portal",
     'description': """
@@ -26,7 +26,9 @@ looks a song up on the music stores you use.
         'data/music_stores.xml',
         'views/gig_song_request_views.xml',
         'views/gig_music_store_views.xml',
+        'views/gig_song_lists.xml',
         'views/sale_order_views.xml',
+        'views/event_event_views.xml',
         'views/website_templates.xml',
         'views/portal_templates.xml',
         'report/song_request_reports.xml',

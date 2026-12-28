@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The packing checklist, shared by the order and its event. -->
+    <record id="gig_gear_line_view_list_gig" model="ir.ui.view">
+        <field name="name">gig.gear.line.list.gig</field>
+        <field name="model">gig.gear.line</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-muted="packed" decoration-danger="short and not packed">
+                <field name="sequence" widget="handle"/>
+                <field name="packed" widget="boolean_toggle" nolabel="1"/>
+                <field name="gear_id"/>
+                <field name="category" optional="show"/>
+                <field name="quantity"/>
+                <field name="owned" optional="hide"/>
+                <field name="short" column_invisible="1"/>
+                <field name="note" optional="show"/>
+            </list>
+        </field>
+    </record>
+</odoo>

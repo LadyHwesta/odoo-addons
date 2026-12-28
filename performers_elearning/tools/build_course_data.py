@@ -120,6 +120,11 @@ BOOKINGS = ('channel_bookings', "Bookings: From Request to Gig Day",
             shot(M, 'timeline_tab.png', "A gig's timeline", "a wedding's timeline."),
             p("Clients add to it themselves from their order in the customer portal (<strong>Your event "
               "timeline</strong>) until the gig starts; their moments are marked <strong>From Client</strong>."),
+            callout('fa-calendar', "Run the gig from its event", "On a booked gig, <strong>Create Event</strong> "
+                    "makes a private event that never shows on your website. The <strong>Timeline</strong>, "
+                    "<strong>Gear</strong> and <strong>Music</strong> tabs, load-in details and Gig Sheet are "
+                    "there from then on, and the order keeps the quote and terms. <strong>Promote It</strong> "
+                    "does the same with a public event, or makes a private one public later."),
         ])),
         ("The Gig Sheet", ''.join([
             p("The <strong>Gig</strong> tab also takes the load-in time, the on-site contact and load-in notes "

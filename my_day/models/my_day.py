@@ -710,6 +710,9 @@ class MyDay(models.AbstractModel):
         if Order is not None and 'is_gig' in Order._fields:
             gig_domain = [('is_gig', '=', True), ('state', '=', 'sale'), ('gig_date', '>=', today),
                           ('gig_date', '<=', today + timedelta(days=ahead))] + self._my_day_company_domain(Order)
+            if 'gig_event_id' in Order._fields:  # a gig with an event is already listed as the event
+                gig_domain += ['|', ('gig_event_id', '=', False),
+                               ('gig_event_id', 'not in', Event.search(domain).ids)]
             for gig in Order.search(gig_domain, order='gig_start', limit=limit):
                 local_day = gig.gig_date
                 when = (_("Today %s", format_time(self.env, gig.gig_start, tz=tz.zone, time_format='short'))

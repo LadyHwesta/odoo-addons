@@ -484,3 +484,21 @@ class TestMyDayChoices(TransactionCase):
         self._row('courses').visible = False
         late = [i for i in self._section('todo')['items'] if 'Gamma' in i['name']]
         self.assertTrue(late)
+
+    def test_a_gig_with_an_event_shows_once(self):
+        if 'gig_event_id' not in self.env['sale.order']._fields:
+            self.skipTest("Gig Bookings isn't installed")
+        user = new_test_user(self.env, 'gig.day', tz='UTC',
+                             groups='sales_team.group_sale_salesman_all_leads,event.group_event_user')
+        gigs = self.env['sale.order'].create([{
+            'partner_id': self.env['res.partner'].create({'name': name}).id, 'gig_type': 'wedding',
+            'gig_date': self.today + timedelta(days=2), 'gig_start_hour': 18, 'gig_end_hour': 22,
+        } for name in ('Has an event', 'Has none')])
+        gigs.with_context(gig_conflict_ok=True).action_confirm()
+        gigs[0].action_create_gig_event()
+        day = self.env['my.day'].with_user(user).get_day()
+        items = next(s for s in day['sections'] if s['key'] == 'events')['items']
+        mine = [(i['model'], i['id']) for i in items
+                if (i['model'], i['id']) in [('sale.order', g.id) for g in gigs]
+                + [('event.event', gigs[0].gig_event_id.id)]]
+        self.assertCountEqual(mine, [('event.event', gigs[0].gig_event_id.id), ('sale.order', gigs[1].id)])

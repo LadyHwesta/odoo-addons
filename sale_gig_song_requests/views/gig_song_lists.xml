@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lists on a gig's Music tab, shared by the order and its event. -->
+<odoo>
+    <record id="gig_song_request_view_list_must" model="ir.ui.view">
+        <field name="name">gig.song.request.list.must</field>
+        <field name="model">gig.song.request</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-muted="state == 'played'">
+                <field name="kind" column_invisible="1"/>
+                <field name="sequence" widget="handle"/>
+                <field name="song"/>
+                <field name="artist"/>
+                <field name="note" string="Moment"/>
+                <field name="acquire_state" widget="badge" readonly="1"
+                       decoration-success="acquire_state == 'got'"
+                       decoration-warning="acquire_state == 'unavailable'"/>
+                <field name="acquire_note" optional="hide"/>
+                <field name="state" column_invisible="1"/>
+                <button name="action_find" type="object" icon="fa-search" title="Find it"
+                        invisible="acquire_state == 'got'"/>
+                <button name="action_played" type="object" icon="fa-check" title="Played"
+                        invisible="state == 'played'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gig_song_request_view_list_never" model="ir.ui.view">
+        <field name="name">gig.song.request.list.never</field>
+        <field name="model">gig.song.request</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="kind" column_invisible="1"/>
+                <field name="song"/>
+                <field name="artist"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gig_song_request_view_list_guest" model="ir.ui.view">
+        <field name="name">gig.song.request.list.guest</field>
+        <field name="model">gig.song.request</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" decoration-muted="state != 'new'"
+                  decoration-danger="on_do_not_play and state == 'new'">
+                <field name="kind" column_invisible="1"/>
+                <field name="create_date" string="At" readonly="1"/>
+                <field name="song"/>
+                <field name="artist"/>
+                <field name="requested_by"/>
+                <field name="on_do_not_play" string="Do-not-play" readonly="1"/>
+                <field name="acquire_state" widget="badge" readonly="1" optional="show"
+                       decoration-success="acquire_state == 'got'"
+                       decoration-warning="acquire_state == 'unavailable'"/>
+                <field name="state" widget="badge" decoration-success="state == 'played'" readonly="1"/>
+                <button name="action_find" type="object" icon="fa-search" title="Find it"
+                        invisible="acquire_state == 'got'"/>
+                <button name="action_played" type="object" icon="fa-check" title="Played"
+                        invisible="state != 'new'"/>
+                <button name="action_skipped" type="object" icon="fa-times" title="Skip"
+                        invisible="state != 'new'"/>
+            </list>
+        </field>
+    </record>
+</odoo>

@@ -43,6 +43,9 @@ searching on its site, copying the address and putting `{song}` where the
 search words are; **Try** opens it. (Stores don't offer their search to other
 software, and most block it, so results can't be listed inside Odoo.)
 
+Once the gig has an event, the **Music** tab is on the event instead (same
+lists, so the client's portal page doesn't change).
+
 ## Gig Sheet
 
 The song request card prints as the last page of the gig's **Gig Sheet**
