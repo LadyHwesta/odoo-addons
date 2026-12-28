@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_gig_on_behalf" model="ir.ui.view">
+        <field name="name">sale.order.form.gig.on.behalf</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_gig_booking.view_order_form_gig"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_promote_gig']" position="attributes">
+                <attribute name="invisible">not is_gig or state != 'sale' or gig_event_id or gig_on_behalf</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_promote_gig']" position="after">
+                <button name="action_promote_gig" type="object" string="Create Their Event" class="btn-primary"
+                        invisible="not gig_on_behalf or state != 'sale' or gig_event_id"
+                        help="An event in their name, not published yet, to add tickets to."/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_gig_settlement" type="object" class="oe_stat_button" icon="fa-handshake-o"
+                        invisible="not gig_settlement_id">
+                    <div class="o_stat_info"><span class="o_stat_text">Settlement</span></div>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='gig_event_id']" position="attributes">
+                <attribute name="invisible">not gig_event_id or gig_on_behalf</attribute>
+            </xpath>
+            <xpath expr="//field[@name='gig_event_id']" position="after">
+                <field name="gig_event_id" string="Their Event" readonly="1" invisible="not gig_event_id or not gig_on_behalf"/>
+            </xpath>
+            <xpath expr="//field[@name='gig_type']" position="after">
+                <field name="gig_on_behalf" readonly="state == 'cancel'"/>
+                <field name="gig_settlement_id" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

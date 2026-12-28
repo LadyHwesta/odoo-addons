@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_cash_received" model="ir.actions.report">
+        <field name="name">Cash Received</field>
+        <field name="model">pos.session</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sale_gig_on_behalf_pos.report_cash_received</field>
+        <field name="report_file">sale_gig_on_behalf_pos.report_cash_received</field>
+        <field name="print_report_name">'Cash received - %s' % object.name</field>
+    </record>
+
+    <template id="report_cash_received">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="gig" t-value="o.sudo().gig_settlement_id"/>
+                <t t-set="data" t-value="o._gig_cash_report()"/>
+                <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                <t t-call="web.internal_layout">
+                    <div class="page" style="font-variant-numeric: tabular-nums">
+                        <h2 class="mb-1">Cash received</h2>
+                        <p class="lead mb-1">
+                            <t t-out="gig.event_id.name or gig.order_id.name or o.config_id.name"/>
+                        </p>
+                        <p class="text-muted mb-3">
+                            <t t-if="gig">Kept by <strong t-out="gig.partner_id.name"/> · </t>
+                            <span t-out="o.config_id.name"/> · <span t-out="o.name"/><br/>
+                            Opened <span t-field="o.start_at"/>
+                            <t t-if="o.stop_at"> · Closed <span t-field="o.stop_at"/></t>
+                            <t t-else=""> · <strong>Still open: sales can still be added</strong></t>
+                        </p>
+
+                        <table class="table table-sm mb-4 w-75" id="drawer">
+                            <tr><td>Cash taken (after change)</td>
+                                <td class="text-end" t-out="data['sales']" t-options="money"/></tr>
+                            <tr><td>Cash refunds</td>
+                                <td class="text-end" t-out="data['refunds']" t-options="money"/></tr>
+                            <tr class="fw-bold border-top"><td>Cash that should have been added to the drawer</td>
+                                <td class="text-end" t-out="data['cash']" t-options="money"/></tr>
+                            <tr><td>+ Cash in the drawer at the start</td><td class="text-end">____________</td></tr>
+                            <tr><td>= Expected in the drawer</td><td class="text-end">____________</td></tr>
+                            <tr><td>Counted</td><td class="text-end">____________</td></tr>
+                            <tr><td>Over or short</td><td class="text-end">____________</td></tr>
+                        </table>
+
+                        <t t-if="data['items']">
+                            <h5>What was sold</h5>
+                            <p class="text-muted mb-1">On the orders below. An order paid partly by card counts in full here.</p>
+                            <table class="table table-sm mb-4">
+                                <tr t-foreach="data['items']" t-as="item">
+                                    <td t-out="item[0]"/>
+                                    <td class="text-end" t-out="'%g' % item[1]"/>
+                                    <td class="text-end" t-out="item[2]" t-options="money"/>
+                                </tr>
+                            </table>
+                        </t>
+
+                        <h5>Each cash sale</h5>
+                        <p t-if="not data['rows']" class="text-muted">No cash was taken.</p>
+                        <table t-else="" class="table table-sm mb-3">
+                            <thead><tr><th>Time</th><th>Receipt</th><th>Sold by</th><th>What</th>
+                                <th class="text-end">Sale</th><th class="text-end">Cash</th></tr></thead>
+                            <tr t-foreach="data['rows']" t-as="row">
+                                <td t-out="row['time']" t-options="{'widget': 'datetime', 'time_only': True, 'hide_seconds': True}"/>
+                                <td t-out="row['receipt']"/>
+                                <td t-out="row['cashier']"/>
+                                <td t-out="row['what']"/>
+                                <td class="text-end" t-out="row['total']" t-options="money"/>
+                                <td class="text-end" t-out="row['cash']" t-options="money"/>
+                            </tr>
+                        </table>
+                        <p class="text-muted">Card sales on this register: <span t-out="data['other']" t-options="money"/>.
+                            They're not in the drawer.</p>
+
+                        <table class="table table-borderless mt-5">
+                            <tr><td>Counted by ______________________________</td>
+                                <td>Date ____________________</td></tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

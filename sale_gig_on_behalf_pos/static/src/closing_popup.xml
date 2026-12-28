@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="sale_gig_on_behalf_pos.ClosePosPopup" t-inherit="point_of_sale.ClosePosPopup" t-inherit-mode="extension">
+        <xpath expr="//button[@t-on-click='downloadSalesReport']" position="before">
+            <button t-if="hasOrganizerCash" class="button icon btn btn-secondary o_gig_cash_report"
+                    t-on-click="downloadCashReceived"
+                    t-att-class="this.ui.isSmall ? 'w-100' : 'btn-lg ms-auto'"
+                    title="For the organizer, to balance the cash drawer">
+                Cash Received
+                <i t-if="!this.ui.isSmall" class="fa fa-download" role="img"/>
+            </button>
+        </xpath>
+    </t>
+</templates>

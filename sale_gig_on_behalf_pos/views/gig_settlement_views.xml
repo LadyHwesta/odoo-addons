@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gig_settlement_form_pos" model="ir.ui.view">
+        <field name="name">gig.settlement.form.pos</field>
+        <field name="model">gig.settlement</field>
+        <field name="inherit_id" ref="sale_gig_on_behalf.gig_settlement_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_print_statement']" position="before">
+                <button name="action_set_up_door" type="object" string="Door Register"
+                        groups="point_of_sale.group_pos_manager"
+                        invisible="state != 'open' or sales_by != 'us' or not event_id"
+                        help="A register for this event, with card payments and the organizer's own cash."/>
+                <field name="pos_session_count" invisible="1"/>
+                <button name="action_print_cash_reports" type="object" string="Print Cash Received"
+                        invisible="pos_session_count == 0"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

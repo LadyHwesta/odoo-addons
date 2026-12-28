@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_gig_on_behalf" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gig.on.behalf</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale_gig_booking.res_config_settings_view_form_gig"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='gig_booking_setting_container']" position="after">
+                <block title="Gigs on Behalf of an Organization" name="gig_on_behalf_setting_container"
+                       help="New gigs start with these; each can change them on its settlement.">
+                    <setting id="gig_fee_from_payout_setting"
+                             help="Settle Up pays your invoice from the money you hold. Off: they pay it themselves.">
+                        <field name="gig_fee_from_payout"/>
+                    </setting>
+                    <setting id="gig_percent_fee_setting"
+                             help="Your share of ticket sales, on top of the quote. 0 for a flat fee only.">
+                        <field name="gig_percent_fee"/>
+                    </setting>
+                    <setting id="gig_card_fees_setting" help="Charge them what card payments cost you.">
+                        <field name="gig_charge_card_fees"/>
+                        <div class="content-group" invisible="not gig_charge_card_fees">
+                            <div class="mt8"><label for="gig_card_fee_percent"/> <field name="gig_card_fee_percent" class="oe_inline"/></div>
+                            <div><label for="gig_card_fee_fixed"/> <field name="gig_card_fee_fixed" class="oe_inline"/></div>
+                        </div>
+                    </setting>
+                    <setting id="gig_payout_days_setting" help="Days after the event the payout is due.">
+                        <field name="gig_payout_days"/>
+                    </setting>
+                    <setting id="gig_held_account_setting" groups="account.group_account_manager"
+                             help="The liability account that holds their money. Made for you the first time it's needed.">
+                        <field name="gig_held_account_id" domain="[('account_type', '=', 'liability_current')]"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

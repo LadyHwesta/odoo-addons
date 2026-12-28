@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gig_settlement_salesman,gig.settlement salesman,model_gig_settlement,sales_team.group_sale_salesman,1,1,0,0
+access_gig_settlement_invoice,gig.settlement invoicing,model_gig_settlement,account.group_account_invoice,1,1,0,0
+access_gig_settlement_receipt_salesman,gig.settlement.receipt salesman,model_gig_settlement_receipt,sales_team.group_sale_salesman,1,0,0,0
+access_gig_settlement_receipt_invoice,gig.settlement.receipt invoicing,model_gig_settlement_receipt,account.group_account_invoice,1,1,1,1
+access_gig_settlement_payout_invoice,gig.settlement.payout invoicing,model_gig_settlement_payout,account.group_account_invoice,1,1,1,1

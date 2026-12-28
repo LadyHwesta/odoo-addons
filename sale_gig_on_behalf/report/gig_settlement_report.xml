@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_gig_settlement" model="ir.actions.report">
+        <field name="name">Event Statement</field>
+        <field name="model">gig.settlement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sale_gig_on_behalf.report_gig_settlement</field>
+        <field name="report_file">sale_gig_on_behalf.report_gig_settlement</field>
+        <field name="print_report_name">'Statement - %s' % (object.event_id.name or object.order_id.name)</field>
+        <field name="binding_model_id" ref="model_gig_settlement"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="statement_table">
+        <table class="table table-sm mb-3">
+            <tr t-foreach="o._statement_rows()" t-as="row" t-att-class="'fw-bold border-top' if row[2] == 'total' else ''">
+                <td t-out="row[0]"/>
+                <td class="text-end" style="font-variant-numeric: tabular-nums"
+                    t-out="row[1]" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+            </tr>
+        </table>
+    </template>
+
+    <template id="statement_tickets_table">
+        <t t-set="tickets" t-value="o._statement_tickets()"/>
+        <table t-if="tickets" class="table table-sm mb-3">
+            <thead><tr><th>Sold</th><th class="text-end">Number</th><th class="text-end">Amount</th></tr></thead>
+            <tr t-foreach="tickets" t-as="ticket">
+                <td t-out="ticket[0]"/>
+                <td class="text-end" t-out="'%g' % ticket[1]"/>
+                <td class="text-end" t-out="ticket[2]" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+            </tr>
+        </table>
+    </template>
+
+    <template id="report_gig_settlement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="company" t-value="o.company_id"/>
+                    <div class="page">
+                        <h2 class="mb-1">Event statement</h2>
+                        <p class="lead mb-1" t-out="o.event_id.name or o.order_id.name"/>
+                        <p class="text-muted mb-4">
+                            For <strong t-out="o.partner_id.name"/>
+                            <t t-if="o.gig_date"> · <span t-field="o.gig_date"/></t>
+                            · <span t-out="o.order_id.name"/>
+                        </p>
+                        <p t-if="o.state == 'open'"><strong>Not final.</strong> Figures as of
+                            <span t-out="datetime.datetime.now()" t-options="{'widget': 'datetime'}"/>;
+                            sales, refunds and costs can still change them.</p>
+                        <t t-call="sale_gig_on_behalf.statement_tickets_table"/>
+                        <t t-call="sale_gig_on_behalf.statement_table"/>
+                        <p t-if="not o.fee_from_payout" class="text-muted">Our fee is invoiced separately.</p>
+                        <p t-if="o.sales_unpaid" class="text-muted">
+                            Ordered but not paid for yet, and not included:
+                            <span t-field="o.sales_unpaid"/>.</p>
+                        <p t-if="o.state == 'settled' and o.payout_state in ('draft', 'to_pay')" class="text-muted">
+                            Payout due <span t-field="o.payout_date"/>.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
