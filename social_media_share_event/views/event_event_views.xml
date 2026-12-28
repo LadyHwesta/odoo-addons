@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_event_form_share" model="ir.ui.view">
+        <field name="name">event.event.form.share</field>
+        <field name="model">event.event</field>
+        <field name="inherit_id" ref="event.view_event_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='stage_id']" position="before">
+                <button name="action_social_share" type="object" string="Share" icon="fa-share-alt"
+                        invisible="not website_published or kanban_state == 'cancel'"
+                        groups="social_media_base.group_social_media_user"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_social_posts" type="object" class="oe_stat_button" icon="fa-bullhorn"
+                        invisible="not social_post_count" groups="social_media_base.group_social_media_user">
+                    <field name="social_post_count" widget="statinfo"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

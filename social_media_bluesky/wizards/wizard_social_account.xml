@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="wizard_social_account_view_form_bluesky" model="ir.ui.view">
+        <field name="name">wizard.social.account.form.bluesky</field>
+        <field name="model">wizard.social.account</field>
+        <field name="inherit_id" ref="social_media_base.wizard_social_account_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='social_account_data']" position="inside">
+                <field name="bluesky_handle" placeholder="you.bsky.social" invisible="media_type != 'bluesky'"/>
+                <field name="bluesky_app_password" password="True" autocomplete="new-password" invisible="media_type != 'bluesky'"/>
+                <div colspan="2" class="text-muted small" invisible="media_type != 'bluesky'">
+                    In Bluesky, open Settings, then Privacy and Security, then App Passwords, and add one for Odoo.
+                    Don't use your main password here.
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

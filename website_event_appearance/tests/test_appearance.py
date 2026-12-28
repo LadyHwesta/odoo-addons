@@ -85,7 +85,10 @@ class TestAppearance(HttpCase):
             if name not in ('appearance', 'website_page', 'event_notes'):
                 self.assertIn('is_appearance', invisible, f"tab {name} should be hidden on an appearance")
         self.assertTrue(arch.xpath("//div[@name='button_box']/field[@widget='website_redirect_button']"))
+        kept = self.env['event.event']._appearance_form_buttons()
         for button in arch.xpath("//div[@name='button_box']/*[not(@widget='website_redirect_button')]"):
+            if button.get('name') in kept:
+                continue
             self.assertTrue(button.get('invisible') == '1' or 'is_appearance' in (button.get('invisible') or ''))
         for name in ('seats_limited', 'ticket_instructions', 'badge_format'):
             self.assertIn('is_appearance', arch.xpath(f"//field[@name='{name}']")[0].get('invisible'))

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="social_post_view_list_share" model="ir.ui.view">
+        <field name="name">social.post.list.share</field>
+        <field name="model">social.post</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" default_order="id desc">
+                <field name="share_accounts"/>
+                <field name="share_moment"/>
+                <field name="share_excerpt"/>
+                <field name="send_post_date" string="Scheduled For"/>
+                <field name="published_date" string="Posted"/>
+                <field name="state" widget="badge" decoration-success="state == 'published'"
+                       decoration-info="state == 'planned'" decoration-danger="state == 'draft' and share_result"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="share_result"/>
+                <field name="share_url" widget="url" text="Open" invisible="not share_url"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="social_post_view_form_share" model="ir.ui.view">
+        <field name="name">social.post.form.share</field>
+        <field name="model">social.post</field>
+        <field name="inherit_id" ref="social_media_base.social_post_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='account_ids']" position="before">
+                <label for="share_name" invisible="not share_model"/>
+                <div invisible="not share_model">
+                    <button name="action_open_share_record" type="object" class="btn-link p-0">
+                        <field name="share_name"/>
+                    </button>
+                    <field name="share_model" invisible="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

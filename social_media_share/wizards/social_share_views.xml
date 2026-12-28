@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="social_share_view_form" model="ir.ui.view">
+        <field name="name">social.share.form</field>
+        <field name="model">social.share</field>
+        <field name="arch" type="xml">
+            <form string="Share">
+                <sheet>
+                    <h2><field name="record_name"/></h2>
+                    <div class="alert alert-info" role="status" invisible="not already">
+                        Already shared:
+                        <field name="already" class="mb-0"/>
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="not needs_picture">
+                        Instagram needs a picture. Add one below, or take Instagram off the list.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="account_ids" widget="many2many_checkboxes"/>
+                            <field name="when" widget="radio" options="{'horizontal': true}"/>
+                            <field name="date" invisible="when != 'later'" required="when == 'later'"/>
+                            <field name="week_date" invisible="1"/>
+                            <field name="day_date" invisible="1"/>
+                            <field name="earliest" invisible="1"/>
+                            <field name="remind_week" invisible="not week_date"/>
+                            <field name="remind_day" invisible="not day_date"/>
+                        </group>
+                        <group>
+                            <field name="image" widget="image" options="{'size': [0, 150]}"/>
+                            <field name="image_alt" invisible="not image"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" nolabel="1">
+                        <list editable="bottom" create="0" delete="0">
+                            <field name="sequence" column_invisible="1" force_save="1"/>
+                            <field name="suggested" column_invisible="1" force_save="1"/>
+                            <field name="media_type" column_invisible="1"/>
+                            <field name="account_id" readonly="1" force_save="1" options="{'no_open': True}" width="190px"/>
+                            <field name="moment" readonly="1" force_save="1" width="130px"/>
+                            <field name="date" readonly="moment == 'now'" force_save="1" placeholder="Right away" width="170px"/>
+                            <field name="message"/>
+                            <field name="room" width="90px"/>
+                        </list>
+                    </field>
+                    <div class="text-muted small">Click a post to change its wording. Nothing goes out until you press Share: then posts without a time go out right away, and the rest at theirs.</div>
+                </sheet>
+                <footer>
+                    <button name="action_share" type="object" string="Share" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

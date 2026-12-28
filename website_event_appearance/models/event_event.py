@@ -133,8 +133,9 @@ class EventEvent(models.Model):
 
     @api.model
     def _appearance_form_buttons(self):
-        """The smart buttons an appearance keeps, by name. Hook, as above."""
-        return set()
+        """The smart buttons an appearance keeps, by name. Hook, as above.
+        Social posts are about the public page, so they stay."""
+        return {'action_view_social_posts'}
 
     @api.model
     def _appearance_hide_unused(self, arch):

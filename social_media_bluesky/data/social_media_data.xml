@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="social_media_bluesky" model="social.media">
+        <field name="name">Bluesky</field>
+        <field name="media_type">bluesky</field>
+        <field name="description">Post to your Bluesky account</field>
+        <field name="image" type="base64" file="social_media_bluesky/static/description/icon.png"/>
+    </record>
+</odoo>

@@ -1,10 +1,11 @@
 # Vendored OCA modules
 
-Fifteen modules in this repo come from the **Odoo Community Association**, not from us:
+Eighteen modules in this repo come from the **Odoo Community Association**, not from us:
 `membership/`, `website_membership/`, `membership_prorate/`, `membership_withdrawal/`,
 `contract/`, `contract_sale/`, `base_technical_features/`, `voip_oca/`, `auditlog/`,
 `resource_booking/`, `web_calendar_slot_duration/`, `commission_oca/`,
-`account_commission_oca/`, `l10n_us_form_1099/`, `helpdesk_mgmt_timesheet_sale/`.
+`account_commission_oca/`, `l10n_us_form_1099/`, `helpdesk_mgmt_timesheet_sale/`,
+`social_media_base/`, `social_media_facebook/`, `social_media_instagram/`.
 The membership four are vendored because the club suite (`club_membership` and
 friends) depends on them and Odoo 19 dropped the core Membership app while OCA's
 proration / withdrawal add-ons aren't on a 19.0 channel yet. `contract` and
@@ -218,3 +219,17 @@ Works' `meskis_support_billing` builds its support-time billing on top of it. It
 dependency `helpdesk_mgmt_timesheet` needs OCA/timesheet's
 `hr_timesheet_time_control` on the addons path.
 
+### `social_media_base` / `social_media_facebook` / `social_media_instagram`
+
+Source: <https://github.com/OCA/social>
+
+| Module | Upstream | Status |
+| --- | --- | --- |
+| `social_media_base` | `19.0` @ `6b83090` + [PR 1975](https://github.com/OCA/social/pull/1975) @ `21b00e7` | **verbatim, with an unmerged change.** AGPL-3. Accounts, scheduled posts, dashboard. |
+| `social_media_facebook` | [PR 1976](https://github.com/OCA/social/pull/1976) @ `406d9b4` | **verbatim, unmerged draft.** AGPL-3. |
+| `social_media_instagram` | [PR 1977](https://github.com/OCA/social/pull/1977) @ `73430b0` | **verbatim, unmerged draft.** AGPL-3. |
+
+Taken 2026-12-28 because Odoo CE can't post to social media at all (`social` is
+Enterprise-only). Replace them with the released versions once those pull requests
+are merged. Our own `social_media_bluesky`, `social_media_mastodon` and
+`social_media_share*` are built on top and changed nothing in them.

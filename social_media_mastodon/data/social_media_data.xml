@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="social_media_mastodon" model="social.media">
+        <field name="name">Mastodon</field>
+        <field name="media_type">mastodon</field>
+        <field name="description">Post to your account on any Mastodon server</field>
+        <field name="image" type="base64" file="social_media_mastodon/static/description/icon.png"/>
+    </record>
+</odoo>
