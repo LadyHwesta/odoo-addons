@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- OCA only gives the app to Odoo's built-in admin user. On a hosted
+         database that's the provider's, and the customer's own administrator
+         wouldn't see it. -->
+    <record id="social_media_base.group_social_media_manager" model="res.groups">
+        <field name="implied_by_ids" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+</odoo>

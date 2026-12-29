@@ -16,6 +16,8 @@ move and are reworded. One that was worded by hand goes on hold instead, with a
 note to its author. If the event is cancelled, unpublished, made non-public or
 deleted, they are cancelled. It's checked once more as each post goes out.
 
+Administrators have the app; give others *User: Own Accounts* in Settings > Users.
+
 Private gigs can't be shared: they can't be published.
 
 ## Connecting real accounts
