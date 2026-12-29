@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="wizard_social_account_view_form_fediverse" model="ir.ui.view">
+        <field name="name">wizard.social.account.form.fediverse</field>
+        <field name="model">wizard.social.account</field>
+        <field name="inherit_id" ref="social_media_base.wizard_social_account_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='social_account_data']" position="inside">
+                <field name="fediverse_actor_id" options="{'no_quick_create': True}"
+                       placeholder="Choose one, or type a name to make a new one"
+                       invisible="media_type != 'fediverse' or context.get('social_update_account', False)"/>
+                <field name="fediverse_handle"
+                       invisible="media_type != 'fediverse' or not fediverse_actor_id"/>
+                <div colspan="2" class="text-muted small" invisible="media_type != 'fediverse'">
+                    This is your own website's address, so there's no outside account to sign in to.
+                    <b>Its username can't be changed after the first post.</b>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="social_media_fediverse" model="social.media">
+        <field name="name">Fediverse</field>
+        <field name="media_type">fediverse</field>
+        <field name="description">Post from your own website's address, for people to follow from Mastodon and the like</field>
+        <field name="image" type="base64" file="social_media_fediverse/static/description/icon.png"/>
+    </record>
+</odoo>

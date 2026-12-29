@@ -9,7 +9,7 @@ from odoo.exceptions import UserError
 SOCIAL_USER = 'social_media_base.group_social_media_user'
 
 # How long the text can be. The rest have more room than a summary needs.
-LIMITS = {'bluesky': 300, 'mastodon': 500}
+LIMITS = {'bluesky': 300, 'mastodon': 500, 'fediverse': 500}
 SUMMARY_LENGTH = 400
 
 

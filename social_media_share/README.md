@@ -23,6 +23,7 @@ Private gigs can't be shared: they can't be published.
 - **Bluesky:** Settings > Privacy and Security > App Passwords.
 - **Mastodon:** Preferences > Development > New application, with `read:accounts`,
   `read:statuses`, `write:media` and `write:statuses`.
+- **Fediverse, from your own website's address:** see `social_media_fediverse`.
 - **Facebook and Instagram:** an app at developers.facebook.com, owned by someone
   who manages the Page and the Instagram account. Redirect addresses:
   `https://<your Odoo>/social_facebook/callback` and `/social_instagram/callback`.

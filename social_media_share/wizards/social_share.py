@@ -57,7 +57,7 @@ class SocialShare(models.TransientModel):
     image = fields.Image(string="Picture", max_width=2048, max_height=2048)
     image_alt = fields.Char(
         string="Picture Description",
-        help="For people who can't see it. Bluesky and Mastodon show it to screen readers.")
+        help="For people who can't see it. Bluesky, Mastodon and the Fediverse show it to screen readers.")
     when = fields.Selection([('now', "Now"), ('later', "Later")], default='now', required=True)
     date = fields.Datetime(string="Post On")
     week_date = fields.Datetime(readonly=True)
@@ -66,6 +66,7 @@ class SocialShare(models.TransientModel):
     remind_day = fields.Boolean(string="Remind people on the day")
     line_ids = fields.One2many('social.share.line', 'share_id', string="Posts")
     needs_picture = fields.Boolean(compute='_compute_needs_picture')
+    covered = fields.Char(compute='_compute_covered')
 
     @api.model
     def _start(self, record):
@@ -111,6 +112,18 @@ class SocialShare(models.TransientModel):
         for share in self:
             share.needs_picture = not share.image and 'instagram' in share.account_ids.mapped('media_type')
 
+    @api.depends('account_ids')
+    def _compute_covered(self):
+        for share in self:
+            accounts = share._covered_accounts()
+            share.covered = _(
+                "The website already announces this by itself as %s, so only reminders are added for it.",
+                ', '.join(accounts.mapped(lambda account: account.username or account.name))) if accounts else False
+
+    def _covered_accounts(self):
+        record = self._record()
+        return self.account_ids._origin.filtered(lambda account: account._social_share_covered(record))
+
     def _moments(self):
         """{moment: when, or False for right away}"""
         moments = {'now': self.date if self.when == 'later' else False}
@@ -124,8 +137,9 @@ class SocialShare(models.TransientModel):
         """One line per account and moment. Lines already there keep their
         wording, which may have been changed by hand."""
         record, moments = self._record(), self._moments()
-        accounts = self.account_ids._origin
-        wanted = {(account.id, moment) for account in accounts for moment in moments}
+        accounts, covered = self.account_ids._origin, self._covered_accounts()
+        wanted = {(account.id, moment) for account in accounts for moment in moments
+                  if moment != 'now' or account not in covered}
         commands, there = [], set()
         for line in self.line_ids:
             key = (line.account_id._origin.id, line.moment)
@@ -137,7 +151,7 @@ class SocialShare(models.TransientModel):
                 commands.append(Command.update(line.id, {'date': moments['now']}))
         for position, moment in enumerate(moments):
             for account in accounts:
-                if (account.id, moment) not in there:
+                if (account.id, moment) in wanted - there:
                     text = record._social_share_text(account.media_type, moment)
                     commands.append(Command.create({
                         'sequence': position, 'account_id': account.id, 'moment': moment,
@@ -158,7 +172,7 @@ class SocialShare(models.TransientModel):
         record.check_access('read')
         lines = self.line_ids
         if not lines:
-            raise UserError(_("Choose at least one account."))
+            raise UserError(self.covered or _("Choose at least one account."))
         now = fields.Datetime.now()
         for line in lines:
             if not (line.message or '').strip():

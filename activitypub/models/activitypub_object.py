@@ -117,15 +117,20 @@ class ActivityPubObject(models.Model):
         return '/'
 
     # ------------------------------------------------------------------
+    def _ap_reply_record(self):
+        """The record whose chatter gets replies to this object, if any."""
+        self.ensure_one()
+        if not self.source_model or not self.source_res_id:
+            return None
+        return self.env[self.source_model].browse(self.source_res_id).exists()
+
     def _ap_on_reply(self, reply_object, remote_actor):
         """Post an inbound federated reply to the source record's chatter,
         when the source record is a mail thread and the feature is enabled."""
         self.ensure_one()
         if not replies_to_chatter(self.env):
             return
-        if not self.source_model or not self.source_res_id:
-            return
-        record = self.env[self.source_model].browse(self.source_res_id).exists()
+        record = self._ap_reply_record()
         if not record or not hasattr(record, 'message_post'):
             return
 

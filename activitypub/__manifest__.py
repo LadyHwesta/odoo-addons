@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Fediverse (ActivityPub)',
-    'version': '19.0.1.5.0',
+    'version': '19.0.1.5.1',
     'category': 'Website',
     'summary': 'Federate this Odoo instance into the Fediverse (Mastodon, '
                'Pleroma, Misskey, ...) over ActivityPub',

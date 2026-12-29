@@ -14,6 +14,9 @@
                     <div class="alert alert-warning" role="status" invisible="not needs_picture">
                         Instagram needs a picture. Add one below, or take Instagram off the list.
                     </div>
+                    <div class="alert alert-info" role="status" invisible="not covered">
+                        <field name="covered" class="mb-0"/>
+                    </div>
                     <group>
                         <group>
                             <field name="account_ids" widget="many2many_checkboxes"/>
