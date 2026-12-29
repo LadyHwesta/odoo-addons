@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Fediverse: Blog Posts',
-    'version': '19.0.1.3.1',
+    'version': '19.0.1.3.2',
     'category': 'Website/Blog',
     'summary': 'Federate published blog posts to the Fediverse',
     'description': """
