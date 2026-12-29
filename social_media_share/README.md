@@ -1,7 +1,8 @@
 # Share on Social Media
 
 A **Share** button on blog posts (`social_media_share_blog`) and events
-(`social_media_share_event`), on top of OCA's `social_media_base`.
+(`social_media_share_event`), on top of OCA's `social_media_base`. It's on their
+form, and in the website's top bar next to the Published slider.
 
 - Suggests a post for each account: title, date and place, summary, link and
   picture, cut to fit each platform. Every post can be reworded first.

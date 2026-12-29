@@ -6,7 +6,7 @@ import re
 from markupsafe import Markup
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from odoo import _, api, Command, fields, models
+from odoo import _, api, Command, fields, models, modules
 from odoo.exceptions import UserError
 from odoo.tools import format_datetime
 
@@ -65,6 +65,7 @@ class SocialShare(models.TransientModel):
     remind_week = fields.Boolean(string="Remind people a week before")
     remind_day = fields.Boolean(string="Remind people on the day")
     line_ids = fields.One2many('social.share.line', 'share_id', string="Posts")
+    post_ids = fields.Many2many('social.post', string="Made Posts", readonly=True)
     needs_picture = fields.Boolean(compute='_compute_needs_picture')
     covered = fields.Char(compute='_compute_covered')
 
@@ -166,8 +167,30 @@ class SocialShare(models.TransientModel):
             self.date = self.earliest or fields.Datetime.add(fields.Datetime.now().replace(second=0), hours=1)
         self._sync_lines()
 
+    def _keep(self):
+        """Save for good what's been done so far. Facebook and Instagram fetch
+        the pictures themselves, and only see what's been saved. And a post
+        that has gone out must stay on record whatever happens next."""
+        if not modules.module.current_test:
+            self.env.cr.commit()
+
     def action_share(self):
         self.ensure_one()
+        # A second press is refused while the posts are being made, and finds
+        # them afterwards.
+        self.lock_for_update()
+        if not self.post_ids:
+            self.post_ids = self._make_posts()
+            self._keep()
+        for post in self.post_ids:
+            # One that was already tried isn't sent again from here.
+            if post.send_post == 'now' and not post.post_account_ids:
+                post.action_create_post_account()
+                self._keep()
+        return self._outcome()
+
+    def _make_posts(self):
+        """The posts, checked. If one can't go out, none are made."""
         record = self._record()
         record.check_access('read')
         lines = self.line_ids
@@ -189,9 +212,28 @@ class SocialShare(models.TransientModel):
         if errors:
             # Nothing has gone out yet, and this undoes the lot.
             raise UserError('\n'.join(errors))
-        for post in posts.filtered(lambda post: post.send_post == 'now'):
-            post.action_create_post_account()
-        return dict(record.action_view_social_posts(), target='current')
+        return posts
+
+    def _outcome(self):
+        """Stay on the page if all went well, or show what didn't."""
+        sent = self.post_ids.filtered(lambda post: post.send_post == 'now')
+        if any(post.state != 'published' for post in sent):
+            return dict(self._record().action_view_social_posts(), target='current')
+
+        def names(posts):
+            return ', '.join(dict.fromkeys(posts.account_ids.mapped('media_id.name')))
+
+        planned = self.post_ids - sent
+        return {
+            'type': 'ir.actions.client', 'tag': 'display_notification',
+            'params': {
+                'type': 'success',
+                'message': ' '.join(filter(None, (
+                    sent and _("Posted to %s.", names(sent)),
+                    planned and _("Scheduled for %s.", names(planned))))),
+                'next': {'type': 'ir.actions.act_window_close'},
+            },
+        }
 
 
 class SocialShareLine(models.TransientModel):

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="social_media_share.ShareSystrayItem">
+    <div t-if="state.record" class="o_menu_systray_item o_social_share_container d-flex">
+        <button class="o_nav_entry btn d-flex align-items-center mx-1 border-0 rounded-0 px-2 px-md-3"
+                title="Share on social media" t-att-disabled="state.busy" t-on-click="onClick">
+            <i class="fa fa-share-alt" role="img" aria-label="Share on social media"/>
+            <span class="d-none d-md-inline ms-2">Share</span>
+        </button>
+    </div>
+</t>
+
+<t t-name="social_media_share.WebsiteSystrayItem" t-inherit="website.WebsiteSystrayItem" t-inherit-mode="extension">
+    <xpath expr="//PublishSystrayItem" position="after">
+        <ShareSystrayItem/>
+    </xpath>
+</t>
+
+</templates>
