@@ -4,7 +4,7 @@
 {
     "name": "Social Media Facebook",
     "summary": "Integration of the Facebook social network.",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Social Network",
     "development_status": "Beta",
     "license": "AGPL-3",

@@ -170,9 +170,54 @@ class SocialAccount(models.Model):
             params = {}
         return pages
 
+    def _get_facebook_granted_pages(self, app_id, app_secret, access_token):
+        """Return the pages ticked while signing in, asked for one by one.
+
+        Facebook can leave the pages of a business portfolio out of
+        ``me/accounts``. The token still says which pages it was given.
+        """
+
+        def call(path, params):
+            # The message of a failed connection holds the whole address, and
+            # with it the token and the secret: keep it out of the error.
+            try:
+                response = requests.get(
+                    f"{_URL_GRAPH}{_GRAPH_VERSION}/{path}", params=params, timeout=30
+                )
+            except requests.RequestException as error:
+                raise UserError(
+                    self.env._(
+                        "Facebook couldn't be reached (%(error)s).",
+                        error=type(error).__name__,
+                    )
+                ) from None
+            self._facebook_check_error(
+                response, self.env._("Facebook page lookup failed")
+            )
+            return response.json()
+
+        token = call(
+            "debug_token",
+            {"input_token": access_token, "access_token": f"{app_id}|{app_secret}"},
+        ).get("data", {})
+        page_ids = []
+        for granted in token.get("granular_scopes") or []:
+            if not (granted.get("scope") or "").startswith("pages_"):
+                continue
+            for page_id in granted.get("target_ids") or []:
+                if page_id not in page_ids:
+                    page_ids.append(page_id)
+        return [
+            call(page_id, {"fields": "access_token,name,id", "access_token": access_token})
+            for page_id in page_ids
+        ]
+
     def create_facebook_accounts(self, app_id, app_secret, access_token):
         """Create one account per Facebook page the user manages."""
-        pages = self._get_facebook_pages(access_token)
+        # Local change (see VENDORED.md): the second lookup.
+        pages = self._get_facebook_pages(
+            access_token
+        ) or self._get_facebook_granted_pages(app_id, app_secret, access_token)
         if not pages:
             raise UserError(self.env._("Could not find any Facebook page to add."))
         created = False

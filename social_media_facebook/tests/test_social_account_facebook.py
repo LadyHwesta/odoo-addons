@@ -3,6 +3,8 @@
 
 from unittest.mock import patch
 
+from requests import RequestException
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import mute_logger
 
@@ -158,11 +160,77 @@ class TestSocialAccountFacebook(FacebookCommon):
         )
         self.assertEqual(accounts.mapped("facebook_app_secret"), ["app-secret"] * 2)
 
+    def _mock_portfolio(self, mock_get, scopes, page=None):
+        """Facebook lists no page; the token says which ones it was given."""
+
+        def answer(url, params=None, timeout=None):
+            if url.endswith("/me/accounts"):
+                return self._response({"data": []})
+            if url.endswith("/debug_token"):
+                self.assertEqual(params["input_token"], "user-token")
+                self.assertEqual(params["access_token"], "app-id|app-secret")
+                return self._response({"data": {"granular_scopes": scopes}})
+            return page or self._response(
+                {"id": url.rsplit("/", 1)[1], "name": "Mine", "access_token": "page-token"}
+            )
+
+        mock_get.side_effect = answer
+
+    def _connect(self):
+        self.env["social.account"].create_facebook_accounts(
+            "app-id", "app-secret", "user-token"
+        )
+
+    @patch(f"{REQUESTS}.get")
+    def test_create_accounts_page_of_a_portfolio(self, mock_get):
+        self._mock_portfolio(
+            mock_get,
+            [
+                {"scope": "pages_show_list", "target_ids": ["123"]},
+                {"scope": "pages_manage_posts", "target_ids": ["123"]},
+                {"scope": "instagram_basic", "target_ids": ["999"]},
+            ],
+        )
+        self._connect()
+        account = self.env["social.account"].search([("media_type", "=", "facebook")])
+        self.assertEqual(account.mapped("remote_ref"), ["123"])
+        self.assertEqual(account.facebook_access_token, "page-token")
+
+    @patch(f"{REQUESTS}.get")
+    def test_create_accounts_portfolio_without_page(self, mock_get):
+        self._mock_portfolio(mock_get, [{"scope": "pages_show_list"}])
+        with self.assertRaisesRegex(UserError, "Could not find any Facebook page"):
+            self._connect()
+
+    @patch(f"{REQUESTS}.get")
+    def test_create_accounts_portfolio_page_refused(self, mock_get):
+        self._mock_portfolio(
+            mock_get,
+            [{"scope": "pages_show_list", "target_ids": ["123"]}],
+            page=self._response({"error": {"code": 10}}, 403, text="not allowed"),
+        )
+        with self.assertRaisesRegex(UserError, "not allowed"):
+            self._connect()
+
+    @patch(f"{REQUESTS}.get")
+    def test_granted_pages_unreachable_hides_the_secrets(self, mock_get):
+        mock_get.side_effect = RequestException("https://x?access_token=app-id|app-secret")
+        with self.assertRaisesRegex(UserError, "couldn't be reached") as caught:
+            self.env["social.account"]._get_facebook_granted_pages(
+                "app-id", "app-secret", "user-token"
+            )
+        self.assertNotIn("app-secret", str(caught.exception))
+
+    @patch(
+        "odoo.addons.social_media_facebook.models.social_account."
+        "SocialAccount._get_facebook_granted_pages",
+        return_value=[],
+    )
     @patch(
         "odoo.addons.social_media_facebook.models.social_account."
         "SocialAccount._get_facebook_pages"
     )
-    def test_create_accounts_without_pages(self, mock_pages):
+    def test_create_accounts_without_pages(self, mock_pages, _mock_granted):
         mock_pages.return_value = []
         with self.assertRaisesRegex(UserError, "Could not find any Facebook page"):
             self.env["social.account"].create_facebook_accounts(
