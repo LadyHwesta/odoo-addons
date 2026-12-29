@@ -6,9 +6,14 @@
         <field name="model">blog.blog</field>
         <field name="inherit_id" ref="website_blog.view_blog_blog_form"/>
         <field name="arch" type="xml">
-            <field name="subtitle" position="after">
+            <!-- Below Website, because only that website's addresses can be chosen. -->
+            <field name="website_id" position="after">
                 <field name="activitypub_actor_id"
                        options="{'no_create': True}"/>
+                <div colspan="2" class="text-muted small" groups="website.group_multi_website"
+                     invisible="website_id">
+                    Choose the website first: its Fediverse addresses are then listed under "Federate posts as".
+                </div>
             </field>
         </field>
     </record>
