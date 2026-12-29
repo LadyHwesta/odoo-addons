@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Share Blog Posts on Social Media',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Social Network',
     'summary': 'Share a blog post on your social media accounts',
     'author': 'Tiesa',

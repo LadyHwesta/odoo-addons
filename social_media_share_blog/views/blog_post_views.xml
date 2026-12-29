@@ -15,4 +15,27 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Clicking a post in Odoo's list opens the website, and nothing in the list leads to the form with Tags and Share. -->
+    <record id="view_blog_post_list_open_form" model="ir.ui.view">
+        <field name="name">blog.post.list.open.form</field>
+        <field name="model">blog.post</field>
+        <field name="inherit_id" ref="website_blog.view_blog_post_list"/>
+        <field name="arch" type="xml">
+            <field name="website_url" position="before">
+                <button name="action_open_form" type="object" string="Open Form" icon="fa-pencil-square-o"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="blog_post_view_kanban_open_form" model="ir.ui.view">
+        <field name="name">blog.post.kanban.open.form</field>
+        <field name="model">blog.post</field>
+        <field name="inherit_id" ref="website_blog.blog_post_view_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='is_published']/.." position="inside">
+                <button name="action_open_form" type="object" class="btn btn-sm btn-link ms-auto p-0">Open Form</button>
+            </xpath>
+        </field>
+    </record>
 </odoo>

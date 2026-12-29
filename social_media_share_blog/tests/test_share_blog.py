@@ -47,3 +47,13 @@ class TestShareBlog(TransactionCase):
         self.post.website_published = False
         with self.assertRaises(UserError):
             self.post.action_social_share()
+
+    def test_open_form_from_the_list(self):
+        for view, kind in (('view_blog_post_list', 'list'), ('blog_post_view_kanban', 'kanban')):
+            arch = self.env['blog.post'].get_view(self.env.ref('website_blog.%s' % view).id, kind)['arch']
+            self.assertIn('name="action_open_form"', arch)
+        action = self.post.action_open_form()
+        self.assertEqual((action['res_model'], action['res_id']), ('blog.post', self.post.id))
+        form = self.env['blog.post'].get_view(*action['views'][0])['arch']
+        self.assertIn('name="tag_ids"', form)
+        self.assertIn('name="action_social_share"', form)
