@@ -23,19 +23,16 @@ Private gigs can't be shared: they can't be published.
 
 ## Connecting real accounts
 
-- **Bluesky:** Settings > Privacy and Security > App Passwords.
-- **Mastodon:** Preferences > Development > New application, with `read:accounts`,
-  `read:statuses`, `write:media` and `write:statuses`.
-- **Fediverse, from your own website's address:** see `social_media_fediverse`.
-- **Facebook and Instagram:** an app at developers.facebook.com, owned by someone
-  who manages the Page and the Instagram account. Redirect addresses:
-  `https://<your Odoo>/social_facebook/callback` and `/social_instagram/callback`.
-  Switch the app to **Live**, or the public won't see its posts. Instagram has to
-  be a Business or Creator account. New apps connect Instagram through Unified login:
-  see `social_media_instagram_unified`.
+The steps are in the app, for whoever connects the accounts: **Social Media >
+Configuration > Setup Guide**, or `/social-media/guide`. Each connect window links to
+its own page and shows the redirect address to give Meta. The pages are in
+`views/guide.xml`; networks that aren't installed are left out.
 
-Facebook and Instagram fetch pictures from this Odoo, so it has to be reachable
-from the internet. Instagram always needs a picture.
+An account connected through Facebook or Instagram is saved under the company chosen in
+that window, not the person's default one.
+
+Facebook and Instagram fetch pictures from this Odoo, so it has to be reachable from the
+internet, and `web.base.url` has to be the address people sign in at.
 
 ## Adding a kind of record
 

@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="guide" name="Social Media Guide">&lt;!DOCTYPE html&gt;
+<html t-att-lang="(request.env.lang or 'en_US').replace('_', '-')">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="robots" content="noindex"/>
+    <title><t t-out="title"/> | Social Media Guide</title>
+    <style>
+        :root { color-scheme: light dark; --ink: #1f2430; --soft: #5b6472; --line: #d9dde4; --back: #fff; --box: #f4f5f8; --link: #5a3f8c; --warn: #fff4d6; --warnline: #d9a400; }
+        @media (prefers-color-scheme: dark) { :root { --ink: #e8eaf0; --soft: #a9b1c0; --line: #3a4150; --back: #171a21; --box: #222732; --link: #c3a9f5; --warn: #3a3013; --warnline: #d9a400; } }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--back); color: var(--ink); font: 17px/1.6 system-ui, sans-serif; }
+        .wrap { max-width: 1000px; margin: 0 auto; padding: 24px 20px 60px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
+        nav p { margin: 0 0 8px; font-weight: 700; }
+        nav ol { list-style: none; margin: 0; padding: 0; }
+        nav a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+        nav a:hover { background: var(--box); }
+        nav a[aria-current] { background: var(--box); font-weight: 700; }
+        h1 { font-size: 30px; line-height: 1.2; margin: 0 0 12px; }
+        h2 { font-size: 21px; margin: 34px 0 8px; }
+        a { color: var(--link); }
+        main li { margin: 6px 0; }
+        main > ol > li::marker { font-weight: 700; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+        code { background: var(--box); border-radius: 4px; padding: 2px 5px; font-size: 15px; overflow-wrap: anywhere; }
+        .note { background: var(--box); border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
+        .warn { background: var(--warn); border-left: 4px solid var(--warnline); }
+        .copy { display: flex; gap: 8px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+        button { font: inherit; font-size: 15px; padding: 3px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--back); color: var(--ink); cursor: pointer; }
+        .soft { color: var(--soft); }
+        .next { display: flex; justify-content: space-between; gap: 16px; margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line); }
+        @media (max-width: 760px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; } nav { border-bottom: 1px solid var(--line); padding-bottom: 14px; } table, tbody, tr, td { display: block; } thead { display: none; } td { border: 0; padding: 4px 0; } tr { border-bottom: 1px solid var(--line); padding: 8px 0; display: block; } td:first-child { font-weight: 700; } }
+        @media print { nav, .next, button { display: none; } .wrap { display: block; } }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <nav aria-label="Guide">
+        <p>Social Media Guide</p>
+        <ol>
+            <li t-foreach="pages" t-as="one"><a t-attf-href="/social-media/guide/{{one[0]}}" t-att-aria-current="'page' if one[0] == page else None" t-out="one[1]"/></li>
+        </ol>
+        <p style="margin-top: 16px; font-weight: 400;"><a href="/odoo/social-media">Back to Odoo</a></p>
+    </nav>
+    <main>
+        <h1 t-out="title"/>
+        <t t-call="social_media_share.guide_{{page}}"/>
+        <div class="next">
+            <span><a t-if="before" t-attf-href="/social-media/guide/{{before[0]}}">Back: <t t-out="before[1]"/></a></span>
+            <span><a t-if="after" t-attf-href="/social-media/guide/{{after[0]}}">Next: <t t-out="after[1]"/></a></span>
+        </div>
+    </main>
+</div>
+<script>
+    document.addEventListener("click", async (ev) => {
+        const button = ev.target.closest("button[data-copy]");
+        if (!button) { return; }
+        try {
+            await navigator.clipboard.writeText(button.dataset.copy);
+            button.textContent = "Copied";
+        } catch {
+            const range = document.createRange();
+            range.selectNodeContents(button.previousElementSibling);
+            getSelection().removeAllRanges();
+            getSelection().addRange(range);
+            button.textContent = "Selected: press Ctrl+C";
+        }
+    });
+</script>
+</body>
+</html>
+    </template>
+
+    <template id="guide_copy"><div class="copy"><code t-out="copy"/><button type="button" t-att-data-copy="copy">Copy</button></div></template>
+
+    <template id="guide_start">
+        <p>Connect your social media accounts once. After that, one <b>Share</b> button posts your blog posts and events to all of them.</p>
+        <h2>What each one takes</h2>
+        <table>
+            <thead><tr><th>Network</th><th>Time</th><th>What you need</th></tr></thead>
+            <tbody>
+                <tr t-if="'bluesky' in keys"><td><a href="/social-media/guide/bluesky">Bluesky</a></td><td>2 minutes</td><td>Your Bluesky account</td></tr>
+                <tr t-if="'facebook' in keys"><td><a href="/social-media/guide/facebook">Facebook</a></td><td>About 30 minutes, once</td><td>A Facebook <b>Page</b> you manage, and a free Meta app that you make</td></tr>
+                <tr t-if="'instagram' in keys"><td><a href="/social-media/guide/instagram">Instagram</a></td><td>10 minutes more, after Facebook</td><td>A <b>Business</b> or <b>Creator</b> account, and the same Meta app</td></tr>
+                <tr t-if="'mastodon' in keys"><td><a href="/social-media/guide/mastodon">Mastodon</a></td><td>5 minutes</td><td>Your Mastodon account</td></tr>
+                <tr t-if="'fediverse' in keys"><td><a href="/social-media/guide/fediverse">The Fediverse</a></td><td>2 minutes</td><td>Nothing outside Odoo: it posts from your own website's address</td></tr>
+            </tbody>
+        </table>
+        <p>You don't need them all. <t t-if="'bluesky' in keys">Bluesky is the quickest one to try first.</t></p>
+        <h2>Where to connect an account</h2>
+        <ol>
+            <li>Sign in to Odoo at <a t-attf-href="{{base}}/odoo/social-media" t-out="base"/>.<t t-if="'meta' in keys"> For Facebook and Instagram it has to be this exact address.</t></li>
+            <li>Open the <b>Social Media</b> app. In its menu, choose <b>Configuration</b>, then <b>Social Media</b>.</li>
+            <li>Find the network and press <b>Associate account</b>.</li>
+        </ol>
+        <div class="note">Can't see the Social Media app? An administrator can give it to you in <b>Settings</b>, <b>Users</b>. “User: Own Accounts” is enough to connect your own accounts and post.</div>
+    </template>
+
+    <template id="guide_bluesky">
+        <ol>
+            <li>In Bluesky, open <b>Settings</b>, then <b>Privacy and Security</b>, then <b>App Passwords</b>.</li>
+            <li>Add one and name it “Odoo”. Copy the password it shows. You only see it once.</li>
+            <li>In Odoo, open <b>Social Media</b>, <b>Configuration</b>, <b>Social Media</b>, and press <b>Associate account</b> under Bluesky.</li>
+            <li>Fill in your handle, like <code>you.bsky.social</code>, and the app password. Press <b>Associate</b>.</li>
+        </ol>
+        <p>Your account opens, and it's ready to use.</p>
+        <div class="note warn">Use an app password, not the one you sign in with. You can remove an app password in Bluesky at any time, and nothing else changes.</div>
+    </template>
+
+    <template id="guide_meta">
+        <p>Meta, the company behind Facebook and Instagram, doesn't let Odoo post for you until you've made a small “app” on its website. It's free, you do it once, and there's nothing to program. It takes about half an hour.</p>
+        <p class="soft">Meta renames its menus now and then. If a name here doesn't match exactly, look for the closest one.</p>
+        <h2>Have these ready</h2>
+        <ul>
+            <li>The Facebook login that has full control of your <b>Page</b>. Odoo can post to a Page, not to a personal profile.</li>
+            <li t-if="'instagram' in keys">For Instagram: a <b>Business</b> or <b>Creator</b> account that's in your business portfolio. Check at <a href="https://business.facebook.com/settings" target="_blank" rel="noopener">business.facebook.com/settings</a>, under <b>Accounts</b>, <b>Instagram accounts</b>, and add it there if it's missing.</li>
+            <li>The address of the privacy policy on your website. Meta won't let you publish the app without one.</li>
+            <li>A square picture, like your logo, between 512 and 1024 pixels wide.</li>
+        </ul>
+        <h2>1. Make the app</h2>
+        <ol>
+            <li>Go to <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a> and sign in. Register as a developer if it asks.</li>
+            <li>Press <b>Create App</b>. Name it after your business, like “Acme Posts”. Leave “Facebook” and “Instagram” out of the name.</li>
+            <li>For use cases, tick <b>Manage everything on your Page</b><t t-if="'instagram' in keys"> and <b>Manage messaging &amp; content on Instagram</b></t>.</li>
+            <li>Choose your business portfolio when it asks. If it offers to make you a Tech Provider, skip that.</li>
+        </ol>
+        <h2>2. Tell Meta where your Odoo is</h2>
+        <ol>
+            <li>In the menu on the left, open <b>Facebook Login for Business</b>, then the <b>Settings</b> under it.
+                <div class="note warn">This is <b>not</b> the page called “App settings”, which is easy to mix up. If it isn't in the menu, open <b>Use cases</b>, press <b>Customize</b> next to the one about Pages, and look for it there.</div></li>
+            <li>Find the box <b>Valid OAuth Redirect URIs</b>. Paste <t t-if="'facebook' in keys and 'instagram' in keys">these in, pressing Enter after each</t><t t-else="">this in and press Enter</t>:
+                <t t-if="'facebook' in keys" t-call="social_media_share.guide_copy"><t t-set="copy" t-value="base + '/social_facebook/callback'"/></t>
+                <t t-if="'instagram' in keys" t-call="social_media_share.guide_copy"><t t-set="copy" t-value="base + '/social_instagram/callback'"/></t></li>
+            <li>Check that <b>Client OAuth login</b> and <b>Web OAuth login</b> are both on, then press <b>Save changes</b>.</li>
+        </ol>
+        <t t-if="'facebook' in keys">
+            <h2>3. Allow it to post to your Page</h2>
+            <ol>
+                <li>Open <b>Use cases</b> and press <b>Customize</b> next to <b>Manage everything on your Page</b>.</li>
+                <li>Add any of these that aren't added yet:<br/><code>pages_show_list</code> <code>pages_manage_posts</code> <code>pages_read_engagement</code> <code>pages_manage_engagement</code> <code>pages_read_user_content</code></li>
+            </ol>
+        </t>
+        <t t-if="'instagram' in keys">
+            <h2>4. Allow it to post to Instagram</h2>
+            <p>Skip this part if you only want Facebook.</p>
+            <ol>
+                <li>Open <b>Use cases</b> and press <b>Customize</b> next to <b>Manage messaging &amp; content on Instagram</b>.</li>
+                <li>Choose <b>API setup with Unified login</b>, then <b>Configure your app</b>, then <b>Create new configuration</b>.</li>
+                <li>Press <b>Edit permissions</b> and check that these are in:<br/><code>instagram_basic</code> <code>instagram_content_publish</code> <code>instagram_manage_comments</code> <code>instagram_manage_messages</code> <code>instagram_manage_insights</code></li>
+                <li>When it asks when access should expire, choose <b>Never</b>. Otherwise you'd have to connect again about every 60 days.</li>
+                <li>Press <b>Use this configuration</b>. Under <b>Redirect URL</b>, paste this and save:
+                    <t t-call="social_media_share.guide_copy"><t t-set="copy" t-value="base + '/social_instagram/callback'"/></t></li>
+                <li>Look at the <b>Login URL</b> on that page. Copy the number after <code>config_id=</code>. That's your <b>Configuration ID</b>.</li>
+            </ol>
+        </t>
+        <h2>5. Copy your keys</h2>
+        <p>Open <b>App settings</b>, then <b>Basic</b>. You need the <b>App ID</b> and the <b>App secret</b>. Treat the secret like a password: put it in Odoo and nowhere else.</p>
+        <h2>6. Connect</h2>
+        <p>Keep Meta's page open, and connect <t t-if="'facebook' in keys"><a href="/social-media/guide/facebook">Facebook</a></t><t t-if="'facebook' in keys and 'instagram' in keys"> and </t><t t-if="'instagram' in keys"><a href="/social-media/guide/instagram">Instagram</a></t>. Then come back here for the last step.</p>
+        <h2 id="publish">7. Publish the app</h2>
+        <div class="note warn"><b>Don't skip this.</b> Until the app is published, your posts may look fine to you while nobody else can see them.</div>
+        <ol>
+            <li>In <b>App settings</b>, <b>Basic</b>, fill in the app icon, a category, and your <b>Privacy policy URL</b>.</li>
+            <li>Under <b>User data deletion</b>, choose the web address option. Your privacy policy works here too, if it says how people can ask you to delete their information.</li>
+            <li>Save, then press <b>Publish</b> in the menu on the left.</li>
+        </ol>
+        <p>You're only posting to your own accounts, so you shouldn't need Meta's App Review.</p>
+    </template>
+
+    <template id="guide_facebook">
+        <p>First <a href="/social-media/guide/meta">make your Meta app</a>, if you haven't yet. You need its App ID and App secret.</p>
+        <ol>
+            <li>On Facebook, switch to your <b>personal profile</b>, the one that manages the Page. Don't stay switched into the Page itself.</li>
+            <li>In Odoo at <a t-attf-href="{{base}}/odoo/social-media" t-out="base"/>, open <b>Social Media</b>, <b>Configuration</b>, <b>Social Media</b>. Press <b>Associate account</b> under Facebook.</li>
+            <li>Paste in the App ID and App secret, and press <b>Associate</b>.</li>
+            <li>On Facebook's screens, tick <b>only the Page you want</b>. If it asks about businesses, tick the one that owns the Page. Leave all the permissions on.</li>
+            <li>You come back to Odoo, and your Page is on the Social Media dashboard.</li>
+            <li>Back in your Meta app, <a href="/social-media/guide/meta#publish">publish it</a> if you haven't yet.</li>
+        </ol>
+        <h2>Check that others can see it</h2>
+        <p>After your first post, open it in a private browser window, where you aren't signed in to Facebook. If it isn't there, the app isn't published yet.</p>
+    </template>
+
+    <template id="guide_instagram">
+        <p>First <a href="/social-media/guide/meta">make your Meta app</a>, if you haven't yet. You need its App ID, App secret and Configuration ID. The App ID and secret are the ones from <b>App settings</b>, <b>Basic</b>.</p>
+        <ol>
+            <li>Check that your Instagram account is a <b>Business</b> or <b>Creator</b> one. You can switch a personal account in the Instagram app's settings, for free.</li>
+            <li>Check that it's in your business portfolio, at <a href="https://business.facebook.com/settings" target="_blank" rel="noopener">business.facebook.com/settings</a> under <b>Accounts</b>, <b>Instagram accounts</b>.</li>
+            <li>In Odoo at <a t-attf-href="{{base}}/odoo/social-media" t-out="base"/>, open <b>Social Media</b>, <b>Configuration</b>, <b>Social Media</b>. Press <b>Associate account</b> under Instagram.</li>
+            <li>Fill in all three, and press <b>Associate</b>.</li>
+            <li>On Meta's screens, sign in, pick your business portfolio, and tick your Instagram account.</li>
+            <li>Back in your Meta app, <a href="/social-media/guide/meta#publish">publish it</a> if you haven't yet.</li>
+        </ol>
+        <h2>Good to know</h2>
+        <ul>
+            <li><b>Instagram always needs a picture.</b> Give your blog post or event a cover photo, or add one when you share it.</li>
+            <li>Links in a caption can't be clicked. Odoo writes “More at yourwebsite.com” instead, so put your website in your Instagram profile.</li>
+        </ul>
+    </template>
+
+    <template id="guide_mastodon">
+        <ol>
+            <li>On your Mastodon server, open <b>Preferences</b>, then <b>Development</b>, and press <b>New application</b>.</li>
+            <li>Name it “Odoo”. Tick <code>read:accounts</code> <code>read:statuses</code> <code>write:media</code> <code>write:statuses</code>, and save.</li>
+            <li>Open the application you just made and copy <b>Your access token</b>.</li>
+            <li>In Odoo, open <b>Social Media</b>, <b>Configuration</b>, <b>Social Media</b>, and press <b>Associate account</b> under Mastodon.</li>
+            <li>Fill in your server, like <code>mastodon.social</code>, and the token. Press <b>Associate</b>.</li>
+        </ol>
+        <div class="note">The token works like a password. Put it in Odoo and nowhere else.</div>
+    </template>
+
+    <template id="guide_fediverse">
+        <p>The Fediverse is Mastodon and many other networks that talk to each other. Your website can be an account there itself, with an address like <code>@news@yourwebsite.com</code>. People follow it from wherever they are, and you don't need an account on anyone else's server.</p>
+        <div class="note warn"><b>Choose the username with care.</b> It can't be changed after the first post.</div>
+        <ol>
+            <li>You need the <b>Fediverse Manager</b> permission. An administrator can give it to you in <b>Settings</b>, <b>Users</b>.</li>
+            <li>In Odoo, open <b>Social Media</b>, <b>Configuration</b>, <b>Social Media</b>, and press <b>Associate account</b> under Fediverse.</li>
+            <li>Choose an address, or type a name to make a new one. Press <b>Associate</b>.</li>
+        </ol>
+        <h2>Good to know</h2>
+        <ul>
+            <li>A new address has no followers yet, and only followers get your posts. Put the address on your website so people can find it.</li>
+            <li>A blog can also announce its posts here by itself: open the blog's settings, choose its website, then pick the address in <b>Federate posts as</b>. The Share button then leaves the Fediverse out, so nothing goes out twice.</li>
+        </ul>
+    </template>
+
+    <template id="guide_share">
+        <ol>
+            <li><b>Publish it on your website first.</b> The Published slider is in the bar at the top of the page.</li>
+            <li>Press <b>Share</b>, right next to that slider.</li>
+            <li>Tick the accounts you want. Accounts of the same company are already ticked.</li>
+            <li>Check the wording for each one. Click a text to change it.</li>
+            <li>Choose <b>Now</b>, or <b>Later</b> and a time.</li>
+            <li>Press <b>Share</b> at the bottom. This is the moment it goes out.</li>
+        </ol>
+        <p>A note tells you where it was posted. If one of them failed, you get a list that says why.</p>
+        <h2>Before you share</h2>
+        <ul>
+            <li><b>Cover photo:</b> 1920 × 1008 pixels suits every network. Keep faces and words near the middle.</li>
+            <li><b>Tags become hashtags.</b> On a blog post, press <b>Edit</b>, then click the <b>cover photo</b>: Tags are in the panel on the right. The first four are used. Capitalize each word, like “Drag Night”, so #DragNight is easy to read.</li>
+            <li><b>Read it once more.</b> Changing your website later doesn't change what's already on Facebook, Instagram or Bluesky.</li>
+        </ul>
+        <h2>Events</h2>
+        <p>Events can also remind people <b>a week before</b> and <b>on the day</b>. If you change the date or place, scheduled posts follow. If you cancel the event, they're cancelled too.</p>
+        <h2>See what you've shared</h2>
+        <p>Open the blog post or event in Odoo and press the button with the megaphone. For a blog post, press <b>Open Form</b> in the list of blog posts first.</p>
+    </template>
+
+    <template id="guide_problems">
+        <div class="note warn"><b>If one network fails, don't press Share again.</b> The ones that worked would get a second post. Open the failed post from the list, and press <b>Post</b> at the top. Only that one is sent again.</div>
+        <h2>While connecting</h2>
+        <table>
+            <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+            <tbody>
+                <t t-if="'meta' in keys">
+                    <tr><td>“URL blocked”, or something about a redirect</td><td>The redirect address in your Meta app is missing or not exactly the same. Copy it again from <a href="/social-media/guide/meta">step 2</a>.</td></tr>
+                    <tr><td>You land on Odoo's sign-in page after Meta's screens</td><td>You started from another address. Sign in at <a t-attf-href="{{base}}/odoo/social-media" t-out="base"/> and connect from there.</td></tr>
+                </t>
+                <t t-if="'facebook' in keys">
+                    <tr><td>“Invalid Scopes”</td><td>Your Meta app is missing a permission. It lists which ones. Add them in <a href="/social-media/guide/meta">step 3</a>.</td></tr>
+                    <tr><td>“Could not find any Facebook page to add”</td><td>The Page wasn't ticked, or your Facebook login doesn't have full control of it. Facebook may also remember an earlier choice. On Facebook, open <b>Settings &amp; privacy</b>, <b>Settings</b>, <b>Business integrations</b>, remove your app, and connect again.</td></tr>
+                </t>
+                <tr t-if="'instagram' in keys"><td>“No Instagram account was shared with Odoo”</td><td>It's still a personal account, or it isn't in the portfolio you picked. See <a href="/social-media/guide/instagram">Instagram</a>, steps 1 and 2.</td></tr>
+                <tr><td>It connected, but you can't see the account</td><td>It may belong to another of your companies. Tick them all in the company menu at the top right, open <b>Configuration</b>, <b>Accounts</b>, then the account, and change the company on its Configuration tab.</td></tr>
+                <tr><td>The Share button is missing</td><td>You need the Social Media permission, and the page has to be a blog post or an event.</td></tr>
+            </tbody>
+        </table>
+        <h2>While posting</h2>
+        <table>
+            <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+            <tbody>
+                <tr><td>“At least one image or a video is required”</td><td>Instagram needs a picture. Add one in the Share window, or untick Instagram.</td></tr>
+                <tr><td>It isn't published on the website</td><td>Turn on the Published slider first, then share.</td></tr>
+                <tr t-if="'meta' in keys"><td>You can see the post, but others can't</td><td>Your Meta app isn't published. See <a href="/social-media/guide/meta#publish">step 7</a>.</td></tr>
+                <tr t-if="'meta' in keys"><td>The picture couldn't be fetched</td><td>Facebook and Instagram download it from your website, so your website has to be reachable from the internet.</td></tr>
+                <tr><td>The account needs authorizing again, or the network refused the credentials</td><td>The access ran out or was taken away, for example after a password change. Connect the same account again. Your posts and figures stay.</td></tr>
+            </tbody>
+        </table>
+        <h2>Asking for help</h2>
+        <p>Send the exact message and the name of the network. <b>Never send an app secret, a token or a password</b>, and leave out the address in your browser's bar, because it can contain one.</p>
+    </template>
+
+    <record id="action_social_media_guide" model="ir.actions.act_url">
+        <field name="name">Setup Guide</field>
+        <field name="url">/social-media/guide</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_social_media_guide" name="Setup Guide" parent="social_media_base.social_configuration_menu"
+              action="action_social_media_guide" sequence="1"/>
+</odoo>

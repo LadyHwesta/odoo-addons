@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="wizard_social_account_view_form_help" model="ir.ui.view">
+        <field name="name">wizard.social.account.form.help</field>
+        <field name="model">wizard.social.account</field>
+        <field name="inherit_id" ref="social_media_base.wizard_social_account_view_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='social_account_action']" position="before">
+                <field name="connect_go_to" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not connect_problem">
+                    <field name="connect_problem" class="mb-0"/>
+                    <field name="connect_go_to" widget="url" text="Go there now" invisible="not connect_go_to"/>
+                </div>
+                <div class="mb-3">
+                    <div invisible="media_type != 'facebook' or context.get('social_update_account', False)">
+                        <p class="mb-1">Facebook asks you to make a free “app” of your own first. That takes about half an
+                            hour, once, and does for Instagram too.</p>
+                        <ol class="mb-2">
+                            <li>Follow <b>Make your Meta app</b> in the guide. It needs the redirect address below.</li>
+                            <li>Copy the App ID and App Secret from <b>App settings</b>, <b>Basic</b>, in your Meta app.</li>
+                            <li>Press <b>Associate</b>. On Facebook's screens, tick your page.</li>
+                            <li>Back in your Meta app, press <b>Publish</b>, or only you will see your posts.</li>
+                        </ol>
+                    </div>
+                    <div invisible="media_type != 'instagram' or context.get('social_update_account', False)">
+                        <p class="mb-1">Your Instagram account has to be a <b>Business</b> or <b>Creator</b> one. It uses the same
+                            Meta app as Facebook.</p>
+                        <ol class="mb-2">
+                            <li>No Meta app yet? Follow <b>Make your Meta app</b> in the guide. It needs the redirect address below.</li>
+                            <li>Fill in the App ID, App Secret and Configuration ID.</li>
+                            <li>Press <b>Associate</b>. On Meta's screens, pick your business portfolio and tick your account.</li>
+                            <li>Back in your Meta app, press <b>Publish</b> if you haven't yet, or only you will see your posts.</li>
+                        </ol>
+                    </div>
+                    <a href="/social-media/guide" target="_blank" class="btn btn-secondary"
+                       invisible="media_type in ('facebook', 'instagram', 'bluesky', 'mastodon', 'fediverse')"><i class="fa fa-book me-1"/>Open the guide</a>
+                    <a href="/social-media/guide/facebook" target="_blank" class="btn btn-secondary"
+                       invisible="media_type != 'facebook'"><i class="fa fa-book me-1"/>Open the guide</a>
+                    <a href="/social-media/guide/instagram" target="_blank" class="btn btn-secondary"
+                       invisible="media_type != 'instagram'"><i class="fa fa-book me-1"/>Open the guide</a>
+                    <a href="/social-media/guide/bluesky" target="_blank" class="btn btn-secondary"
+                       invisible="media_type != 'bluesky'"><i class="fa fa-book me-1"/>Open the guide</a>
+                    <a href="/social-media/guide/mastodon" target="_blank" class="btn btn-secondary"
+                       invisible="media_type != 'mastodon'"><i class="fa fa-book me-1"/>Open the guide</a>
+                    <a href="/social-media/guide/fediverse" target="_blank" class="btn btn-secondary"
+                       invisible="media_type != 'fediverse'"><i class="fa fa-book me-1"/>Open the guide</a>
+                </div>
+            </xpath>
+            <xpath expr="//group[@name='social_account_data']" position="inside">
+                <field name="connect_redirect_url" widget="CopyClipboardChar" readonly="1"
+                       invisible="not connect_redirect_url"/>
+                <field name="connect_company_id" groups="base.group_multi_company" required="1"
+                       domain="[('id', 'in', allowed_company_ids)]" options="{'no_create': True, 'no_open': True}"
+                       invisible="media_type == 'fediverse' or context.get('social_update_account', False)"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
