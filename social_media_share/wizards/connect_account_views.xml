@@ -13,7 +13,7 @@
                     <field name="connect_go_to" widget="url" text="Go there now" invisible="not connect_go_to"/>
                 </div>
                 <div class="mb-3">
-                    <div invisible="media_type != 'facebook' or context.get('social_update_account', False)">
+                    <div name="connect_facebook" invisible="media_type != 'facebook' or context.get('social_update_account', False)">
                         <p class="mb-1">Facebook asks you to make a free “app” of your own first. That takes about half an
                             hour, once, and does for Instagram too.</p>
                         <ol class="mb-2">
@@ -23,7 +23,7 @@
                             <li>Back in your Meta app, press <b>Publish</b>, or only you will see your posts.</li>
                         </ol>
                     </div>
-                    <div invisible="media_type != 'instagram' or context.get('social_update_account', False)">
+                    <div name="connect_instagram" invisible="media_type != 'instagram' or context.get('social_update_account', False)">
                         <p class="mb-1">Your Instagram account has to be a <b>Business</b> or <b>Creator</b> one. It uses the same
                             Meta app as Facebook.</p>
                         <ol class="mb-2">

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="wizard_social_account_view_form" model="ir.ui.view">
+        <field name="name">wizard.social.account.form.meta</field>
+        <field name="model">wizard.social.account</field>
+        <field name="inherit_id" ref="social_media_base.wizard_social_account_view_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <div name="connect_facebook" position="attributes">
+                <attribute name="invisible" add="meta_shared" separator=" or "/>
+            </div>
+            <div name="connect_instagram" position="attributes">
+                <attribute name="invisible" add="meta_shared" separator=" or "/>
+            </div>
+            <div name="connect_facebook" position="before">
+                <field name="meta_shared_ready" invisible="1"/>
+                <field name="meta_shared" invisible="1"/>
+                <div name="connect_shared" invisible="not meta_shared">
+                    <ol class="mb-2">
+                        <li invisible="media_type != 'facebook'">On Facebook, be in your <b>personal profile</b>, the one that manages your Page.</li>
+                        <li invisible="media_type != 'instagram'">Your Instagram account has to be a <b>Business</b> or <b>Creator</b> one, in your business portfolio.</li>
+                        <li>Press the button below, then <b>Continue</b>, and sign in with Meta.</li>
+                        <li invisible="media_type != 'facebook'">Tick the Page you want, and leave the permissions on.</li>
+                        <li invisible="media_type != 'instagram'">Pick your business portfolio, and tick your Instagram account.</li>
+                    </ol>
+                </div>
+            </div>
+            <field name="update_keys" position="attributes">
+                <attribute name="invisible" add="meta_shared" separator=" or "/>
+            </field>
+            <field name="connect_redirect_url" position="attributes">
+                <attribute name="invisible" add="meta_shared" separator=" or "/>
+            </field>
+            <field name="facebook_app_id" position="attributes">
+                <attribute name="required">media_type == 'facebook' and not meta_shared</attribute>
+                <attribute name="invisible">media_type != 'facebook' or meta_shared</attribute>
+            </field>
+            <field name="facebook_app_secret" position="attributes">
+                <attribute name="required">media_type == 'facebook' and not meta_shared</attribute>
+                <attribute name="invisible">media_type != 'facebook' or meta_shared</attribute>
+            </field>
+            <field name="facebook_app_secret" position="after">
+                <field name="meta_views" invisible="media_type != 'facebook' or meta_shared"/>
+            </field>
+            <field name="instagram_app_id" position="attributes">
+                <attribute name="required">media_type == 'instagram' and not meta_shared</attribute>
+                <attribute name="invisible">media_type != 'instagram' or meta_shared</attribute>
+            </field>
+            <field name="instagram_app_secret" position="attributes">
+                <attribute name="required">media_type == 'instagram' and not meta_shared</attribute>
+                <attribute name="invisible">media_type != 'instagram' or meta_shared</attribute>
+            </field>
+            <field name="instagram_config_id" position="attributes">
+                <attribute name="invisible">media_type != 'instagram' or meta_shared</attribute>
+            </field>
+            <div name="instagram_keys_help" position="attributes">
+                <attribute name="invisible">media_type != 'instagram' or meta_shared</attribute>
+            </div>
+            <xpath expr="//group[@name='social_account_data']" position="inside">
+                <field name="meta_own_app" invisible="not meta_shared_ready"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

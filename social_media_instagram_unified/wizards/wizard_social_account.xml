@@ -14,7 +14,7 @@
             </field>
             <field name="instagram_app_secret" position="after">
                 <field name="instagram_config_id" invisible="media_type != 'instagram'"/>
-                <div colspan="2" class="text-muted small" invisible="media_type != 'instagram'">
+                <div name="instagram_keys_help" colspan="2" class="text-muted small" invisible="media_type != 'instagram'">
                     The App ID and App Secret are in your Meta app under <b>App settings</b>, then <b>Basic</b>.
                     The Configuration ID is the number after <b>config_id=</b> in the Login URL, under
                     <b>API setup with Unified login</b>. An older app that shows

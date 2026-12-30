@@ -69,6 +69,8 @@ class FakeMeta:
             return {'status_code': 'FINISHED'}
         if path == '901':
             return {'like_count': 3, 'comments_count': 1}
+        if (method, path) == ('GET', '901/insights'):   # asked by social_media_meta
+            return {'data': [{'name': 'views', 'values': [{'value': 20}]}]}
         if (method, path) == ('GET', '901/comments'):
             return {'data': [{'id': '5', 'text': 'Nice', 'username': 'fan', 'timestamp': '2027-01-01T00:00:00+0000'}]}
         raise AssertionError("Meta has no %s %s" % (method, path))

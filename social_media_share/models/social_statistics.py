@@ -91,14 +91,14 @@ class SocialAccount(models.Model):
         days = defaultdict(lambda: defaultdict(int))
         days[middle]   # a day without news is a zero, not a gap
         for line in self.env['social.post.account'].sudo().search([('account_id', '=', account.id), ('state', '=', 'posted')]):
-            day = middle
-            if not line.counted_on:
-                # Counted for the first time: that belongs with the post.
-                out = line.published_date or line.create_date
-                day = min(account._statistics_day(out), today)
+            out = min(account._statistics_day(line.published_date or line.create_date), today)
             values = {}
             for field, counted in COUNTED.items():
                 if line[field] != line[counted]:
+                    # Counted for the first time: that belongs with the post.
+                    # Views can start later than the rest.
+                    first = not line.counted_on or (field == 'impression_count' and not line[counted])
+                    day = out if first else middle
                     days[day][field] += line[field] - line[counted]
                     values[counted] = line[field]
             if values or not line.counted_on:

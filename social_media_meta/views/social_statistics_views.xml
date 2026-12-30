@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="social_account_statistics_view_pivot" model="ir.ui.view">
+        <field name="name">social.account.statistics.pivot.meta</field>
+        <field name="model">social.account.statistics</field>
+        <field name="inherit_id" ref="social_media_share.social_account_statistics_view_pivot"/>
+        <field name="arch" type="xml">
+            <field name="new_followers" position="after">
+                <field name="impression_count" type="measure"/>
+            </field>
+        </field>
+    </record>
+</odoo>

@@ -49,6 +49,19 @@ class TestStatistics(TransactionCase):
         self.count('2026-03-05 23:00:00')
         self.assertEqual(self.days()[date(2026, 3, 5)].like_count, 1)
 
+    def test_views_that_start_later(self):
+        """The first count of an old post's views isn't one busy day."""
+        line = self.line('2026-03-01 20:00:00', like_count=5)
+        self.count('2026-03-04 10:30:00')
+        line.write({'impression_count': 300, 'like_count': 6})
+        self.count('2026-03-08 10:30:00')
+        line.impression_count = 310
+        self.count('2026-03-10 10:30:00')
+        days = self.days()
+        self.assertEqual(days[date(2026, 3, 1)].impression_count, 300)
+        self.assertEqual(sum(row.impression_count for row in days.values()), 310)
+        self.assertEqual(days[date(2026, 3, 1)].like_count, 5)
+
     def test_totals_come_from_the_posts(self):
         line = self.line(fields.Datetime.now(), like_count=5)
         self.count(datetime.now())

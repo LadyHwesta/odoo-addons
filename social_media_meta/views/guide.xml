@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- With a shared Meta app, these two pages are a lot shorter. -->
+    <template id="guide" inherit_id="social_media_share.guide">
+        <xpath expr="//main/t[@t-call]" position="replace">
+            <t t-set="shared" t-value="request.env['social.account']._meta_shared_ready()"/>
+            <t t-if="shared and page == 'facebook'" t-call="social_media_meta.guide_facebook"/>
+            <t t-elif="shared and page == 'instagram'" t-call="social_media_meta.guide_instagram"/>
+            <t t-else="" t-call="social_media_share.guide_{{page}}"/>
+        </xpath>
+    </template>
+
+    <template id="guide_facebook">
+        <p>It takes a few minutes. You sign in with Facebook and choose your Page. There's nothing to set up on Meta's side.</p>
+        <h2>Have this ready</h2>
+        <p>The Facebook login that has full control of your <b>Page</b>. Odoo can post to a Page, not to a personal profile.</p>
+        <h2>Connect it</h2>
+        <ol>
+            <li>On Facebook, switch to your <b>personal profile</b>, the one that manages the Page. Don't stay switched into the Page itself.</li>
+            <li>In Odoo at <a t-attf-href="{{base}}/odoo/social-media" t-out="base"/>, open <b>Social Media</b>, <b>Configuration</b>, <b>Social Media</b>. Press <b>Associate account</b> under Facebook.</li>
+            <li>Press <b>Associate</b>. A page tells you which Odoo is asking. Check that it's yours, and press <b>Continue to Facebook</b>.</li>
+            <li>On Facebook's screens, tick <b>only the Page you want</b>. If it asks about businesses, tick the one that owns the Page. Leave all the permissions on.</li>
+        </ol>
+        <p>You come back to Odoo, and your Page is on the Social Media dashboard.</p>
+        <h2>What you're allowing</h2>
+        <p>Odoo can post to that Page, read and answer its comments, and read its numbers. It can't see your messages or your personal profile's posts. To stop it, open Facebook's <b>Settings &amp; privacy</b>, <b>Settings</b>, <b>Business integrations</b>, and remove it there.</p>
+    </template>
+
+    <template id="guide_instagram">
+        <p>It takes a few minutes. You sign in with Meta and choose your Instagram account.</p>
+        <h2>Have these ready</h2>
+        <ul>
+            <li>A <b>Business</b> or <b>Creator</b> account. You can switch a personal account in the Instagram app's settings, for free.</li>
+            <li>That account in your business portfolio. Check at <a href="https://business.facebook.com/settings" target="_blank" rel="noopener">business.facebook.com/settings</a>, under <b>Accounts</b>, <b>Instagram accounts</b>, and add it there if it's missing.</li>
+        </ul>
+        <h2>Connect it</h2>
+        <ol>
+            <li>In Odoo at <a t-attf-href="{{base}}/odoo/social-media" t-out="base"/>, open <b>Social Media</b>, <b>Configuration</b>, <b>Social Media</b>. Press <b>Associate account</b> under Instagram.</li>
+            <li>Press <b>Associate</b>. A page tells you which Odoo is asking. Check that it's yours, and press <b>Continue to Instagram</b>.</li>
+            <li>On Meta's screens, sign in, pick your business portfolio, and tick your Instagram account. Leave all the permissions on.</li>
+        </ol>
+        <p>You come back to Odoo, and your account is on the Social Media dashboard.</p>
+        <h2>Good to know</h2>
+        <ul>
+            <li><b>Instagram always needs a picture.</b> Give your blog post or event a cover photo, or add one when you share it.</li>
+            <li>Links in a caption can't be clicked. Odoo writes “More at yourwebsite.com” instead, so put your website in your Instagram profile.</li>
+        </ul>
+    </template>
+
+    <template id="guide_start" inherit_id="social_media_share.guide_start">
+        <xpath expr="//tr[td/a[@href='/social-media/guide/facebook']]/td[2]" position="attributes">
+            <attribute name="t-if">'meta' in keys</attribute>
+        </xpath>
+        <xpath expr="//tr[td/a[@href='/social-media/guide/facebook']]/td[3]" position="replace">
+            <td t-if="'meta' in keys">A Facebook <b>Page</b> you manage, and a free Meta app that you make</td>
+            <td t-if="'meta' not in keys">A few minutes</td>
+            <td t-if="'meta' not in keys">A Facebook <b>Page</b> you manage</td>
+        </xpath>
+        <xpath expr="//tr[td/a[@href='/social-media/guide/instagram']]/td[2]" position="attributes">
+            <attribute name="t-if">'meta' in keys</attribute>
+        </xpath>
+        <xpath expr="//tr[td/a[@href='/social-media/guide/instagram']]/td[3]" position="replace">
+            <td t-if="'meta' in keys">A <b>Business</b> or <b>Creator</b> account, and the same Meta app</td>
+            <td t-if="'meta' not in keys">A few minutes</td>
+            <td t-if="'meta' not in keys">A <b>Business</b> or <b>Creator</b> account</td>
+        </xpath>
+    </template>
+
+    <template id="guide_meta" inherit_id="social_media_share.guide_meta">
+        <xpath expr="//li[code[.='pages_read_user_content']]" position="after">
+            <li>To count how often your posts are seen, also add <code>read_insights</code>, and tick <b>Count Views Too</b> when you connect Facebook in Odoo.</li>
+        </xpath>
+    </template>
+
+    <template id="guide_share" inherit_id="social_media_share.guide_share">
+        <xpath expr="//li[@name='statistics']" position="after">
+            <li><b>Views</b> are how often your Facebook and Instagram posts were seen. The other networks don't tell.</li>
+        </xpath>
+    </template>
+</odoo>

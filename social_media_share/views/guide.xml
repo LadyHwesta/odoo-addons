@@ -92,7 +92,7 @@
         <p>You don't need them all. <t t-if="'bluesky' in keys">Bluesky is the quickest one to try first.</t></p>
         <h2>Where to connect an account</h2>
         <ol>
-            <li>Sign in to Odoo at <a t-attf-href="{{base}}/odoo/social-media" t-out="base"/>.<t t-if="'meta' in keys"> For Facebook and Instagram it has to be this exact address.</t></li>
+            <li>Sign in to Odoo at <a t-attf-href="{{base}}/odoo/social-media" t-out="base"/>.<t t-if="'facebook' in keys or 'instagram' in keys"> For Facebook and Instagram it has to be this exact address.</t></li>
             <li>Open the <b>Social Media</b> app. In its menu, choose <b>Configuration</b>, then <b>Social Media</b>.</li>
             <li>Find the network and press <b>Associate account</b>.</li>
         </ol>
@@ -250,7 +250,7 @@
             <li><b>Count the clicks:</b> in the Share window, type a name under <b>Campaign</b>, like “Spring Tour”, or pick one you've used. The links in those posts become short ones on your own website, and each network's clicks are counted apart. See them under <b>Social Media</b>, then <b>Campaigns</b>.</li>
             <li><b>Use the same campaign again</b> for everything about one tour, release or season, to see it together.</li>
             <li t-if="'instagram' in keys"><b>Instagram has no clicks to count,</b> because links in captions can't be pressed.</li>
-            <li><b>Statistics</b> shows what each account gained day by day: likes, comments, shares, clicks and new followers. It's updated every night.</li>
+            <li name="statistics"><b>Statistics</b> shows what each account gained day by day: likes, comments, shares, clicks and new followers. It's updated every night.</li>
         </ul>
         <h2>See what you've shared</h2>
         <p>Open the blog post or event in Odoo and press the button with the megaphone. For a blog post, press <b>Open Form</b> in the list of blog posts first.</p>
@@ -264,11 +264,13 @@
             <tbody>
                 <t t-if="'meta' in keys">
                     <tr><td>“URL blocked”, or something about a redirect</td><td>The redirect address in your Meta app is missing or not exactly the same. Copy it again from <a href="/social-media/guide/meta">step 2</a>.</td></tr>
+                </t>
+                <t t-if="'facebook' in keys or 'instagram' in keys">
                     <tr><td>You land on Odoo's sign-in page after Meta's screens</td><td>You started from another address. Sign in at <a t-attf-href="{{base}}/odoo/social-media" t-out="base"/> and connect from there.</td></tr>
                 </t>
                 <t t-if="'facebook' in keys">
-                    <tr><td>“Invalid Scopes”</td><td>Your Meta app is missing a permission. It lists which ones. Add them in <a href="/social-media/guide/meta">step 3</a>.</td></tr>
-                    <tr><td>“Could not find any Facebook page to add”</td><td>The Page wasn't ticked, or your Facebook login doesn't have full control of it. Facebook may also remember an earlier choice. On Facebook, open <b>Settings &amp; privacy</b>, <b>Settings</b>, <b>Business integrations</b>, remove your app, and connect again.</td></tr>
+                    <tr t-if="'meta' in keys"><td>“Invalid Scopes”</td><td>Your Meta app is missing a permission. It lists which ones. Add them in <a href="/social-media/guide/meta">step 3</a>.</td></tr>
+                    <tr><td>“Could not find any Facebook page to add”, or “No Facebook Page was shared”</td><td>The Page wasn't ticked, or your Facebook login doesn't have full control of it. Facebook may also remember an earlier choice. On Facebook, open <b>Settings &amp; privacy</b>, <b>Settings</b>, <b>Business integrations</b>, remove the app, and connect again.</td></tr>
                 </t>
                 <tr t-if="'instagram' in keys"><td>“No Instagram account was shared with Odoo”</td><td>It's still a personal account, or it isn't in the portfolio you picked. See <a href="/social-media/guide/instagram">Instagram</a>, steps 1 and 2.</td></tr>
                 <tr><td>It connected, but you can't see the account</td><td>It may belong to another of your companies. Tick them all in the company menu at the top right, open <b>Configuration</b>, <b>Accounts</b>, then the account, and change the company on its Configuration tab.</td></tr>
@@ -282,7 +284,7 @@
                 <tr><td>“At least one image or a video is required”</td><td>Instagram needs a picture. Add one in the Share window, or untick Instagram.</td></tr>
                 <tr><td>It isn't published on the website</td><td>Turn on the Published slider first, then share.</td></tr>
                 <tr t-if="'meta' in keys"><td>You can see the post, but others can't</td><td>Your Meta app isn't published. See <a href="/social-media/guide/meta#publish">step 7</a>.</td></tr>
-                <tr t-if="'meta' in keys"><td>The picture couldn't be fetched</td><td>Facebook and Instagram download it from your website, so your website has to be reachable from the internet.</td></tr>
+                <tr t-if="'facebook' in keys or 'instagram' in keys"><td>The picture couldn't be fetched</td><td>Facebook and Instagram download it from your website, so your website has to be reachable from the internet.</td></tr>
                 <tr><td>The account needs authorizing again, or the network refused the credentials</td><td>The access ran out or was taken away, for example after a password change. Connect the same account again. Your posts and figures stay.</td></tr>
             </tbody>
         </table>

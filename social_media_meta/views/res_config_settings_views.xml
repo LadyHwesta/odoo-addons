@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.social.media.meta</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Social Media" string="Social Media" name="social_media_base" groups="base.group_system">
+                    <block title="Facebook and Instagram">
+                        <setting string="Shared Meta App"
+                                 help="With an address and key from whoever runs your Odoo, people connect their accounts by signing in. Leave both empty to use a Meta app of your own.">
+                            <div class="row mt-2">
+                                <label for="social_media_meta_url" class="col-3"/>
+                                <field name="social_media_meta_url" class="col-9" placeholder="https://"/>
+                            </div>
+                            <div class="row">
+                                <label for="social_media_meta_key" class="col-3"/>
+                                <field name="social_media_meta_key" class="col-9" password="True" autocomplete="new-password"/>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

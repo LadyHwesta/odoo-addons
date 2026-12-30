@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Social Media Instagram: Unified Login',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Social Network',
     'summary': "Connect Instagram through Meta's Unified login, the only setup new Meta apps offer besides Facebook login",
     'author': 'Tiesa',
