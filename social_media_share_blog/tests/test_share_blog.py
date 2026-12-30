@@ -102,3 +102,11 @@ class TestShareBlog(TransactionCase):
         group = 'base.group_user,social_media_base.group_social_media_user'
         self.assertIn('blog.post', models(new_test_user(self.env, 'poster', groups=group)))
         self.assertEqual(models(new_test_user(self.env, 'reader', groups='base.group_user')), [])
+
+    def test_campaign(self):
+        share = self._share()
+        self.assertFalse(share.campaign_id)
+        share.campaign_id = self.env['utm.campaign'].create({'name': 'New Mix Launch'})
+        self._press(share)
+        self.assertEqual(share.post_ids.campaign_id, share.campaign_id)
+        self.assertEqual(self._share().campaign_id, share.campaign_id)   # remembered for next time

@@ -58,6 +58,9 @@ class SocialShare(models.TransientModel):
     image_alt = fields.Char(
         string="Picture Description",
         help="For people who can't see it. Bluesky, Mastodon and the Fediverse show it to screen readers.")
+    campaign_id = fields.Many2one(
+        'utm.campaign', string="Campaign",
+        help="Counts who opens the links in these posts, for each account. See Social Media, Campaigns.")
     when = fields.Selection([('now', "Now"), ('later', "Later")], default='now', required=True)
     date = fields.Datetime(string="Post On")
     week_date = fields.Datetime(readonly=True)
@@ -88,6 +91,10 @@ class SocialShare(models.TransientModel):
             'when': 'later' if earliest else 'now', 'date': earliest,
             'week_date': reminders.get('week'), 'day_date': reminders.get('day'),
             'already': self._already(record),
+            # The same one as last time this was shared.
+            'campaign_id': self.env['social.post'].search([
+                ('share_model', '=', record._name), ('share_id', '=', record.id), ('campaign_id', '!=', False),
+            ], order='id desc', limit=1).campaign_id.id,
         })
         share._sync_lines()
         return share
@@ -275,7 +282,7 @@ class SocialShareLine(models.TransientModel):
         values = {
             'account_ids': [Command.set(self.account_id.ids)], 'message': self.message.strip(),
             'share_model': share.res_model, 'share_id': share.res_id, 'share_moment': self.moment,
-            'share_suggested': self.suggested, 'send_post': 'schedule' if self.date else 'now',
+            'campaign_id': share.campaign_id.id, 'share_suggested': self.suggested, 'send_post': 'schedule' if self.date else 'now',
         }
         if self.date:
             values['send_post_date'] = self.date

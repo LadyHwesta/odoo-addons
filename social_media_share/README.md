@@ -17,6 +17,16 @@ move and are reworded. One that was worded by hand goes on hold instead, with a
 note to its author. If the event is cancelled, unpublished, made non-public or
 deleted, they are cancelled. It's checked once more as each post goes out.
 
+**Counting what it brings.** Choose or type a campaign in the Share window, and the
+links in those posts are tracked, one per account, under the address of the website
+they lead to. The clicks are on the campaign (Social Media > Campaigns). Instagram
+captions have no links to count. Previews made by other servers don't count.
+
+**Statistics** charts what each account gained per day: likes, comments, shares,
+clicks and new followers. The networks only give running totals, so the nightly job
+files the difference since its last count. The first count puts what a post already
+had on the day it was published. Views are only there if the network's add-on reads them.
+
 Administrators have the app; give others *User: Own Accounts* in Settings > Users.
 
 Private gigs can't be shared: they can't be published.

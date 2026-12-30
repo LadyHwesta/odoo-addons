@@ -245,6 +245,13 @@
         </ul>
         <h2>Events</h2>
         <p>Events can also remind people <b>a week before</b> and <b>on the day</b>. If you change the date or place, scheduled posts follow. If you cancel the event, they're cancelled too.</p>
+        <h2>Find out what it brings you</h2>
+        <ul>
+            <li><b>Count the clicks:</b> in the Share window, type a name under <b>Campaign</b>, like “Spring Tour”, or pick one you've used. The links in those posts become short ones on your own website, and each network's clicks are counted apart. See them under <b>Social Media</b>, then <b>Campaigns</b>.</li>
+            <li><b>Use the same campaign again</b> for everything about one tour, release or season, to see it together.</li>
+            <li t-if="'instagram' in keys"><b>Instagram has no clicks to count,</b> because links in captions can't be pressed.</li>
+            <li><b>Statistics</b> shows what each account gained day by day: likes, comments, shares, clicks and new followers. It's updated every night.</li>
+        </ul>
         <h2>See what you've shared</h2>
         <p>Open the blog post or event in Odoo and press the button with the megaphone. For a blog post, press <b>Open Form</b> in the list of blog posts first.</p>
     </template>
