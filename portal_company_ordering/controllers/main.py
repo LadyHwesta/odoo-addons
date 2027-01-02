@@ -4,7 +4,7 @@ from odoo.exceptions import ValidationError
 from odoo.http import request
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
-from odoo.addons.sale.controllers.portal import CustomerPortal as SalePortal
+from odoo.addons.sale.controllers.portal import CustomerPortal as SalePortal, PaymentPortal
 from odoo.addons.website_sale.controllers.main import WebsiteSale
 
 
@@ -24,6 +24,11 @@ class OrderingSalePortal(SalePortal):
             return {'error': request.env['sale.order']._portal_ordering_refused_message()}
         return super().portal_quote_accept(order_id, access_token=access_token, name=name,
                                            signature=signature)
+
+
+class OrderingPaymentPortal(PaymentPortal):
+    """On the class that has the payment route: from CustomerPortal it isn't
+    an override, and Odoo refuses every payment made from a quote."""
 
     @http.route()
     def portal_order_transaction(self, order_id, access_token, **kwargs):

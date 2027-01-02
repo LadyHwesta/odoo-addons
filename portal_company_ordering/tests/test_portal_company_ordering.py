@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo.exceptions import ValidationError
-from odoo.tests import HttpCase, tagged
+from odoo.tests import HttpCase, JsonRpcException, tagged
 
 
 @tagged('post_install', '-at_install')
@@ -65,6 +65,31 @@ class TestPortalCompanyOrdering(HttpCase):
             'access_token': order._portal_ensure_token(), 'name': 'Ben', 'signature': 'x'})
         self.assertIn('turned off for you', res['error'])
         self.assertFalse(order.signed_by)
+
+    def _pay(self, order):
+        """What the Pay button sends. Without the route's own type, Odoo answers 400."""
+        method = self.env['payment.method'].create({'name': 'Pretend', 'code': 'pretend', 'active': False})
+        provider = self.env['payment.provider'].create({
+            'name': 'Pretend', 'code': 'none', 'state': 'test', 'is_published': True,
+            'payment_method_ids': [(6, 0, method.ids)]})
+        method.active = True
+        return self.make_jsonrpc_request('/my/orders/%s/transaction' % order.id, {
+            'access_token': order._portal_ensure_token(), 'provider_id': provider.id,
+            'payment_method_id': method.id, 'token_id': None, 'amount': order.amount_total, 'flow': 'direct',
+            'tokenization_requested': False, 'landing_route': '/my', 'is_validation': False})
+
+    def test_paying_a_quote(self):
+        self.hana.partner_id.portal_company_admin = True
+        order = self._order(self.company)
+        order.require_payment = True
+        order.action_quotation_sent()
+        self.authenticate('ben_po', 'ben_po_pw_12345')
+        with self.assertRaises(JsonRpcException):
+            self._pay(order)
+        self.assertFalse(order.transaction_ids)
+        self.authenticate('hana_po', 'hana_po_pw_12345')
+        self.assertTrue(self._pay(order)['reference'])
+        self.assertEqual(order.transaction_ids.amount, order.amount_total)
 
     def test_checkout_redirects_without_the_tick(self):
         self.hana.partner_id.portal_company_admin = True

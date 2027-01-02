@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Portal: Who Can Order for a Company',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Website/Website',
     'summary': "Choose which of a company's portal contacts can order and change "
                "services; company administrators manage it themselves",
