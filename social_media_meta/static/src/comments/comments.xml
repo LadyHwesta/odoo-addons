@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="social_media_meta.Comments">
+        <div class="o_social_comments p-3">
+            <div class="d-flex flex-wrap flex-md-nowrap align-items-start gap-3 mb-3">
+                <div class="o_social_comments_post w-100 text-muted" t-esc="state.data.post"/>
+                <a t-if="state.data.url" class="btn btn-secondary flex-shrink-0" t-att-href="state.data.url" target="_blank" rel="noopener">Open post</a>
+                <button type="button" class="btn btn-secondary flex-shrink-0" t-att-disabled="state.busy" t-on-click="load">
+                    <i class="fa fa-refresh me-1" t-att-class="{'fa-spin': state.busy}"/>Refresh
+                </button>
+            </div>
+            <div t-if="state.problem" class="alert alert-danger" role="alert" t-esc="state.problem"/>
+            <div t-if="!state.loaded and state.busy" class="text-muted text-center py-4">Getting the comments…</div>
+            <t t-if="state.loaded">
+                <div t-if="state.data.can_answer" class="mb-4">
+                    <textarea class="o_input border rounded p-2" rows="2" aria-label="Comment on the post" placeholder="Comment on the post…" t-model="state.text"/>
+                    <button type="button" class="btn btn-primary mt-2" t-att-disabled="state.busy or !state.text.trim()" t-on-click="sendComment">Comment</button>
+                </div>
+                <p t-if="!state.data.comments.length" class="text-muted text-center py-4">No comments yet.</p>
+                <div t-foreach="state.data.comments" t-as="comment" t-key="comment.id" class="o_social_comment border-top py-3">
+                    <t t-call="social_media_meta.Comment"><t t-set="line" t-value="comment"/></t>
+                    <div t-foreach="comment.replies" t-as="reply" t-key="reply.id" class="o_social_reply border-start ps-3 ms-3 mt-3">
+                        <t t-call="social_media_meta.Comment"><t t-set="line" t-value="reply"/></t>
+                    </div>
+                    <div t-if="state.answering === comment.id" class="ms-3 mt-3">
+                        <textarea t-ref="answer" class="o_input border rounded p-2" rows="2" aria-label="Your answer" placeholder="Your answer…" t-model="state.answer"/>
+                        <button type="button" class="btn btn-primary mt-2 me-2" t-att-disabled="state.busy or !state.answer.trim()" t-on-click="() => this.sendAnswer(comment)">Send answer</button>
+                        <button type="button" class="btn btn-secondary mt-2" t-on-click="() => state.answering = null">Cancel</button>
+                    </div>
+                    <button t-elif="state.data.can_answer" type="button" class="btn btn-link btn-sm px-0 mt-1" t-on-click="() => this.startAnswer(comment)">Answer</button>
+                </div>
+                <p t-if="state.data.more" class="text-muted border-top pt-3">There are more comments than fit here. Open the post to see them all.</p>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="social_media_meta.Comment">
+        <div class="d-flex align-items-baseline gap-2">
+            <b><t t-if="line.name" t-esc="line.name"/><t t-else="">Name not shared</t></b>
+            <span t-if="line.ours" class="badge text-bg-info">You</span>
+            <span class="text-muted small" t-esc="when(line)"/>
+            <button t-if="state.data.can_answer" type="button" class="btn btn-link btn-sm text-danger ms-auto p-0" t-att-disabled="state.busy"
+                    t-att-aria-label="'Delete comment by ' + line.name" t-on-click="() => this.remove(line)">Delete</button>
+        </div>
+        <div t-if="line.text" class="o_social_comment_text" t-esc="line.text"/>
+        <div t-else="" class="text-muted fst-italic">No text, maybe a picture or a sticker. Open the post to see it.</div>
+    </t>
+</templates>

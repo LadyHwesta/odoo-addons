@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="social_post_account_view_kanban" model="ir.ui.view">
+        <field name="name">social.post.account.kanban.comments</field>
+        <field name="model">social.post.account</field>
+        <field name="inherit_id" ref="social_media_base.social_post_account_view_kanban"/>
+        <field name="arch" type="xml">
+            <field name="remote_ref" position="after">
+                <field name="comment_count"/>
+                <field name="comments_supported"/>
+            </field>
+            <xpath expr="//div[hasclass('oe_kanban_footer')]" position="inside">
+                <a role="button" t-if="record.comments_supported.raw_value and record.state.raw_value == 'posted'" type="object" name="action_open_comments"
+                   class="o_social_comments_button btn btn-link btn-sm px-0 mt-1"><i class="fa fa-comments-o me-1"/>Comments<t t-if="record.comment_count.raw_value"> (<t t-esc="record.comment_count.raw_value"/>)</t></a>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="social_post_account_view_form" model="ir.ui.view">
+        <field name="name">social.post.account.form.comments</field>
+        <field name="model">social.post.account</field>
+        <field name="inherit_id" ref="social_media_base.social_post_account_view_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <field name="comments_supported" invisible="1"/>
+                <button type="object" name="action_open_comments" class="oe_stat_button" icon="fa-comments-o" string="Comments"
+                        invisible="not comments_supported or state != 'posted'"/>
+            </div>
+        </field>
+    </record>
+
+    <!-- The posts inside a shared post. -->
+    <record id="social_post_view_form" model="ir.ui.view">
+        <field name="name">social.post.form.comments</field>
+        <field name="model">social.post</field>
+        <field name="inherit_id" ref="social_media_base.social_post_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='post_account_ids']/kanban/field[@name='comment_count']" position="after">
+                <field name="comments_supported"/>
+            </xpath>
+            <xpath expr="//field[@name='post_account_ids']//div[hasclass('oe_kanban_content')]" position="after">
+                <div t-if="record.comments_supported.raw_value and record.state.raw_value == 'posted'">
+                    <a role="button" type="object" name="action_open_comments" class="o_social_comments_button btn btn-link btn-sm px-0"><i class="fa fa-comments-o me-1"/>Comments<t t-if="record.comment_count.raw_value"> (<t t-esc="record.comment_count.raw_value"/>)</t></a>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

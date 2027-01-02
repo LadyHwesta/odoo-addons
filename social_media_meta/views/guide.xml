@@ -76,5 +76,11 @@
         <xpath expr="//li[@name='statistics']" position="after">
             <li><b>Views</b> are how often your Facebook and Instagram posts were seen. The other networks don't tell.</li>
         </xpath>
+        <xpath expr="//ul[li[@name='statistics']]" position="after">
+            <t t-if="'facebook' in keys or 'instagram' in keys">
+                <h2>Read and answer comments</h2>
+                <p>On the <b>Social Media</b> dashboard, press <b>Comments</b> under a Facebook or Instagram post. You can answer someone, add a comment of your own, or delete one. Answers go out as your Page or Instagram account, right away. Odoo doesn't keep a copy of the comments.</p>
+            </t>
+        </xpath>
     </template>
 </odoo>

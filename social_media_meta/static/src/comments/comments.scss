@@ -1,0 +1,4 @@
+.o_social_comments {
+    .o_social_comment_text, .o_social_comments_post { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .o_social_comments_post { max-height: 4.5em; overflow: auto; }
+}
