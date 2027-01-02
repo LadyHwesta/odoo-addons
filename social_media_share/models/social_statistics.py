@@ -4,13 +4,18 @@
 The networks only say how many likes a post has now, so once a day (and when
 someone presses Update) this compares each post with the last time it was
 counted and files the difference under the day it happened."""
+import logging
 from collections import defaultdict
 from datetime import datetime, time, timedelta
 
+import psycopg2
 import pytz
 
 from odoo import api, fields, models
 
+_logger = logging.getLogger(__name__)
+
+TRIES = 3
 COUNTED = {
     'like_count': 'counted_likes', 'comment_count': 'counted_comments',
     'share_count': 'counted_shares', 'impression_count': 'counted_impressions',
@@ -61,19 +66,53 @@ class SocialAccount(models.Model):
                 account._count_day()
         return refreshed
 
+    @api.model
+    def _run_refresh_post_statistics(self):
+        """One account at a time, each saved before the next. Someone using
+        an account meanwhile makes that one start over, not all of them."""
+        accounts = self.sudo().search(self._get_check_media_updates_domain() + [('need_update', '=', False)])
+        refreshed, cron = self.env['social.post.account'], self.env['ir.cron']
+        cron._commit_progress(remaining=len(accounts))
+        for account in accounts:
+            for left in reversed(range(TRIES)):
+                try:
+                    lines = account._refresh_window_statistics()
+                    cron._commit_progress(1)
+                    refreshed |= lines
+                    break
+                except psycopg2.OperationalError as error:
+                    if not self._is_concurrency_error(error):
+                        raise
+                    self.env.cr.rollback()
+                    if not left:
+                        _logger.warning("The account %s was in use, so its statistics wait for the next run.", account.id)
+                        cron._commit_progress(1)
+        return refreshed
+
     def _refresh_account_statistics(self):
         """The totals on the dashboard come from the posts, and the clicks
-        from their links. Adding the days up would lag behind."""
-        ours = self.filtered(lambda account: account.sudo().counted_on)
-        refreshed = super(SocialAccount, self - ours)._refresh_account_statistics()
+        from their links. Adding the days up would lag behind.
+
+        This runs whenever the dashboard opens, so it only writes what
+        changed: a write gets in the way of a refresh under way."""
+        refreshed = False
         counters = self._interaction_count_fields() + ['impression_count']
-        for account in ours:
-            values = account._account_statistics_from_posts(counters)
-            if values is not None:
-                values['click_count'] = self.env['link.tracker.click'].sudo().search_count(
-                    [('social_post_account_id.account_id', '=', account.id)])
-                account.sudo().write(values)
-                refreshed = True
+        for account in self.sudo():
+            if account.counted_on:
+                values = account._account_statistics_from_posts(counters)
+                if values is not None:
+                    values['click_count'] = self.env['link.tracker.click'].sudo().search_count(
+                        [('social_post_account_id.account_id', '=', account.id)])
+            else:
+                values = account._account_statistics_from_series(counters)
+                if values is None:
+                    values = account._account_statistics_from_posts(counters)
+            if values is None:
+                continue
+            changed = {field: value for field, value in values.items() if account[field] != value}
+            if changed:
+                account.write(changed)
+            refreshed = True
         return refreshed
 
     def _statistics_day(self, moment):

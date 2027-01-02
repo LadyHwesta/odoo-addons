@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Share on Social Media',
-    'version': '19.0.1.5.1',
+    'version': '19.0.1.5.2',
     'category': 'Social Network',
     'summary': 'A Share button that writes a post for each of your social media accounts',
     'author': 'Tiesa',

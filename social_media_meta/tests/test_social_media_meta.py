@@ -106,6 +106,32 @@ class TestSocialMediaMeta(HttpCase):
             self.assertFalse(form._get_modifier('facebook_app_id', 'invisible'))
             form.facebook_app_id, form.facebook_app_secret = '1', 'x'
 
+    def test_changing_apps_signs_in_again(self):
+        """Update has to go to Meta then, whatever Update Token says."""
+        self.share()
+        for media, kind in ((self.facebook, 'facebook'), (self.instagram, 'instagram')):
+            account = self.account(media, **{kind + '_app_id': '1', kind + '_app_secret': 'own'})
+            opened = self.env['wizard.social.account'].with_context(account.action_update_account()['context'])
+            with Form(opened) as form:
+                self.assertTrue(form.meta_own_app)
+                self.assertFalse(form.update_token)
+                form.meta_own_app = False
+                self.assertTrue(form.update_token)
+                form.meta_own_app = True
+                self.assertFalse(form.update_token)
+                form.meta_own_app = False
+                form.update_token = False
+            with patch(PATH + 'post', return_value=answer({'url': 'https://hub.example/meta_connect/go/x'})):
+                self.assertEqual(form.record.action_update_account()['url'], 'https://hub.example/meta_connect/go/x')
+            # Staying with the same app only refreshes the details.
+            with patch.object(type(self.Account), '_update_account_data') as details:
+                self.assertFalse(opened.create({}).action_update_account())
+            details.assert_called_once()
+            # And back to their own.
+            account['%s_app_secret' % kind] = False
+            wizard = opened.create({'meta_own_app': True, kind + '_app_id': '1', kind + '_app_secret': 'x'})
+            self.assertIn('client_id=1&', wizard.action_update_account()['url'])
+
     def test_own_app_views(self):
         wizard = self.wizard(self.facebook, facebook_app_id='1', facebook_app_secret='x')
         self.assertNotIn('read_insights', wizard._get_url_authorize()['url'])

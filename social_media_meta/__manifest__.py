@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Social Media: Shared Meta App and Views',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Social Network',
     'summary': "Connect Facebook and Instagram through your provider's Meta app, and count how often posts are seen",
     'author': 'Tiesa',

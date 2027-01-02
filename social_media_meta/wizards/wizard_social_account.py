@@ -34,6 +34,23 @@ class WizardSocialAccount(models.TransientModel):
             wizard.meta_shared_ready = ready and wizard.media_type in META
             wizard.meta_shared = wizard.meta_shared_ready and not wizard.meta_own_app
 
+    def _meta_changes_app(self):
+        """Moving between their own app and the shared one. Access given to one
+        app doesn't work with the other, so that needs a new sign-in."""
+        self.ensure_one()
+        return bool(self.account_id and self.meta_shared_ready) and (
+            self.meta_own_app != bool(self.account_id.sudo()['%s_app_secret' % self.media_type]))
+
+    @api.onchange('meta_own_app')
+    def _onchange_meta_own_app(self):
+        if self.account_id and self.meta_shared_ready:
+            self.update_token = self._meta_changes_app()
+
+    def _update_account(self):
+        if self._meta_changes_app():
+            return self._get_url_authorize()
+        return super()._update_account()
+
     def _get_url_authorize(self):
         if not self.meta_shared:
             action = super()._get_url_authorize()
