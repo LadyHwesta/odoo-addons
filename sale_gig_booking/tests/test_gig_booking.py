@@ -227,7 +227,7 @@ class TestGigBooking(HttpCase):
     def test_client_plans_their_timeline_in_the_portal(self):
         order = self._order(fields.Date.today() + timedelta(days=30), 17.0, 23.0)
         order._portal_ensure_token()
-        self.assertIn('Your event timeline', self.url_open(order.get_portal_url()).text)
+        self.assertIn(f'/my/orders/{order.id}/timeline', self.url_open(order.get_portal_url()).text)
         self._client_post(order, time='18:15', moment='First dance', note='At Last')
         self._client_post(order, time='18:00', moment=' Grand  entrance ')
         self._client_post(order, time='25:00', moment='Nonsense')

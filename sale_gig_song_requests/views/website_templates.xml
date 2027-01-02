@@ -18,7 +18,7 @@
                     </t>
                     <t t-else="">
                         <div t-if="sent" class="alert alert-success" role="status">
-                            Got it! Your request is on the list.
+                            Got it! Your request is on the list. The host has the final say.
                         </div>
                         <div t-if="error" class="alert alert-warning" role="alert" t-out="error"/>
                         <t t-set="form" t-value="form or {}"/>

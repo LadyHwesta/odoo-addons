@@ -86,18 +86,54 @@ class SongListPortal(CustomerPortal):
         is_open = order._song_lists_open()
         error = False
         if request.httprequest.method == 'POST':
+            query = f'?access_token={access_token}' if access_token else ''
+            if post.get('guests'):
+                self._answer_guests(order, post)
+                return request.redirect(f'/my/orders/{order.id}/music{query}#guests')
             if not is_open:
                 error = _("Your lists are locked now that the gig has started.")
             else:
                 error = self._change_lists(order, post)
             if not error:
-                query = f'?access_token={access_token}' if access_token else ''
                 return request.redirect(f'/my/orders/{order.id}/music{query}')
         return request.render('sale_gig_song_requests.portal_music_page', {
-            'order': order, 'access_token': access_token, 'open': is_open, 'error': error,
+            'gig': order, 'access_token': access_token, 'open': is_open, 'error': error,
+            # What needs an answer first, then the newest.
+            'guest_songs': order.song_guest_ids.sorted(
+                lambda r: (r.host_state == 'waiting' and r.state == 'new', r.create_date, r.id), reverse=True),
+            'answers_open': order._song_answers_open(), 'requests_open': order._song_requests_open(),
             'must': order.song_must_ids, 'never': order.song_never_ids,
             'page_name': 'music',
         })
+
+    @http.route('/my/orders/<int:order_id>/song-card', type='http', auth='public', website=True, sitemap=False)
+    def portal_song_card(self, order_id, access_token=None, **kwargs):
+        """The QR card for the tables, for the client to print."""
+        try:
+            order = self._document_check_access('sale.order', order_id, access_token=access_token)
+        except (AccessError, MissingError):
+            return request.redirect('/my')
+        if not order.is_gig or not order._song_requests_open():
+            return request.redirect(order.get_portal_url(suffix='/music'))
+        pdf, _type = request.env['ir.actions.report'].sudo()._render_qweb_pdf(
+            'sale_gig_song_requests.action_report_song_card', order.ids)
+        return request.make_response(pdf, headers=[
+            ('Content-Type', 'application/pdf'), ('Content-Length', len(pdf)),
+            ('Content-Disposition', http.content_disposition('Song request card.pdf'))])
+
+    def _answer_guests(self, order, post):
+        """The client's yes or no to a guest's request, or to all of them."""
+        if not order._song_answers_open():
+            return
+        if post['guests'] == 'auto':
+            order.song_requests_auto_approve = bool(post.get('auto'))
+            order.song_guest_ids._host_auto_approve()
+            return
+        for answer in ('approved', 'declined', 'waiting'):
+            line_id = post.get(answer) or ''
+            if line_id.isdigit():
+                order.song_guest_ids.filtered(
+                    lambda r: r.id == int(line_id) and r.state == 'new').host_state = answer
 
     def _change_lists(self, order, post):
         Request = request.env['gig.song.request'].sudo()

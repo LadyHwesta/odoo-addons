@@ -28,6 +28,11 @@ class GigSongRequest(models.Model):
     note = fields.Char(help="For must-play songs: the moment, e.g. First dance, Grand entrance.")
     state = fields.Selection([('new', "New"), ('played', "Played"), ('skipped', "Skipped")],
                              default='new', required=True)
+    # The client's own answer to a guest's request, from their portal.
+    host_state = fields.Selection(
+        [('waiting', "Waiting"), ('approved', "Approved"), ('declined', "No thanks")],
+        string="Client Says", default='waiting', required=True,
+        help="What your client said about this guest request in their portal.")
     on_do_not_play = fields.Boolean(compute='_compute_on_do_not_play', string="On Do-not-play")
     # Getting the track before the gig (must-play songs and guest requests).
     acquire_state = fields.Selection(
@@ -46,6 +51,19 @@ class GigSongRequest(models.Model):
         for line in self:
             banned = {song_key(r.song) for r in line.order_id.song_request_ids if r.kind == 'do_not_play'}
             line.on_do_not_play = line.kind == 'request' and song_key(line.song) in banned
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines._host_auto_approve()
+        return lines
+
+    def _host_auto_approve(self):
+        """Approve what's waiting on gigs whose client said yes to everything,
+        except songs on their do-not-play list."""
+        self.filtered(lambda r: r.kind == 'request' and r.host_state == 'waiting'
+                      and r.order_id.song_requests_auto_approve and not r.on_do_not_play
+                      ).host_state = 'approved'
 
     @api.depends('song', 'artist')
     def _compute_store_links(self):

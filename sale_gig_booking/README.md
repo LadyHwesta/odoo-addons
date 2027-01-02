@@ -70,8 +70,29 @@ The **Gig** tab holds the **load-in time**, the **on-site contact** and
 **load-in notes** (parking, entrance, stairs, power, curfew). The
 **Timeline** tab lists the moments of the event (18:00 Grand entrance,
 18:15 First dance...); times up to the end of a gig that runs past midnight
-sort after midnight. The client can add to the timeline from their order in
-the customer portal (**Your event timeline**) until the gig starts.
+sort after midnight. The client can add to the timeline from the **Timeline** tab
+of their event in the customer portal until the gig starts: they pick a time
+from the event's hours, every 15 minutes, or type any time (7:10 PM, 7pm, 19:10).
+
+**Importing a planner's timeline:** on the same tab the client uploads an
+Excel (.xlsx) or CSV file, or pastes it from any program. The columns can have
+any order and the usual names (Time, Start, Activity, Event, Notes, Song...),
+or no headings at all. They see what was read, fix or untick rows, and confirm
+before anything is added. Ticking Replace swaps out what the client added
+before; moments you added yourself stay. The file isn't kept.
+
+## Your Events, for the client
+
+The customer portal has **Your Events**: every gig the client has with you,
+coming up and past. Each event has the same heading (what, where, when,
+booked or not) and tabs on every page: **Overview** with what's done and what
+still needs doing, **Timeline**, and the **Quote** (**Order & payments** once
+booked). Gig Song Requests adds **Music**.
+
+The link in your quote email opens the same pages without signing in. Someone
+using it can press **Email me a sign-in link** on the Overview: the email goes
+only to the address on the client's own contact, and they then find all their
+events by signing in.
 
 **Print > Gig Sheet** puts everything on paper: the booking (reference,
 status, total, who booked it), times, venue, every contact, what was booked,

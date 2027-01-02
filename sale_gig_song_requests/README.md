@@ -21,10 +21,18 @@ client. Needs **Gig Bookings** (`sale_gig_booking`).
 
 ## The client
 
-The client's order in the customer portal has a **Music for your event**
-card. It opens their **Must play** list (with the moment, e.g. First dance)
-and **Do not play** list. They can change both until the gig starts. You can
-also edit both lists on the gig's Music tab.
+Your client's event in the customer portal has a **Music** tab:
+
+- **Guest requests**: once the gig is booked, the link to send to guests, its
+  QR code and a card to print for the tables. Below it, every request, with
+  **Approve**, **No thanks** and **Undo** until the gig ends. They can also
+  approve everything in advance; songs on their do-not-play list still wait
+  for an answer. You see what they said under **Client Says**, and songs they
+  turned down are left out of Songs to Get. No email is sent per request: a
+  count shows on the tab.
+- **Must play** (with the moment, e.g. First dance) and **Do not play** lists,
+  which they can change until the gig starts. You can also edit both on the
+  gig's Music tab.
 
 ## Getting the tracks
 

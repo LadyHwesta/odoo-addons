@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+from ast import literal_eval
 from datetime import timedelta
 
 from odoo import fields
@@ -109,7 +110,7 @@ class TestSongRequests(HttpCase):
         return self.url_open(f'/my/orders/{order.id}/music', data=data)
 
     def test_client_builds_their_lists_from_the_portal(self):
-        self.assertIn('Music for your event', self._page(self.gig.get_portal_url()))
+        self.assertIn(f'/my/orders/{self.gig.id}/music', self._page(self.gig.get_portal_url()))
         self._client_post(self.gig, kind='must_play', song='At Last', artist='Etta James', note='First dance')
         self._client_post(self.gig, kind='do_not_play', song='Macarena')
         self.assertEqual((self.gig.song_must_ids.song, self.gig.song_must_ids.note), ('At Last', 'First dance'))
@@ -177,3 +178,72 @@ class TestSongRequests(HttpCase):
         action = self.env.ref('sale_gig_song_requests.action_gig_song_to_get')
         found = R.search(eval(action.domain) + [('order_id', '=', self.gig.id)])
         self.assertEqual(sorted(found.mapped('kind')), ['must_play', 'request'])
+
+    # ---- the client and their guests ----
+
+    def _ask(self, order, song, **vals):
+        return self.env['gig.song.request'].create({'order_id': order.id, 'kind': 'request', 'song': song, **vals})
+
+    def _answer(self, order, **data):
+        html = self._portal(order)
+        data = {'csrf_token': self._csrf(html), 'access_token': order._portal_ensure_token(),
+                'guests': 'answer', **data}
+        return self.url_open(f'/my/orders/{order.id}/music', data=data)
+
+    def test_client_gets_the_guest_link_once_booked(self):
+        page = self._portal(self.gig)
+        self.assertIn(self.gig.song_request_url, page)
+        self.assertIn('data:image/png;base64,', page)
+        card = self.url_open(self.gig.get_portal_url(suffix='/song-card'))
+        self.assertEqual(card.status_code, 200)
+        denied = self.url_open(f'/my/orders/{self.gig.id}/song-card', allow_redirects=False)
+        self.assertIn(denied.status_code, (302, 303))
+        quote = self._make_gig(fields.Date.today() + timedelta(days=50), confirm=False)
+        page = self._portal(quote)
+        self.assertNotIn(quote.song_request_url, page)
+        self.assertIn('Once your date is booked', page)
+
+    def test_client_answers_guest_requests(self):
+        yes, no = self._ask(self.gig, 'September', requested_by='Gran'), self._ask(self.gig, 'Macarena')
+        page = self._portal(self.gig)
+        self.assertIn('Gran', page)
+        self.assertEqual([t['count'] for t in self.gig._gig_portal_tabs() if t['key'] == 'music'], [2])
+        self.assertIn('2 guest requests to approve', self._page(self.gig.get_portal_url(suffix='/event')))
+        self._answer(self.gig, approved=str(yes.id))
+        self._answer(self.gig, declined=str(no.id))
+        self.assertEqual((yes.host_state, no.host_state), ('approved', 'declined'))
+        self.assertFalse(self.gig._song_waiting())
+        action = self.env['ir.actions.act_window']._for_xml_id('sale_gig_song_requests.action_gig_song_to_get')
+        to_get = self.env['gig.song.request'].search(
+            literal_eval(action['domain']) + [('order_id', '=', self.gig.id)])
+        self.assertEqual(to_get, yes)
+        self._answer(self.gig, waiting=str(no.id))
+        self.assertEqual(no.host_state, 'waiting')
+
+    def test_client_answers_only_for_their_own_gig(self):
+        other = self._make_gig(fields.Date.today() + timedelta(days=60))
+        theirs = self._ask(other, 'September')
+        self._answer(self.gig, approved=str(theirs.id))
+        self.url_open(f'/my/orders/{other.id}/music', data={
+            'csrf_token': self._csrf(self._portal(self.gig)), 'guests': 'answer',
+            'access_token': 'wrong', 'approved': str(theirs.id)})
+        self.assertEqual(theirs.host_state, 'waiting')
+
+    def test_answers_close_when_the_gig_ends(self):
+        past = self._make_gig(fields.Date.today() - timedelta(days=3))
+        line = self._ask(past, 'September')
+        self._answer(past, approved=str(line.id))
+        self.assertEqual(line.host_state, 'waiting')
+
+    def test_client_approves_everything(self):
+        self.env['gig.song.request'].create({'order_id': self.gig.id, 'kind': 'do_not_play', 'song': 'Macarena'})
+        before = self._ask(self.gig, 'September')
+        self._answer(self.gig, guests='auto', auto='1')
+        self.assertTrue(self.gig.song_requests_auto_approve)
+        self._request(self.gig, 'Le Freak')
+        self._request(self.gig, 'macarena!')
+        states = {r.song: r.host_state for r in self.gig.song_guest_ids}
+        self.assertEqual(states, {'September': 'approved', 'Le Freak': 'approved', 'macarena!': 'waiting'})
+        self.assertEqual(before.host_state, 'approved')
+        self._answer(self.gig, guests='auto')
+        self.assertFalse(self.gig.song_requests_auto_approve)

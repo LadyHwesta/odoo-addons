@@ -5,7 +5,7 @@ from io import BytesIO
 
 import qrcode
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 class SaleOrder(models.Model):
@@ -16,6 +16,9 @@ class SaleOrder(models.Model):
     song_requests_enabled = fields.Boolean(
         string="Take Song Requests", default=True,
         help="Guests can request songs from the link or QR card until the gig ends.")
+    song_requests_auto_approve = fields.Boolean(
+        string="Approve Every Request", copy=False,
+        help="Your client approved every guest request in advance, except songs on their do-not-play list.")
     song_request_url = fields.Char(compute='_compute_song_request_url', string="Song Request Link")
     song_request_ids = fields.One2many('gig.song.request', 'order_id', string="All Songs")
     song_guest_ids = fields.One2many('gig.song.request', 'order_id', string="Guest Requests",
@@ -73,6 +76,46 @@ class SaleOrder(models.Model):
     def _song_lists_open(self):
         """The client can change their lists until the gig starts."""
         return self._gig_client_edit_open()
+
+    def _song_answers_open(self):
+        """The client can approve guest requests until the gig ends, also when
+        new ones have been turned off."""
+        self.ensure_one()
+        return bool(self.state == 'sale' and self.gig_end and fields.Datetime.now() <= self.gig_end)
+
+    def _song_waiting(self):
+        """Guest requests the client still has to answer."""
+        self.ensure_one()
+        if not self._song_answers_open():
+            return self.env['gig.song.request']
+        return self.song_guest_ids.filtered(lambda r: r.host_state == 'waiting' and r.state == 'new')
+
+    def _gig_portal_tabs(self):
+        return super()._gig_portal_tabs() + [{
+            'key': 'music', 'label': _("Music"), 'sequence': 10, 'count': len(self._song_waiting()),
+            'url': self.get_portal_url(suffix='/music')}]
+
+    def _gig_portal_steps(self):
+        steps = super()._gig_portal_steps()
+        url = self.get_portal_url(suffix='/music')
+        waiting = len(self._song_waiting())
+        if waiting:
+            steps.append({
+                'text': _("%s guest requests to approve", waiting) if waiting > 1 else _("1 guest request to approve"),
+                'done': False, 'url': f'{url}#guests', 'button': _("Answer"), 'sequence': 5})
+        if self.state != 'cancel' and self._song_lists_open():
+            count = len(self.song_must_ids) + len(self.song_never_ids)
+            steps.append({
+                'text': _("Your music lists: %s songs", count) if count > 1 else _("Your music lists: 1 song")
+                if count else _("Tell us what to play, and what never to play"),
+                'done': bool(count), 'url': url, 'button': _("Change") if count else _("Add songs"), 'sequence': 40})
+        if self._song_requests_open():
+            steps.append({
+                'text': _("Guests have asked for songs") if self.song_guest_ids else _(
+                    "Send your guests the link to request songs"),
+                'done': bool(self.song_guest_ids), 'url': f'{url}#guests', 'button': _("Get the link"),
+                'sequence': 50})
+        return steps
 
     def action_print_song_card(self):
         return self.env.ref('sale_gig_song_requests.action_report_song_card').report_action(self)

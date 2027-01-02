@@ -6,11 +6,12 @@
         <field name="name">gig.song.request.list</field>
         <field name="model">gig.song.request</field>
         <field name="arch" type="xml">
-            <list create="0" decoration-muted="state != 'new'" decoration-danger="on_do_not_play and state == 'new'">
+            <list create="0" decoration-muted="state != 'new' or host_state == 'declined'" decoration-danger="on_do_not_play and state == 'new'">
                 <field name="create_date" string="At" widget="datetime" options="{'show_date': false}"/>
                 <field name="song"/>
                 <field name="artist"/>
                 <field name="requested_by" optional="show"/>
+                <field name="host_state" widget="badge" decoration-success="host_state == 'approved'" decoration-danger="host_state == 'declined'"/>
                 <field name="order_id" optional="show"/>
                 <field name="on_do_not_play" string="Do-not-play" widget="boolean" optional="show"/>
                 <field name="state" widget="badge" decoration-success="state == 'played'"/>
@@ -33,6 +34,8 @@
                 <field name="artist"/>
                 <field name="order_id"/>
                 <filter name="new" string="Not played yet" domain="[('state', '=', 'new')]"/>
+                <filter name="approved" string="Approved by the client" domain="[('host_state', '=', 'approved')]"/>
+                <separator/>
                 <filter name="today" string="Today"
                         domain="[('order_id.gig_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
                 <group>
@@ -71,6 +74,7 @@
                 <field name="kind" string="From"/>
                 <field name="note" string="Moment" optional="show"/>
                 <field name="requested_by" optional="hide"/>
+                <field name="host_state" widget="badge" optional="show" invisible="kind != 'request'" decoration-success="host_state == 'approved'" decoration-danger="host_state == 'declined'"/>
                 <field name="order_id" optional="show"/>
                 <field name="gig_date" optional="show"/>
                 <field name="acquire_state" widget="badge" decoration-success="acquire_state == 'got'"
@@ -160,7 +164,7 @@
         <field name="res_model">gig.song.request</field>
         <field name="view_mode">list</field>
         <field name="view_id" ref="gig_song_request_view_list_to_get"/>
-        <field name="domain">[('kind', 'in', ('must_play', 'request'))]</field>
+        <field name="domain">[('kind', 'in', ('must_play', 'request')), ('host_state', '!=', 'declined')]</field>
         <field name="context">{'search_default_to_get': 1, 'search_default_upcoming': 1, 'search_default_group_order': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Nothing to get</p>
